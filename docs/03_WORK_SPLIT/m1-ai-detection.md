@@ -1,56 +1,54 @@
-# M1 — AI / Detection Engineer: Responsibility & Scope Specification
+# M1 — AI / Detection Engineer: Scope
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `M1_AI_DETECTION.md`  
-**Status:** Authoritative Work Specification  
-**Version:** 1.0.0  
-**Designated Role:** Module 1 Engineer (AI / Detection)  
-**Parent Context References:** [Project Context (`PROJECT_CONTEXT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/PROJECT_CONTEXT.md), [Product Requirements Document (`PRD.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/PRD.md), [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md), [Dataset & Data Plan (`DATASET_AND_DATA_PLAN.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/DATASET_AND_DATA_PLAN.md), [Team Responsibilities (`TEAM_RESPONSIBILITY.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/TEAM_RESPONSIBILITY.md)  
+**Role:** Module 1 Engineer (AI / Detection)
+**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [dataset-and-data-plan.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md), [team-responsibility.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/team-responsibility.md)
 
 ---
 
-## 1. Role Objective
+## 1. Objective
 
-The primary objective of the **AI / Detection Engineer (M1)** is to build, fine-tune, evaluate, and package a high-precision, low-latency deep learning object detection subsystem. M1 delivers the perceptual foundation of the surveillance system, transforming raw educational campus video frames into clean, standardized streams of object detections.
+Build, fine-tune, evaluate, and package a high-precision, low-latency YOLO object detection subsystem. M1 delivers the perceptual foundation, transforming raw campus video frames into clean, standardized detection streams.
 
 ---
 
-## 2. Primary Ownership
+## 2. Ownership
 
-M1 holds complete, end-to-end technical ownership over:
+M1 owns end-to-end:
 - Dataset acquisition, campus video collection, curation, cleaning, and augmentation.
 - Ground-truth annotation quality and format compliance (YOLO darknet format).
-- YOLO object detection model selection, transfer learning, fine-tuning, and weight exports.
+- YOLO model selection, transfer learning, fine-tuning, and weight exports.
 - Quantitative evaluation metrics (mAP@50, mAP@50-95, precision, recall, confusion matrices).
-- Model inference execution, frame letterbox preprocessing, and bounding-box normalization.
-- The `DetectionBatch` interface adapter and the mock detection generator for downstream teams.
+- Model inference execution, frame preprocessing, and bounding box normalization.
+- The `DetectionBatch` interface adapter and mock detection generator.
 
 ---
 
-## 3. Core Technical Responsibilities
+## 3. Core Responsibilities
 
-### 3.1 Dataset Preparation & Data Strategy
-- Design and execute ethical data collection protocols across campus corridors, exam halls, entry gates, and laboratories.
-- Curate public surveillance datasets (COCO subsets, Open Images, Roboflow Universe) to augment custom campus footage.
-- Maintain dataset splits (70% train, 15% validation, 15% test) partitioned by video session to prevent contiguous temporal frame leakage.
-- Execute automated quality assurance scripts: removing duplicate images, corrupt files, and invalid coordinates.
+### 3.1 Dataset Preparation
+- Design ethical data collection across campus corridors, exam halls, gates, and labs.
+- Curate public datasets (COCO subsets, Open Images, Roboflow) to augment custom footage.
+- Maintain splits (70% train / 15% val / 15% test) partitioned by video session to prevent frame leakage.
+- Run automated quality scans: remove duplicates, corrupt files, invalid coordinates.
 
-### 3.2 Annotation & Class Standardization
-- Annotate and verify tight bounding boxes for the **four mandatory baseline classes**:
-  1. `person` (students, faculty, visitors across standing, seated, walking, and riding poses)
-  2. `phone` (handheld mobile smartphones in hand, at ear, or on desks)
-  3. `helmet` (protective safety motorcycle helmets worn on the head)
-  4. `motorcycle` (two-wheeled motorized vehicles on campus roads/gates)
-- Enforce that annotations strictly adhere to normalized YOLO format: `[class_id, x_center, y_center, width, height]`.
+### 3.2 Annotation & Classes
+Target classes with tight bounding boxes:
+1. `person` — standing, seated, walking, riding
+2. `helmet` — protective motorcycle helmets on head
+3. `motorcycle` — two-wheeled motorized vehicles
+4. `vehicle` — cars, vans in parking/emergency zones
+5. `smoking_cue` / `cigarette` — handheld cigarette, vape, or localized smoke cues
 
-### 3.3 YOLO Training & Optimization
-- Fine-tune YOLO models (baseline: Ultralytics YOLOv8s / YOLOv11s) on target hardware.
-- Implement training augmentations (random horizontal flips, HSV color jitter, mosaic augmentation) to ensure robustness against campus lighting variations and camera angles.
-- Benchmark inference latency and apply FP16 half-precision optimization to achieve target frame rates ($\ge 15\text{ FPS}$ on GPU).
+All annotations in normalized YOLO format: `[class_id, x_center, y_center, width, height]`.
 
-### 3.4 Inference Adapter & Interface Packaging
-- Build the runtime inference wrapper that accepts decoded video frames and outputs validated `DetectionBatch` Pydantic objects.
-- Ensure all coordinates emitted to downstream consumers are strictly normalized floats between `0.0` and `1.0`.
+### 3.3 Training & Optimization
+- Fine-tune YOLO (baseline: YOLOv8s / YOLOv11s) on target hardware.
+- Augmentations: horizontal flips, HSV jitter, mosaic augmentation.
+- Benchmark latency; apply FP16 for ≥15 FPS on GPU.
+
+### 3.4 Inference Adapter
+- Runtime wrapper: `detect_frame(frame) → DetectionBatch` (Pydantic).
+- All coordinates normalized to [0.0, 1.0].
 
 ---
 
@@ -61,7 +59,7 @@ M1 holds complete, end-to-end technical ownership over:
 │                       INPUTS TO M1                          │
 ├─────────────────────────────────────────────────────────────┤
 │ 1. Raw recorded campus video files (.mp4, .avi)             │
-│ 2. Public bounding-box datasets (COCO, Roboflow)            │
+│ 2. Public bounding-box datasets (COCO, Roboflow, Kaggle)    │
 │ 3. Pre-trained YOLO model backbone weights                  │
 └──────────────────────────────┬──────────────────────────────┘
                                │
@@ -81,80 +79,74 @@ M1 holds complete, end-to-end technical ownership over:
 
 ---
 
-## 5. Module Boundaries & Non-Responsibilities
+## 5. Boundaries
 
-### 5.1 The Explicit Boundary: Object Detection vs. Rule Interpretation
+### Detection ≠ Violation Decision
 > [!IMPORTANT]
-> **Detection is NOT Violation Decision:** M1 detects *objects* (`person`, `phone`, `helmet`, `motorcycle`); M1 does **NOT** interpret behavior or decide whether a campus rule has been violated.
-> - Example: M1 outputs `"detected phone at [0.38, 0.31, 0.44, 0.35] with confidence 0.78"`. M1 does **not** evaluate whether this constitutes unauthorized exam cheating or whether the student has held it for 2 seconds. That contextual, temporal reasoning belongs strictly to M2.
+> M1 detects **objects & visual cues** (`person`, `helmet`, `motorcycle`, `vehicle`, `smoking_cue`). M1 does **NOT** interpret behavior or decide whether a rule has been violated.
+> Example: M1 outputs `"detected smoking_cue at [0.38, 0.31, 0.44, 0.35] with confidence 0.78"`. Whether this is a smoking violation (was it held for 3 seconds?) is M2's job.
 
-### 5.2 Explicit Non-Responsibilities
-- M1 does **NOT** implement multi-object tracking, Kalman filters, or assign persistent `track_id` values (owned by M2).
-- M1 does **NOT** perform geometric point-in-polygon tests, virtual tripwire crossing, or crowd density counting (owned by M2).
-- M1 does **NOT** write database schemas, maintain SQL databases, or transcode H.264 video clips (owned by M4 — Vaibhav).
-- M1 does **NOT** build web UI dashboards, video player components, or review interfaces (owned by M3).
-- M1 does **NOT** determine human guilt or enforce automated disciplinary actions.
-
----
-
-## 6. Technologies & Tools
-
-- **Core Frameworks:** Python 3.10+, PyTorch, Ultralytics YOLO (YOLOv8/YOLOv11).
-- **Vision & Image Processing:** OpenCV (`cv2`), NumPy, Albumentations.
-- **Data & Annotation Tooling:** CVAT / Roboflow / LabelImg.
-- **Hardware Acceleration:** CUDA, cuDNN (with CPU fallback mode for local testing).
+### Does NOT Own
+- Multi-object tracking, Kalman filters, track IDs (M2)
+- Point-in-polygon tests, parking dwell analysis, zone evaluation (M2)
+- Database schemas, SQL, H.264 clip transcoding (M4)
+- Web UI dashboards, video players, review interfaces (M3)
+- Human guilt determination or automated penalties
 
 ---
 
-## 7. Interfaces With Other Team Members
+## 6. Technologies
 
-### 7.1 Interface with M2 (Tracking / Behavior / Rule Engine)
-- **Primary Contract:** **Contract 1 (Detection Output Contract)** from [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md).
-- **Handoff Format:** `DetectionBatch` containing:
-  - `camera_id`: string
-  - `frame_index`: integer
-  - `pts_timestamp_ms`: float
-  - `detections`: list of `{class_name, confidence, bbox_normalized: [x1, y1, x2, y2]}`
-- **Mock Support:** M1 provides `mock_detection_generator()` so that M2 can develop tracking, spatial logic, and rule algorithms immediately on Day 1 without waiting for model training.
-
-### 7.2 Interface with M4 (Integration / Backend / System Engineer — Vaibhav)
-- **Model Publishing:** M1 exports trained weights (`models/checkpoints/best.pt`) and accompanying metadata (`model_metadata.json`) containing class confidence thresholds and mAP scores.
-- **Pipeline Integration:** M1 provides the clean inference function `detect_frame(frame, frame_idx, pts_ms)` invoked by M4's master pipeline runner (`pipeline_runner.py`).
+- **Core:** Python 3.10+, PyTorch, Ultralytics YOLO (YOLOv8/YOLOv11)
+- **Vision:** OpenCV, NumPy, Albumentations
+- **Annotation:** CVAT / Roboflow / LabelImg
+- **Hardware:** CUDA, cuDNN (with CPU fallback)
 
 ---
 
-## 8. Testing & Validation Responsibility
+## 7. Interfaces
 
-- **Unit Testing:** Write unit tests for frame letterboxing, color space conversions, and coordinate normalization (asserting $0.0 \le x_1 < x_2 \le 1.0$ and $0.0 \le y_1 < y_2 \le 1.0$).
-- **Benchmarking Tests:** Automated scripts measuring sustained inference FPS across varying input resolutions ($640 \times 640$ baseline) on team hardware.
-- **Unseen Generalization Testing:** Validate model checkpoints on test video clips captured in a campus wing not exposed during training to ensure the model does not overfit to specific wall or floor colors.
+### With M2 (Tracking / Rules)
+- **Contract 1:** `DetectionBatch` with `camera_id`, `frame_index`, `pts_timestamp_ms`, and detections.
+- **Mock:** `mock_detection_generator()` so M2 can start from Day 1.
 
----
-
-## 9. Documentation Responsibility
-
-M1 is solely responsible for authoring and maintaining:
-- [Dataset & Data Plan (`DATASET_AND_DATA_PLAN.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/DATASET_AND_DATA_PLAN.md).
-- Detailed training logs, loss curves, precision-recall graphs, and confusion matrices for the academic major project report.
-- Setup and runbook guides for dataset formatting and model weight downloading.
+### With M4 (Backend — Vaibhav)
+- **Weights:** `models/checkpoints/best.pt` + `model_metadata.json`.
+- **Pipeline:** `detect_frame(frame, frame_idx, pts_ms)` called by M4's `pipeline_runner.py`.
 
 ---
 
-## 10. Success Criteria (Definition of Done for M1)
+## 8. Testing
 
-The M1 module is considered successful when:
-1. The detector reliably identifies all 4 baseline classes (`person`, `phone`, `helmet`, `motorcycle`) in representative campus footage.
-2. The fine-tuned model achieves a quantitative benchmark of **$\ge 70\%$ mAP@50** across test sets.
-3. The inference wrapper runs at **$\ge 15\text{ FPS}$** on target GPU hardware with zero memory leaks.
-4. Output detections strictly adhere to Contract 1 schema with zero coordinate format violations.
-5. A comprehensive evaluation report (`model_metadata.json`) is delivered documenting precision, recall, and operational limitations.
+- **Unit Tests:** Frame letterboxing, color conversion, coordinate normalization (assert $0.0 \le x_1 < x_2 \le 1.0$).
+- **Benchmarks:** Sustained inference FPS at $640 \times 640$ on team hardware.
+- **Generalization:** Validate on campus footage from an unseen building to ensure no overfitting.
 
 ---
 
-## 11. Risks & Failure Modes
+## 9. Documentation Ownership
 
-| Potential Failure Mode | Root Cause | Mitigation Strategy |
+M1 authors and maintains:
+- [dataset-and-data-plan.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md)
+- Training logs, loss curves, PR graphs, confusion matrices for the project report.
+- Dataset formatting and model download runbooks.
+
+---
+
+## 10. Success Criteria
+
+1. Detector reliably identifies all 5 target classes (`person`, `helmet`, `motorcycle`, `vehicle`, `smoking_cue`) in representative campus footage.
+2. Fine-tuned model achieves **≥70% mAP@50** across test sets.
+3. Inference wrapper runs at **≥15 FPS** on target GPU with zero memory leaks.
+4. Output strictly conforms to Contract 1 schema with zero coordinate violations.
+5. Comprehensive `model_metadata.json` delivered with precision, recall, and limitations.
+
+---
+
+## 11. Risks
+
+| Risk | Cause | Mitigation |
 |---|---|---|
-| **Low Recall on Phones** | Mobile phones are physically small ($<25\text{px}$) in high-angle surveillance cameras. | Squeeze input tiles via slicing (SAHI) or fine-tune with higher resolution ($1280\text{px}$); lower phone confidence threshold to $0.35$ while relying on M2's temporal persistence to filter noise. |
-| **False Positives on Helmets** | Turbans, hoodies, and bulky hairstyles mistaken for helmets. | Expand negative training samples in dataset featuring students wearing varied headgear without helmets. |
-| **Inference Frame-Rate Bottleneck** | Heavy model variant running on low-spec student laptop GPU. | Switch from `yolov8m` to `yolov8s` or `yolov8n`; enable FP16 half-precision inference. |
+| Low recall on smoking cues | Small objects (<25px) at steep angles | SAHI tiling or higher resolution ($1280$px); lower confidence to 0.35 + M2 temporal filtering |
+| Helmet false positives | Turbans, hoodies misclassified | Expand negative training samples with varied headgear |
+| FPS bottleneck | Heavy model on low-spec GPU | Switch to yolov8s/yolov8n; enable FP16 half-precision |

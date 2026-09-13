@@ -1,56 +1,51 @@
-# M4 — Integration / Backend / System Engineer (Vaibhav): Responsibility & Scope Specification
+# M4 — Integration / Backend / System Engineer (Vaibhav): Scope
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `M4_INTEGRATION_BACKEND.md`  
-**Status:** Authoritative Work Specification  
-**Version:** 1.0.0  
-**Designated Role:** Vaibhav — M4: Integration / Backend / System Engineer  
-**Parent Context References:** [Project Context (`PROJECT_CONTEXT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/PROJECT_CONTEXT.md), [Product Requirements Document (`PRD.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/PRD.md), [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md), [Database Schema Specification (`DATABASE_SCHEMA.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/DATABASE_SCHEMA.md), [Backend API Specification (`BACKEND_API_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/BACKEND_API_SPEC.md), [Evidence & Alerting Specification (`EVIDENCE_ALERTING_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/EVIDENCE_ALERTING_SPEC.md), [Team Responsibilities (`TEAM_RESPONSIBILITY.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/TEAM_RESPONSIBILITY.md)  
+**Role:** Vaibhav — M4: Integration / Backend / System Engineer
+**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [database-schema.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/database-schema.md), [backend-api-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md), [evidence-alerting-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md), [team-responsibility.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/team-responsibility.md)
 
 ---
 
-## 1. Role Objective
+## 1. Objective
 
-The primary objective of the **Integration / Backend / System Engineer (Vaibhav — M4)** is to architect the core backend application services, implement relational database persistence, orchestrate automated evidence video compilation, manage real-time alert dispatch, build the master integration runner connecting all subsystems, and coordinate repository version control and integration testing.
-
----
-
-## 2. Primary Ownership
-
-M4 (Vaibhav) holds complete, end-to-end technical ownership over:
-- Backend application architecture using **FastAPI** (REST APIs, dependency injection, CORS middleware).
-- Relational database schema design, migrations, indexing, and session management using **SQLAlchemy ORM** (SQLite with WAL mode / PostgreSQL ready).
-- Real-time alert broadcast hub using **FastAPI WebSockets** (`ws://<host>:<port>/ws/alerts`).
-- The automated **Evidence Compilation Subsystem** (keyframe rendering and asynchronous H.264 video clip transcoding via FFmpeg with `-movflags +faststart` and HTTP 206 range streaming).
-- Authentication and Role-Based Access Control (RBAC) using OAuth2 password flow, JWT tokens, and `bcrypt` password hashing.
-- The master pipeline integration runner (`pipeline_runner.py`) wiring video ingestion, detection, tracking, rules, and backend persistence.
-- End-to-end automated integration testing harnesses and Git repository/PR review workflows.
+Architect the core backend services, database persistence, evidence compilation, inter-module pipeline runner, and system coordination. Ensure M1, M2, and M3 converge into a unified, crash-resilient application.
 
 ---
 
-## 3. Core Technical Responsibilities
+## 2. Ownership
 
-### 3.1 Backend Application & API Implementation
-- Build and maintain the modular FastAPI application with clean route separation (`/auth`, `/cameras`, `/violations`, `/rules`, `/evidence`, `/statistics`).
-- Implement Pydantic v2 request/response validation schemas strictly enforcing the OpenAPI specifications in [Backend API Specification (`BACKEND_API_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/BACKEND_API_SPEC.md).
-- Serve static media artifacts with full support for **HTTP 206 Partial Content (Byte Range Requests)** so that M3’s HTML5 video player can scrub without stalling.
+M4 (Vaibhav) owns end-to-end:
+- Backend application (FastAPI: REST, dependency injection, CORS).
+- Database schema, migrations, indexing, sessions (SQLAlchemy ORM — SQLite WAL / PostgreSQL ready).
+- Real-time alert broadcast (FastAPI WebSockets at `/ws/alerts`).
+- Evidence Compilation Subsystem (keyframe rendering + async H.264 transcoding via FFmpeg with `-movflags +faststart` and HTTP 206 streaming).
+- Authentication and RBAC (OAuth2 password flow, JWT, bcrypt).
+- Master pipeline runner (`pipeline_runner.py`).
+- End-to-end integration tests and Git repo/PR workflows.
 
-### 3.2 Relational Database Persistence & Migrations
-- Implement declarative SQLAlchemy 2.0 ORM models for all 6 system entities: `users`, `cameras`, `rule_configurations`, `violations`, `evidence`, and `review_audit_logs`.
-- Configure SQLite connection pragmas (`PRAGMA journal_mode=WAL;`, `PRAGMA busy_timeout=15000;`) to prevent database write-lock collisions during concurrent ingestion and dashboard querying.
-- Ensure 100% schema compatibility with PostgreSQL via environment variable connection strings (`DATABASE_URL`).
+---
 
-### 3.3 Evidence Compilation & Two-Phase Buffering Lifecycle
-- Orchestrate the asynchronous Two-Phase Evidence Lifecycle:
-  - *Phase 1 ($t=0\text{s}$):* Immediately extract trigger frame from pipeline buffer, render clean bounding boxes and track labels using OpenCV, save `KEY_<violation_id>.jpg`, insert DB record, and broadcast `NEW_INCIDENT` via WebSocket.
-  - *Phase 2 ($t=+5\text{s}$):* When post-roll frames are buffered ($3\text{s}$ pre $+ 5\text{s}$ post = $8\text{s}$ total), spawn a non-blocking background task to transcode raw frames into web-compatible H.264 `CLIP_<violation_id>.mp4` via `imageio-ffmpeg`, update database to `clip_status='READY'`, and broadcast `CLIP_READY` via WebSocket.
+## 3. Core Responsibilities
 
-### 3.4 Master Integration Runner & System Testing
-- Build the master pipeline runner (`pipeline_runner.py`) that wires video decoding, M1 detection inference, M2 tracking/rules, rolling frame buffer slicing, and database event persistence into a cohesive execution loop.
-- Build integration test suites using `pytest` and FastAPI `TestClient` verifying data flow from synthetic mock feeds to database records and WebSocket alerts.
+### 3.1 Backend & API
+- FastAPI with clean route separation (`/auth`, `/cameras`, `/violations`, `/rules`, `/evidence`, `/statistics`).
+- Pydantic v2 request/response validation per [backend-api-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md).
+- Static media with **HTTP 206 Partial Content** for HTML5 video scrubbing.
 
-### 3.5 Repository & PR Coordination
-- Maintain Git branching hygiene (`main`, `develop`, `feature/*`), review cross-module Pull Requests, and ensure interface contracts are respected prior to merging.
+### 3.2 Database
+- SQLAlchemy 2.0 ORM for 6 entities: `users`, `cameras`, `rule_configurations`, `violations`, `evidence`, `review_audit_logs`.
+- SQLite pragmas: `PRAGMA journal_mode=WAL;`, `PRAGMA busy_timeout=15000;`.
+- 100% PostgreSQL compatibility via `DATABASE_URL` env var.
+
+### 3.3 Evidence Compilation (Two-Phase Lifecycle)
+- **Phase 1 ($t=0$s):** Extract trigger frame from buffer → render bounding boxes via OpenCV → save `KEY_<id>.jpg` → insert DB record → broadcast `NEW_INCIDENT` via WebSocket.
+- **Phase 2 ($t=+5$s):** Buffer 3s pre + 5s post (8s total) → spawn background FFmpeg transcoding → save `CLIP_<id>.mp4` → update `clip_status='READY'` → broadcast `CLIP_READY`.
+
+### 3.4 Pipeline Runner & System Testing
+- `pipeline_runner.py` wiring video decode → M1 detection → M2 tracking/rules → frame buffer → DB persistence.
+- `pytest` + FastAPI `TestClient` integration tests: mock feeds → DB records → WebSocket alerts.
+
+### 3.5 Repository Coordination
+- Git branching (`main`, `develop`, `feature/*`), PR reviews, merge conflicts, contract compliance.
 
 ---
 
@@ -75,7 +70,7 @@ M4 (Vaibhav) holds complete, end-to-end technical ownership over:
 ├─────────────────────────────────────────────────────────────┤
 │ 1. Persisted SQLite / PostgreSQL database records           │
 │ 2. Encoded H.264 video clips and annotated JPEG keyframes   │
-│ 3. WebSocket alert push broadcasts (NEW_INCIDENT, CLIP_READY)│
+│ 3. WebSocket broadcasts (NEW_INCIDENT, CLIP_READY)          │
 │ 4. JSON REST API responses (Contract 7) to M3               │
 │ 5. Master pipeline executable (pipeline_runner.py)          │
 └─────────────────────────────────────────────────────────────┘
@@ -83,94 +78,84 @@ M4 (Vaibhav) holds complete, end-to-end technical ownership over:
 
 ---
 
-## 5. Module Boundaries & Anti-Overload Safeguards
+## 5. Boundaries
 
-### 5.1 The Integration Boundary: Integration is Not Everyone Else's Work
+### Anti-Overload Protection
 > [!IMPORTANT]
-> **Anti-Overload Protection:** M4 is responsible for *integrating* subsystems, **NOT** for implementing another member's core module simply because integration is difficult or an academic deadline approaches.
+> M4 integrates subsystems — it does NOT implement another member's module because integration is complex or a deadline approaches.
 >
-> If a member's subsystem is incomplete:
-> - M4 provides **mock stubs, adapter interfaces, and diagnostic logs** to isolate the boundary.
-> - M4 coordinates testing against synthetic fixtures.
-> - **Ownership does NOT transfer:** Authorship, debugging, and delivery of M1's model, M2's rule algorithms, or M3's UI components remain strictly with the assigned engineer unless an explicit, unanimous team decision is documented.
+> If a subsystem is incomplete, M4 provides **mock stubs, adapter interfaces, and diagnostic logs** to isolate the boundary. Ownership does NOT transfer unless an explicit, unanimous team decision is documented.
 
-### 5.2 Explicit Non-Responsibilities
-- M4 does **NOT** collect datasets or train/fine-tune YOLO neural network models (owned by M1).
-- M4 does **NOT** write tracking heuristics, polygon intersection math, or rule state machines (owned by M2).
-- M4 does **NOT** build React UI components, CSS layouts, or canvas drawing tools (owned by M3).
-- M4 is **NOT** a formal manager or hierarchical authority over M1, M2, or M3.
+### Does NOT Own
+- Datasets, YOLO training (M1)
+- Tracking heuristics, polygon math, rule state machines (M2)
+- React UI components, CSS, canvas tools (M3)
+- M4 is **NOT** a manager over M1, M2, or M3.
 
 ---
 
-## 6. Technologies & Tools
+## 6. Technologies
 
-- **Backend Runtime:** Python 3.10+, FastAPI, Uvicorn, Starlette, Pydantic v2.
-- **Database & ORM:** SQLAlchemy 2.0+, SQLite (WAL mode) / PostgreSQL, Alembic.
-- **Media & Encoding:** FFmpeg (`imageio-ffmpeg`), OpenCV (`cv2.imwrite`).
-- **Security & Auth:** `python-jose` (JWT), `passlib[bcrypt]`.
-- **Testing & Tooling:** `pytest`, `httpx` (TestClient), Git / GitHub.
-
----
-
-## 7. Interfaces With Other Team Members
-
-### 7.1 Interface with M1 (AI / Detection)
-- **Consumes:** Model weights (`best.pt`) and metadata (`model_metadata.json`).
-- **Pipeline Wiring:** Imports M1's `detect_frame()` function into the master pipeline runner.
-- **Testing Support:** Validates that M1's output conforms strictly to Contract 1 before passing to M2.
-
-### 7.2 Interface with M2 (Tracking / Behavior / Rule Engine)
-- **Consumes:** **Contract 5 (Potential Violation Event Contract)** via thread-safe `asyncio.Queue` (or local HTTP ingestion endpoint).
-- **Provides:** Rolling frame buffer slices matching M2's trigger timestamp for evidence compilation.
-- **Provides:** **Contract 8 (Rule Configuration)** queried from the database so M2 can dynamically load active zones.
-
-### 7.3 Interface with M3 (Frontend / Dashboard)
-- **Provides:** **Contract 7 (Backend API $\leftrightarrow$ Frontend Contract)**.
-  - Interactive Swagger/OpenAPI documentation (`http://localhost:8000/docs`).
-  - WebSocket alert broadcast channel (`/ws/alerts`).
-  - Authenticated video streaming with byte-range scrubbing support (`/api/v1/evidence/clips/{filename}`).
-  - Frozen camera snapshots for canvas zone editor (`/api/v1/cameras/{id}/snapshot`).
-- **Consumes:**
-  - Administrative triage submissions (`PATCH /api/v1/violations/{id}/review`).
-  - Zone polygon coordinate definitions (`POST /api/v1/rules/zones`).
+- **Backend:** Python 3.10+, FastAPI, Uvicorn, Starlette, Pydantic v2
+- **Database:** SQLAlchemy 2.0+, SQLite (WAL) / PostgreSQL, Alembic
+- **Media:** FFmpeg (`imageio-ffmpeg`), OpenCV (`cv2.imwrite`)
+- **Security:** `python-jose` (JWT), `passlib[bcrypt]`
+- **Testing:** `pytest`, `httpx` (TestClient), Git/GitHub
 
 ---
 
-## 8. Testing & Validation Responsibility
+## 7. Interfaces
 
-- **API Integration Tests:** Automated `pytest` suite testing all REST endpoints (authentication, incident filtering, review patching) using FastAPI `TestClient`.
-- **Video Transcoding Tests:** Automated test asserting that generated `.mp4` clips are valid H.264 video streams containing both pre-roll and post-roll durations with FastStart enabled.
-- **Database Concurrency Tests:** Verify that writing violation records and slicing media concurrently with multiple active read queries causes zero SQLite write-lock timeouts.
-- **End-to-End Walking Skeleton Test:** Test running `pipeline_runner.py` on a sample video clip, verifying that a potential violation is triggered, saved to SQLite, and received over WebSockets.
+### With M1 (Detection)
+- Consumes model weights (`best.pt`) and metadata (`model_metadata.json`).
+- Imports `detect_frame()` into pipeline runner.
+- Validates Contract 1 output before passing to M2.
 
----
+### With M2 (Tracking / Rules)
+- Consumes **Contract 5** via thread-safe `asyncio.Queue` (or local HTTP endpoint).
+- Provides rolling frame buffer slices for evidence compilation.
+- Provides **Contract 8** (Rule Configuration from DB for dynamic zone loading).
 
-## 9. Documentation Responsibility
-
-M4 is solely responsible for authoring and maintaining:
-- [Database Schema Specification (`DATABASE_SCHEMA.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/DATABASE_SCHEMA.md).
-- [Backend API Specification (`BACKEND_API_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/BACKEND_API_SPEC.md).
-- [Evidence & Alerting Specification (`EVIDENCE_ALERTING_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/EVIDENCE_ALERTING_SPEC.md).
-- Master backend setup and installation runbooks (`requirements.txt`, environment `.env` configuration, database initialization scripts).
-- Git repository contribution guides and PR templates.
+### With M3 (Frontend)
+- Provides **Contract 7**: Swagger docs at `/docs`, WebSocket at `/ws/alerts`, authenticated video streaming with byte-range support, camera snapshots for zone editor.
+- Consumes admin triage (`PATCH /violations/{id}/review`) and zone definitions (`POST /rules/zones`).
 
 ---
 
-## 10. Success Criteria (Definition of Done for M4)
+## 8. Testing
 
-The M4 module is considered successful when:
-1. The FastAPI backend serves all REST endpoints and WebSockets with zero crashes.
-2. The SQLite database operates cleanly in WAL mode, handling concurrent writes and audit logging without lock contention.
-3. The Evidence Subsystem automatically generates annotated JPEG keyframes and web-compatible H.264 video clips that scrub smoothly in HTML5 browser players.
-4. The master pipeline runner (`pipeline_runner.py`) connects M1, M2, and M4 into an integrated processing loop executing the end-to-end "walking skeleton".
-5. The repository branching workflow and integration test harnesses allow M1, M2, and M3 to merge features safely.
+- **API Integration:** All REST endpoints (auth, filtering, review) via `TestClient`.
+- **Transcoding:** Generated `.mp4` clips are valid H.264 with pre/post-roll and FastStart.
+- **DB Concurrency:** Concurrent writes and reads with zero SQLite lock timeouts.
+- **E2E Walking Skeleton:** `pipeline_runner.py` on sample video → violation triggered → saved to DB → received over WebSocket.
 
 ---
 
-## 11. Risks & Failure Modes
+## 9. Documentation Ownership
 
-| Potential Failure Mode | Root Cause | Mitigation Strategy |
+M4 authors and maintains:
+- [database-schema.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/database-schema.md)
+- [backend-api-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md)
+- [evidence-alerting-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md)
+- Backend setup runbooks (`requirements.txt`, `.env`, DB initialization).
+- Git contribution guides and PR templates.
+
+---
+
+## 10. Success Criteria
+
+1. FastAPI serves all REST endpoints and WebSockets with zero crashes.
+2. SQLite WAL mode handles concurrent writes and audit logging without lock contention.
+3. Evidence Subsystem generates annotated JPEGs and H.264 clips that scrub smoothly in browsers.
+4. `pipeline_runner.py` connects M1, M2, M4 into an integrated "walking skeleton" processing loop.
+5. Repo workflow and integration tests allow M1, M2, M3 to merge features safely.
+
+---
+
+## 11. Risks
+
+| Risk | Cause | Mitigation |
 |---|---|---|
-| **SQLite Locked Contention** | Video ingestion worker writes violation events while dashboard queries incidents simultaneously. | Enforce `PRAGMA journal_mode=WAL;` and 15s busy timeout; manage scoped database sessions per request/task. |
-| **FFmpeg Transcoding Stalls** | High CPU utilization during heavy video transcoding slows down the vision loop. | Spawn FFmpeg subprocesses asynchronously in dedicated background threads (`asyncio.to_thread` / thread pools). |
-| **Video Playback Scrubbing Fails** | Missing byte-range support in HTTP streaming causes browser player to freeze when seeking. | Implement custom chunked streaming response in FastAPI handling `Range: bytes=start-end` headers explicitly. |
+| SQLite locked contention | Pipeline writes violations while dashboard reads | `PRAGMA journal_mode=WAL;` + 15s busy timeout; scoped sessions |
+| FFmpeg transcoding stalls | CPU contention slows the vision loop | Async subprocesses (`asyncio.to_thread` / thread pools) |
+| Video scrubbing fails | Missing byte-range support | Custom chunked streaming with `Range: bytes=start-end` headers |

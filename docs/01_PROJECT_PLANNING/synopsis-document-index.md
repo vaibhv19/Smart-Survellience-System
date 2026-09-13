@@ -1,62 +1,54 @@
-# Synopsis and Project Proposal Document Index
+# Synopsis & Project Proposal Document Index
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `SYNOPSIS_DOCUMENT_INDEX.md`  
-**Current Status:** Authoritative Documentation Submission Guide  
-**Target Academic Level:** B.Tech Major Project Final-Year Submission  
-**Team Role Assignments:**
-- `M1` — AI / Detection Engineer
-- `M2` — Tracking / Behavior / Rule Engine Engineer
-- `M3` — Frontend / Dashboard Engineer
-- `Vaibhav — M4`: Integration / Backend / System Engineer
+**Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
+**Level:** B.Tech Major Project Final-Year Submission
+**Team:** M1 (AI/Detection), M2 (Tracking/Rules), M3 (Frontend), M4 — Vaibhav (Integration/Backend)
 
 ---
 
-## 1. Overview & Purpose
+## 1. Purpose
 
-This guide identifies the primary and supporting project documentation packages prepared for institutional faculty review, B.Tech major project synopsis submission, project defense presentations, and technical viva examinations.
+This guide lists the documents prepared for faculty review, synopsis submission, project defense, and viva examinations.
 
-The documentation is organized so that faculty evaluators can gain a complete understanding of the project's motivation, technical architecture, and implementation strategy by reviewing the **Primary Synopsis Package**, with deeper engineering specifications available in the **Supporting Technical Package**.
+Faculty evaluators can understand the full project by reading the **Primary Synopsis Package**. The **Supporting Technical Package** provides deeper engineering detail for code defense and viva.
 
 ---
 
-## 2. Primary Synopsis Package (Mandatory Core)
+## 2. Primary Synopsis Package (Core Submission)
 
-These three documents form the self-contained core submission package for project synopsis evaluation, available in both version-controlled Markdown and share-ready PDF formats:
+These three documents form the self-contained submission package (available as Markdown and PDF):
 
 1. **Product Requirements Document**
-   - Markdown Source: [PRD.md](PRD.md)
-   - Share-Ready PDF: [PRD.pdf](pdf/PRD.pdf)  
-   *Purpose:* Explains **WHAT** the project accomplishes and **WHY**. It articulates the campus safety problem statement, target users, non-punitive human-in-the-loop philosophy, 4 Core Evaluation Rules vs. 2 Secondary Stretch Rules, privacy safeguards, and overall academic success criteria.
+   - Source: [prd.md](prd.md) | PDF: [prd.pdf](pdf/prd.pdf)
+   - Explains **WHAT** the project does and **WHY**. Covers the campus safety problem, target users, human-in-the-loop philosophy, 4 core rules (Smoking, Helmet Violation, Restricted-Area Entry, No-Parking), privacy safeguards, and success criteria.
+
 2. **Technology Stack Specification**
-   - Markdown Source: [TECH_STACK.md](TECH_STACK.md)
-   - Share-Ready PDF: [TECH_STACK.pdf](pdf/TECH_STACK.pdf)  
-   *Purpose:* Explains **WHICH** technologies were selected and justifies each choice for this project. Covers Ultralytics YOLOv8, ByteTrack, FastAPI, SQLite (WAL mode), React 18 + Vite, TailwindCSS, and testing harnesses (`pytest`, `vitest`).
+   - Source: [tech-stack.md](tech-stack.md) | PDF: [tech-stack.pdf](pdf/tech-stack.pdf)
+   - Explains **WHICH** technologies were selected and why. Covers YOLOv8, ByteTrack, FastAPI, SQLite WAL, React 18 + Vite, TailwindCSS, and testing tools (`pytest`, `vitest`).
+
 3. **System Architecture Specification**
-   - Markdown Source: [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md)
-   - Share-Ready PDF: [SYSTEM_ARCHITECTURE.pdf](pdf/SYSTEM_ARCHITECTURE.pdf)  
-   *Purpose:* Explains **HOW** the components function together across the 7 architectural layers. Contains rendered visual flowcharts, the single-process threaded pipeline execution model, two-phase asynchronous evidence packaging (keyframe + MP4 clip), and data flow contracts.
+   - Source: [system-architecture.md](system-architecture.md) | PDF: [system-architecture.pdf](pdf/system-architecture.pdf)
+   - Explains **HOW** the components work together across the 7 architectural layers. Includes visual flowcharts, the single-process pipeline execution model, two-phase evidence packaging (keyframe + MP4 clip), and data flow contracts.
 
 ---
 
-## 3. Supporting Technical Specifications (Reference & Viva Defense)
+## 3. Supporting Technical Specifications (For Viva & Code Defense)
 
-For deep technical inquiries, code defense, or laboratory viva examinations, provide the following supporting specifications:
+For deeper technical questions:
 
-1. **[Database Schema Specification (`docs/02_TECHNICAL_SPECIFICATIONS/DATABASE_SCHEMA.md`)](../02_TECHNICAL_SPECIFICATIONS/DATABASE_SCHEMA.md)**  
-   *Purpose:* Details relational data models, ER diagrams, foreign key relationships, Write-Ahead Logging (WAL) concurrency, and Alembic version-controlled schema migrations.
-2. **[Backend API Specification (`docs/02_TECHNICAL_SPECIFICATIONS/BACKEND_API_SPEC.md`)](../02_TECHNICAL_SPECIFICATIONS/BACKEND_API_SPEC.md)**  
-   *Purpose:* Documents all REST endpoints, WebSocket real-time broadcast payloads, JWT authentication, and HTTP 206 Partial Content byte-range video streaming contracts.
-3. **[AI Tracking & Rules Specification (`docs/02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md`)](../02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md)**  
-   *Purpose:* Formulates the spatio-temporal mathematical logic, normalized polygon containment tests, centroid trajectory buffers, and multi-frame temporal persistence state machines.
-4. **[Testing Plan (`docs/05_TESTING_EVALUATION/TESTING_PLAN.md`)](../05_TESTING_EVALUATION/TESTING_PLAN.md)**  
-   *Purpose:* Outlines the multi-tier testing strategy, including unit tests, mock pipeline integration tests, API verification, and synthetic failure injection.
-5. **[Evaluation Plan (`docs/05_TESTING_EVALUATION/EVALUATION_PLAN.md`)](../05_TESTING_EVALUATION/EVALUATION_PLAN.md)**  
-   *Purpose:* Defines the academic empirical benchmarking methodology, target metrics (mAP@50 $\ge 70\%$, FPS $\ge 15$, reduction in false alarms $> 80\%$), and hardware profiling protocols.
+1. **[Database Schema](../02_TECHNICAL_SPECIFICATIONS/database-schema.md)** — Relational data models, ER diagrams, foreign keys, WAL concurrency, Alembic migrations.
+
+2. **[Backend API Spec](../02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md)** — REST endpoints, WebSocket payloads, JWT auth, HTTP 206 byte-range video streaming.
+
+3. **[AI Tracking & Rules Spec](../02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md)** — Spatial/temporal rule logic, polygon containment tests, trajectory buffers, multi-frame persistence state machines.
+
+4. **[Testing Plan](../05_TESTING_EVALUATION/testing-plan.md)** — Multi-tier testing: unit tests, mock pipeline integration, API verification, failure injection.
+
+5. **[Evaluation Plan](../05_TESTING_EVALUATION/evaluation-plan.md)** — Academic benchmarking methodology, target metrics (mAP@50 ≥70%, FPS ≥15, false alarm reduction >80%), and hardware profiling.
 
 ---
 
-## 4. Governance & Decision Closure Reference
+## 4. Governance & Decision References
 
-- **[Architectural Decision Records (`docs/06_TEAM_MANAGEMENT/TECHNICAL_DECISION_LOG.md`)](../06_TEAM_MANAGEMENT/TECHNICAL_DECISION_LOG.md):** Formal records (ADR-001 through ADR-009) explaining the engineering rationale and trade-offs behind each key architectural choice.
-- **[Decision Closure Register (`docs/06_TEAM_MANAGEMENT/DECISION_CLOSURE_REGISTER.md`)](../06_TEAM_MANAGEMENT/DECISION_CLOSURE_REGISTER.md):** Complete 28-item decision audit cataloguing confirmed baselines, operational benchmarking checkpoints, and non-blocking Phase 2 roadmap extensions.
+- **[Architecture Decision Records](../06_TEAM_MANAGEMENT/technical-decision-log.md)** — ADR-001 through ADR-009 explaining engineering rationale and trade-offs.
+- **[Decision Closure Register](../06_TEAM_MANAGEMENT/decision-closure-register.md)** — 28-item audit of confirmed baselines, benchmarking checkpoints, and Phase 2 roadmap items.

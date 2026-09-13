@@ -1,36 +1,30 @@
-# M3 — Frontend / Dashboard Engineer: Responsibility & Scope Specification
+# M3 — Frontend / Dashboard Engineer: Scope
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `M3_FRONTEND.md`  
-**Status:** Authoritative Work Specification  
-**Version:** 1.0.0  
-**Designated Role:** Module 3 Engineer (Frontend / Dashboard)  
-**Parent Context References:** [Project Context (`PROJECT_CONTEXT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/PROJECT_CONTEXT.md), [Product Requirements Document (`PRD.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/PRD.md), [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md), [Frontend Specification (`FRONTEND_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/FRONTEND_SPEC.md), [Team Responsibilities (`TEAM_RESPONSIBILITY.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/TEAM_RESPONSIBILITY.md)  
+**Role:** Module 3 Engineer (Frontend / Dashboard)
+**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [frontend-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/frontend-spec.md), [team-responsibility.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/team-responsibility.md)
 
 ---
 
-## 1. Role Objective
+## 1. Objective
 
-The primary objective of the **Frontend / Dashboard Engineer (M3)** is to design, build, and deliver a modern, responsive administrative web dashboard application. M3 provides the user-facing interface for institutional campus security and proctorial staff, enabling real-time situational monitoring, synchronized multi-media evidence inspection, interactive zone drawing, and auditable human-in-the-loop review.
-
----
-
-## 2. Primary Ownership
-
-M3 holds complete, end-to-end technical ownership over:
-- Client-side application architecture (React 18+ Single-Page Application bootstrapped via Vite).
-- The implementation of all 8 core views: Login, Main Dashboard, Live Monitoring, Violation History, Evidence Viewer, Analytics, Rule Configuration, and Camera Management.
-- Real-time WebSocket event ingestion, dynamic alert badge increments, and toast notification feeds.
-- The interactive Evidence Viewer pairing annotated static keyframes with a custom HTML5 video player (supporting seeking, scrubbing, and frame-stepping).
-- The interactive HTML5 Canvas / SVG polygon and tripwire zone drawing tool.
-- The administrative review triage action workflow (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`).
-- Client-side error boundaries, loading skeletons, and empty state representations.
+Design and deliver a modern, responsive admin web dashboard for campus security staff — enabling real-time monitoring, multi-media evidence review, interactive zone drawing, and auditable human-in-the-loop triage.
 
 ---
 
-## 3. Core Technical Responsibilities & Views
+## 2. Ownership
 
-### 3.1 View Implementations (8 Core Views)
+M3 owns end-to-end:
+- Client-side architecture (React 18+ SPA via Vite).
+- All 8 core views: Login, Dashboard, Live Monitoring, Incident History, Evidence Viewer, Analytics, Rule Configuration, Camera Management.
+- Real-time WebSocket alert ingestion, badge counters, and toast notifications.
+- Evidence Viewer with keyframe + custom HTML5 video player (seeking, scrubbing, frame-stepping).
+- Interactive Canvas/SVG polygon zone drawing tool.
+- Admin review triage workflow (CONFIRMED, DISMISSED, UNDER_INVESTIGATION).
+- Error boundaries, loading skeletons, and empty state representations.
+
+---
+
+## 3. Core Views
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -42,28 +36,21 @@ M3 holds complete, end-to-end technical ownership over:
 └───────────────────┴───────────────────┴────────────────────────────────┘
 ```
 
-1. **Login View (`/login`):** Form handling, input validation, JWT token storage in `localStorage` / session cookies, and redirect routing.
-2. **Main Dashboard (`/dashboard`):** High-level summary cards (Total Incidents, Pending Reviews, Active Cameras) and a live-updating alert card column powered by WebSocket events.
-3. **Live Monitoring (`/live`):** Responsive grid layout displaying camera streams with toggleable overlays (bounding boxes, active polygon outlines, tripwires).
-4. **Violation Incident History (`/incidents`):** Searchable, filterable, and paginated table with filters for Rule Type, Status, Camera ID, and Date range.
-5. **Evidence Inspection Workspace (`/incidents/:id`):** 
-   - Side-by-side synchronized view displaying the high-resolution keyframe and embedded HTML5 video player.
-   - Video player features: play/pause, scrubbing timeline seek bar, playback time display, and $\pm 1$ frame-stepping buttons.
-   - Dynamic buffer banner: Displays *"Video clip is currently transcoding..."* when `clip_status === "PENDING"`, automatically mounting the video player when WebSocket signals `CLIP_READY`.
-   - Incident Telemetry Panel: Displays Rule Category, Camera Location, Confidence Score, Primary Track ID, and Dwell Time.
-6. **Analytics & Trends (`/analytics`):** Visual data charts (incident breakdown by rule type, false alarm ratio doughnut, hourly incident distribution).
-7. **Rule Configuration & Canvas Zone Editor (`/rules`):**
-   - Fetches frozen camera background snapshot from `GET /api/v1/cameras/{id}/snapshot`.
-   - Interactive HTML5 Canvas allowing administrators to click and drag polygon vertices directly over the camera image.
-   - Automatically normalizes visual pixel coordinates to `[0.0, 1.0]` and dispatches them to `POST /api/v1/rules/zones`.
-8. **Camera Management (`/cameras`):** Overview of configured camera sources, resolution, native FPS, and connection health status.
+1. **Login (`/login`):** Form handling, JWT storage, redirect routing.
+2. **Dashboard (`/dashboard`):** KPI cards (Total, Pending, Active Cameras) + live alert feed via WebSocket.
+3. **Live Monitoring (`/live`):** Camera grid with toggleable overlays (boxes, zones, tripwires).
+4. **Incident History (`/incidents`):** Searchable, filterable, paginated table (Rule Type, Status, Camera, Date).
+5. **Evidence Viewer (`/incidents/:id`):**
+   - Side-by-side keyframe + HTML5 video player with scrubbing and ±1 frame stepping.
+   - Dynamic buffer banner when `clip_status === "PENDING"`, auto-mounts player on `CLIP_READY`.
+   - Telemetry panel: Rule, Camera, Confidence, Track ID, Dwell Time.
+6. **Analytics (`/analytics`):** Charts — incident breakdown, false alarm ratio, hourly distribution.
+7. **Rule Config (`/rules`):** Canvas polygon editor over camera snapshot; auto-normalizes coords to [0.0, 1.0].
+8. **Camera Management (`/cameras`):** Source overview, resolution, FPS, health status.
 
-### 3.2 Human-in-the-Loop Triage Workflow
-- Implements the action bar allowing administrators to review evidence and submit decisions:
-  - `Confirm Violation` button (updates status to `CONFIRMED`).
-  - `Dismiss as False Alarm` button (updates status to `DISMISSED`).
-  - `Review Notes` textarea (mandatory audit justification).
-- Enforces optimistic UI updates with error rollback if the backend network request fails.
+### Triage Workflow
+- `Confirm Violation` / `Dismiss as False Alarm` buttons + mandatory review notes textarea.
+- Optimistic UI updates with error rollback on network failure.
 
 ---
 
@@ -73,10 +60,10 @@ M3 holds complete, end-to-end technical ownership over:
 ┌─────────────────────────────────────────────────────────────┐
 │                       INPUTS TO M3                          │
 ├─────────────────────────────────────────────────────────────┤
-│ 1. REST API JSON responses from M4 (/violations, /cameras)   │
-│ 2. WebSocket alert push stream from M4 (/ws/alerts)         │
-│ 3. Static media artifacts (JPEG keyframes, H.264 clips)     │
-│ 4. Camera reference snapshot frames for zone editor         │
+│ 1. REST API JSON responses from M4                          │
+│ 2. WebSocket alert stream from M4 (/ws/alerts)              │
+│ 3. Static media (JPEG keyframes, H.264 clips)               │
+│ 4. Camera reference snapshots for zone editor               │
 └──────────────────────────────┬──────────────────────────────┘
                                │
                                ▼
@@ -86,91 +73,81 @@ M3 holds complete, end-to-end technical ownership over:
 ┌─────────────────────────────────────────────────────────────┐
 │                      OUTPUTS FROM M3                        │
 ├─────────────────────────────────────────────────────────────┤
-│ 1. Rendered responsive DOM and interactive browser UI       │
-│ 2. Admin review triage dispatches (PATCH /violations/review)│
+│ 1. Rendered interactive browser UI                          │
+│ 2. Admin review dispatches (PATCH /violations/review)       │
 │ 3. Zone polygon definitions (POST /rules/zones)             │
-│ 4. User authentication requests (POST /auth/login)          │
+│ 4. Authentication requests (POST /auth/login)               │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 5. Module Boundaries & Non-Responsibilities
+## 5. Boundaries
 
-### 5.1 Decoupling from AI Internals & Non-Punitive Language
+### API-Only + Non-Punitive Language
 > [!IMPORTANT]
-> **API-Contract Bound (No Direct AI Coupling):** M3 does **not** access Python files, OpenCV matrices, or PyTorch models. M3 is completely decoupled and communicates strictly via HTTP REST and WebSocket JSON APIs.
+> M3 does **not** access Python files, OpenCV, or PyTorch. It communicates strictly via HTTP REST and WebSocket JSON APIs.
 >
-> **Ethical UI Framing:** All UI labels must strictly display **"Potential Rule Violation"** or **"Flagged Incident for Review"**. The UI must **never** use language such as *"Guilty Student"*, *"Confirmed Offender"*, or *"Autonomous Disciplinary Penalty"*. Conclusive judgment is strictly established by the human administrator through the review action buttons.
+> All UI labels must display **"Potential Rule Violation"** or **"Flagged Incident for Review"**. Never use "Guilty Student", "Offender", or "Autonomous Penalty."
 
-### 5.2 Explicit Non-Responsibilities
-- M3 does **NOT** train or execute deep learning models (owned by M1).
-- M3 does **NOT** execute multi-object tracking or spatial/temporal rule algorithms (owned by M2).
-- M3 does **NOT** design database tables, write SQL migrations, or manage database connections (owned by M4).
-- M3 does **NOT** implement backend business logic, JWT issuance, or video transcoding (owned by M4).
-
----
-
-## 6. Technologies & Tools
-
-- **Framework & Runtime:** React 18+, Vite, JavaScript / TypeScript.
-- **Styling & Icons:** TailwindCSS / Vanilla CSS, Lucide React icons.
-- **Networking & State:** Axios (HTTP client), Native WebSocket API, React Context / Zustand.
-- **Media & Canvas:** HTML5 `<video>` element with Media Source Extensions, HTML5 `<canvas>` API for polygon drawing.
+### Does NOT Own
+- Deep learning models (M1)
+- Tracking or rule algorithms (M2)
+- Database, SQL, ORM (M4)
+- Backend business logic, JWT issuance, video transcoding (M4)
 
 ---
 
-## 7. Interfaces With Other Team Members
+## 6. Technologies
 
-### 7.1 Interface with M4 (Integration / Backend / System Engineer — Vaibhav)
-- **Primary Contract:** **Contract 7 (Backend API $\leftrightarrow$ Frontend Contract)** from [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md) and [Backend API Specification (`BACKEND_API_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/BACKEND_API_SPEC.md).
-- **Consumes:**
-  - `GET /api/v1/violations` (paginated list with filters)
-  - `GET /api/v1/violations/{id}` (single incident details)
-  - `GET /api/v1/evidence/keyframes/{filename}` (image streaming)
-  - `GET /api/v1/evidence/clips/{filename}` (HTTP 206 byte-range video streaming)
-  - `GET /api/v1/cameras/{id}/snapshot` (JPEG frame for canvas zone editor)
-  - `ws://<host>:<port>/ws/alerts` (WebSocket live broadcast)
-- **Produces:**
-  - `PATCH /api/v1/violations/{id}/review` (triage decisions)
-  - `POST /api/v1/rules/zones` (normalized polygon coordinates)
-- **Mock Support:** M3 can develop all pages and review workflows immediately using a lightweight mock REST server or mock JSON fixtures without waiting for backend completion.
+- **Framework:** React 18+, Vite, JavaScript/TypeScript
+- **Styling:** TailwindCSS / Vanilla CSS, Lucide React icons
+- **Networking:** Axios (HTTP), Native WebSocket API, React Context / Zustand
+- **Media:** HTML5 `<video>` with Media Source Extensions, HTML5 `<canvas>` for polygon drawing
 
 ---
 
-## 8. Testing & Validation Responsibility
+## 7. Interface with M4 (Backend — Vaibhav)
 
-- **Component Testing:** Verify that alert cards, telemetry tables, and review modals render correctly across empty, loading, and error states.
-- **WebSocket Resilience:** Test client auto-reconnection behavior by disconnecting and reconnecting the WebSocket server.
-- **Video Player Scrubbing Verification:** Verify that the HTML5 video player scrubs smoothly without freezing on Chrome, Firefox, and Edge.
-- **Coordinate Transformation Tests:** Assert that vertices drawn on the canvas are accurately translated to normalized coordinates `[0.0, 1.0]` regardless of canvas display dimensions.
-
----
-
-## 9. Documentation Responsibility
-
-M3 is solely responsible for authoring and maintaining:
-- [Frontend Specification (`FRONTEND_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/FRONTEND_SPEC.md).
-- User interface wireframes, component hierarchy diagrams, and user journey flowcharts for the academic report.
-- Frontend setup, local development, and build instructions (`npm install`, `npm run dev`).
+- **Contract 7** from [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md).
+- **Consumes:** `GET /violations`, `GET /violations/{id}`, `GET /evidence/*`, `GET /cameras/{id}/snapshot`, `ws://*/ws/alerts`.
+- **Produces:** `PATCH /violations/{id}/review`, `POST /rules/zones`.
+- **Mock:** Can develop all pages using lightweight mock REST server / JSON fixtures.
 
 ---
 
-## 10. Success Criteria (Definition of Done for M3)
+## 8. Testing
 
-The M3 module is considered successful when:
-1. The web application runs locally on standard web browsers with zero build or console errors.
-2. Real-time alerts trigger animated UI updates and badge counter increments via WebSockets within $\le 1.0\text{ second}$ of backend dispatch.
-3. The Evidence Viewer plays H.264 video clips with functional scrubbing and frame-stepping controls.
-4. An administrator can submit a review action (`Confirm` or `Dismiss`), and the UI updates the incident status and audit history persistently.
-5. The interactive canvas allows drawing and saving normalized polygon coordinates directly onto camera snapshots.
+- **Components:** Alert cards, tables, review modals render correctly across empty/loading/error states.
+- **WebSocket Resilience:** Auto-reconnection after server disconnect.
+- **Video Player:** Smooth scrubbing on Chrome, Firefox, and Edge.
+- **Coordinate Transformation:** Canvas vertices accurately normalized to [0.0, 1.0] regardless of display dimensions.
 
 ---
 
-## 11. Risks & Failure Modes
+## 9. Documentation Ownership
 
-| Potential Failure Mode | Root Cause | Mitigation Strategy |
+M3 authors and maintains:
+- [frontend-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/frontend-spec.md)
+- UI wireframes, component hierarchy, user journey flowcharts for the project report.
+- Frontend setup instructions (`npm install`, `npm run dev`).
+
+---
+
+## 10. Success Criteria
+
+1. Web app runs locally with zero build/console errors.
+2. Real-time alerts trigger animated UI updates within ≤1.0s of backend dispatch.
+3. Evidence Viewer plays H.264 clips with functional scrubbing and frame-stepping.
+4. Admin can submit review actions that persist to DB and audit history.
+5. Canvas allows drawing and saving normalized polygon coordinates onto camera snapshots.
+
+---
+
+## 11. Risks
+
+| Risk | Cause | Mitigation |
 |---|---|---|
-| **Video Scrubbing Freezes** | Video player stalls during seek operations due to missing byte-range headers. | Ensure backend serves video with HTTP 206 Partial Content; provide keyframe fallback viewer if video playback fails. |
-| **Zone Coordinate Misalignment** | Canvas pixel coordinates not normalized correctly across different monitor DPIs. | Strict mathematical normalization: $x_{\text{norm}} = x_{\text{canvas}} / \text{width}_{\text{canvas}}$, verifying bounds before API dispatch. |
-| **WebSocket Missed Alerts on Drop** | Network disconnect causes missed alerts while client is offline. | On WebSocket reconnect, client automatically invokes `GET /api/v1/violations?status=PENDING_REVIEW` to reconcile state. |
+| Video scrubbing freezes | Missing byte-range headers | Ensure M4 serves HTTP 206; provide keyframe fallback |
+| Zone coordinate misalignment | DPI differences across monitors | Strict normalization: $x_{\text{norm}} = x_{\text{canvas}} / \text{width}_{\text{canvas}}$; verify bounds before dispatch |
+| Missed alerts on WebSocket drop | Network disconnect while offline | On reconnect, call `GET /violations?status=PENDING_REVIEW` to reconcile state |

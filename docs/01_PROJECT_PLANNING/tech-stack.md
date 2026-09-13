@@ -1,255 +1,248 @@
-# Technology Stack Specification
+# Technology Stack
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `TECH_STACK.md`  
-**Status:** Authoritative Technology Baseline  
-**Version:** 2.0.0  
-**Target Academic Level:** B.Tech Final-Year Major Project  
-**Lead Coordinator / Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer  
-**Parent References:** [Project Context (`PROJECT_CONTEXT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/PROJECT_CONTEXT.md), [Product Requirements Document (`PRD.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/PRD.md)  
+**Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
+**Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
+**Parent:** [project-context.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/project-context.md)
 
 ---
 
-## 1. Stack Decision Classification
+## 1. Decision Classification
 
-To ensure complete clarity and engineering rigor across our 4-member team, every technology choice is categorized under two definitive designations:
-- **Confirmed Decision (Baseline):** Formally accepted as the core architectural and development foundation (recorded in Architecture Decision Records ADR-001 through ADR-009).
-- **Operational Benchmarking Checkpoint:** A verified technology choice that includes empirical performance validation during initial sprint execution (e.g., verifying inference latency across member laptop hardware).
+Every technology choice falls into one of two categories:
+- **Confirmed (Baseline):** Formally accepted as the core foundation. Recorded in ADR-001 through ADR-009.
+- **Operational Checkpoint:** Confirmed choice that includes an empirical benchmark during early sprints (e.g., testing inference latency on team laptops).
 
 ---
 
 ## 2. Core Technology Layers
 
 ### 2.1 Programming Languages
-- **Decision Status:** Confirmed Decision (Python for Pipeline & Backend; TypeScript / JavaScript for Web UI)
 
-#### Python (Backend, Computer Vision & AI Pipeline)
-- **Role:** Primary development language for frame ingestion, neural inference, multi-object tracking, spatial-temporal rule evaluation, evidence packaging, and backend API services.
-- **Why it is Suitable:** Python is the industry and academic standard for computer vision and machine learning workflows, offering native bindings to PyTorch, OpenCV, and modern high-performance web frameworks like FastAPI.
-- **Alternatives Considered:** C++ (maximum execution speed but significantly higher development complexity and slower prototyping velocity for a 4-person academic team); Go (strong concurrency but immature deep learning/CV library ecosystem).
-- **Reason for Selecting:** Provides the fastest prototyping speed, unified ecosystem across M1 (AI), M2 (Tracking/Rules), and M4 (Backend), and extensive library support.
-- **Impact on Other Modules:** Unifies M1, M2, and M4 in a single language runtime, dramatically simplifying inter-module debugging, data passing, and integration testing.
+**Status:** Confirmed
+
+#### Python (Backend, Vision & AI Pipeline)
+- **What:** Primary language for frame ingestion, neural inference, tracking, rule evaluation, evidence packaging, and backend APIs.
+- **Why:** Industry standard for CV/ML workflows. Native bindings to PyTorch, OpenCV, and FastAPI.
+- **Alternatives:** C++ (faster execution but much slower development for a 4-person academic team), Go (good concurrency but immature ML/CV ecosystem).
+- **Impact:** Unifies M1, M2, and M4 in one runtime — simpler debugging, data passing, and integration testing.
 
 #### JavaScript / TypeScript (Web Frontend)
-- **Role:** Client-side scripting language for the operator dashboard, evidence player, and administrative review portal.
-- **Why it is Suitable:** Native execution language of modern web browsers; enables rich interactive dashboards, asynchronous alert updates, and direct video playback.
-- **Alternatives Considered:** Python-based GUI (PyQt/Tkinter — difficult to deploy across different client machines, dated UI aesthetic, lacks modern web capabilities); Streamlit/Gradio (great for quick demos, but rigid layouts make custom zone drawing, custom video player controls, and multi-view incident triage difficult to tailor).
-- **Reason for Selecting:** Modern web standards ensure a polished, professional capstone presentation accessible from any browser on the local network.
-- **Impact on Other Modules:** M3 (Frontend) develops in this ecosystem, consuming APIs provided by M4 (Backend).
+- **What:** Client-side language for the operator dashboard, evidence player, and admin review portal.
+- **Why:** Native browser language. Enables interactive dashboards, async WebSocket feeds, and direct video playback.
+- **Alternatives:** Python GUIs (PyQt/Tkinter — hard to deploy, dated look), Streamlit/Gradio (rigid layouts, can't customize zone drawing or video controls).
+- **Impact:** M3 develops in this ecosystem, consuming APIs from M4.
 
 ---
 
-### 2.2 Computer Vision Engine
-- **Decision Status:** Confirmed Decision
+### 2.2 Computer Vision — OpenCV
 
-#### OpenCV (`opencv-python` / `cv2`)
-- **Role:** Low-level video stream decoding, frame manipulation, color space conversion, visual annotation (drawing bounding boxes, zone polygons, and track vectors), and video clip encoding.
-- **Why it is Suitable:** Highly optimized, cross-platform computer vision library with complete hardware-accelerated video I/O support.
-- **Alternatives Considered:** Pillow/PIL (lacks video decoding and robust geometric drawing routines); PyAV / FFmpeg direct bindings (powerful for video muxing, but heavier and less accessible for rapid frame-by-frame manipulation).
-- **Reason for Selecting:** Ubiquitous, standard tooling across computer vision engineering; provides unified APIs for both recorded video processing and future RTSP stream capture.
-- **Impact on Other Modules:** Shared directly by M1 (frame preprocessing), M2 (spatial coordinate mapping, polygon drawing), and M4 (evidence clip encoding).
+**Status:** Confirmed
 
----
-
-### 2.3 Object Detection Framework
-- **Decision Status:** Confirmed Decision (Ultralytics YOLOv8 Architecture with Dual-Checkpoint Strategy)
-
-#### YOLOv8 Framework (`ultralytics`)
-- **Role:** Real-time object localization and classification for the 4 core classes: `person`, `phone`, `helmet`, `motorcycle`.
-- **Deployment Strategy:** Dual-checkpoint model management:
-  - `yolov8n` (nano, 3.2M parameters): Lightweight baseline for CPU execution, development testing, and continuous integration.
-  - `yolov8s` (small, 11.2M parameters): Fine-tuned model trained on custom campus footage for superior small-object detection accuracy (mobile phones, safety helmets).
-- **Why it is Suitable:** State-of-the-art balance between mean Average Precision (mAP) and real-time frames-per-second (FPS) throughput on consumer GPUs. Split-head anchor-free architecture provides excellent small-object localization.
-- **Alternatives Considered:** Faster R-CNN (two-stage detector: high precision but computationally heavy, failing to achieve target frame rates on modest hardware); SSD / MobileNet (fast but notably lower detection accuracy on smaller objects like mobile phones); RT-DETR (strong transformer-based detector, but higher training data requirements and heavier memory footprint).
-- **Reason for Selecting:** Proven maturity, extensive pre-trained weights (MS COCO includes `person` and `motorcycle` out-of-the-box), active open-source support, and simple fine-tuning APIs for custom classes (`phone`, `helmet`).
-- **Impact on Other Modules:** M1 trains, optimizes, and exports the model; M2 receives standardized bounding box tuples `[x1, y1, x2, y2, confidence, class_id]`.
+- **What:** Video decoding, frame manipulation, color conversion, visual annotation (bounding boxes, polygons, track vectors), and video clip encoding.
+- **Why:** Highly optimized, cross-platform. Complete hardware-accelerated video I/O.
+- **Alternatives:** Pillow (no video decoding), PyAV/FFmpeg bindings (heavier for rapid frame-by-frame work).
+- **Impact:** Shared by M1 (preprocessing), M2 (spatial mapping, polygon drawing), and M4 (evidence clips).
 
 ---
 
-### 2.4 Multi-Object Tracking Engine
-- **Decision Status:** Confirmed Decision (ByteTrack as Authoritative MVP Tracker)
+### 2.3 Object Detection — YOLOv8
 
-#### ByteTrack
-- **Role:** Identity preservation across consecutive video frames, assigning persistent track IDs to detected objects, and managing track states through occlusions.
-- **Why it is Suitable:** ByteTrack retains low-confidence detection boxes to recover tracks through temporary occlusions without requiring heavy visual appearance re-ID models. Operates at $> 60\text{ FPS}$ on CPU with zero GPU VRAM consumption.
-- **Alternatives Considered:** DeepSORT (widely known, but relies on a separate CNN appearance feature extractor for every bounding box, adding severe latency bottlenecks); Simple SORT (fast Kalman filter, but suffers from frequent identity switching and track loss during occlusions); BoT-SORT (effective with camera motion compensation, but unnecessary for fixed monocular CCTV cameras and computationally heavier).
-- **Reason for Selecting:** Eliminates GPU memory contention between M1 and M2; ensures robust track continuity across occlusions in academic corridors.
-- **Impact on Other Modules:** M2 wraps the tracker; M1’s detection outputs feed directly into the tracker; consistent track IDs are required by M2's rule engine and M4's incident indexing.
+**Status:** Confirmed (Dual-Checkpoint Strategy)
 
----
-
-### 2.5 Backend Framework
-- **Decision Status:** Confirmed Decision
-
-#### FastAPI (Python)
-- **Role:** Application backend orchestrating API routing, incident lifecycle management, WebSocket alert streaming, static evidence file serving, and database transactions.
-- **Why it is Suitable:** Asynchronous by default (`asyncio`), high execution speed comparable to Node.js/Go, native OpenAPI (Swagger) automated documentation, and seamless integration with Pydantic for data validation.
-- **Alternatives Considered:** Flask (simple, but synchronous by default; handling concurrent video streams and WebSocket feeds requires complex external extensions); Django (heavyweight, batteries-included structure is over-engineered for our vision pipeline service); Node.js/Express (fast, but creates an unnecessary language boundary between the Python vision pipeline and the backend).
-- **Reason for Selecting:** Enables M4 to write lightweight, typed, and async REST and WebSocket endpoints in Python, sharing data models directly with M2's event generators.
-- **Impact on Other Modules:** Serves as the central communication bridge connecting M2 (event ingestion) with M3 (frontend dashboard).
+- **What:** Real-time object detection for `person`, `helmet`, `motorcycle`, `vehicle`, and `smoking_cue` / `cigarette`.
+- **Deployment:**
+  - `yolov8n` (nano, 3.2M params) — lightweight baseline for CPU testing and CI.
+  - `yolov8s` (small, 11.2M params) — fine-tuned on custom datasets for small objects and subtle cues.
+- **Why:** Best balance of mAP and FPS on consumer GPUs. Anchor-free architecture with excellent multi-scale detection.
+- **Detection Notes:**
+  - COCO pretrained weights provide `person`, `motorcycle`, and `car`/`vehicle` out-of-the-box.
+  - `helmet` compliance requires fine-tuning to detect helmet presence/absence near the rider's upper body.
+  - `smoking` requires visual evidence (cigarette/smoke cues) associated with the person track over time — not generic person detection alone.
+  - `no-parking` uses vehicle/motorcycle boxes correlated with spatial polygon zones and stationary dwell accumulators.
+- **Alternatives:** Faster R-CNN (high precision but too slow for target FPS), SSD/MobileNet (fast but lower accuracy on subtle objects), RT-DETR (strong but needs more training data and memory).
+- **Impact:** M1 trains and exports the model; M2 receives standardized `[x1, y1, x2, y2, confidence, class_id]` tuples.
 
 ---
 
-### 2.6 Database Layer
-- **Decision Status:** Confirmed Decision (SQLite in WAL Mode for MVP / Local Prototyping; PostgreSQL Portability via SQLAlchemy ORM)
+### 2.4 Multi-Object Tracking — ByteTrack
 
-#### Relational Database via SQLAlchemy ORM
-- **Role:** Persistent storage of camera metadata, zone definitions, violation incident records, evidence file references, user accounts, and administrative review audit logs.
-- **Why it is Suitable:** Incident records have structured relations (e.g., Camera $\rightarrow$ Zone $\rightarrow$ Incident $\rightarrow$ Evidence File $\rightarrow$ Admin Review Action). Relational integrity guarantees ACID compliance for audit trails.
-- **Alternatives Considered:** MongoDB / NoSQL (flexible schema, but relational joins and transactional integrity for audit logs are less naturally modeled; adds unnecessary operational complexity); In-memory storage (Redis only — lacks durable long-term storage required for academic audit).
-- **Reason for Selecting:** Using SQLAlchemy ORM allows the team to begin MVP development immediately with zero-configuration **SQLite** configured with Write-Ahead Logging (`PRAGMA journal_mode=WAL`), while maintaining 100% dialect compatibility with **PostgreSQL** via connection string switch if multi-client concurrency demands it during final integration.
-- **Impact on Other Modules:** M4 manages schemas and migrations; M3 queries incident tables via M4's API.
+**Status:** Confirmed (MVP Tracker)
 
----
-
-### 2.7 Frontend Framework
-- **Decision Status:** Confirmed Decision (React 18 + Vite + TypeScript Single-Page Application)
-
-#### Modern Web Application (React 18 with Vite)
-- **Role:** Web-based user interface for real-time alert monitoring, incident triage, historical searching, evidence video playback, and zone configuration.
-- **Why it is Suitable:** Component-driven architecture allows clean separation between alert feeds, video players, and review modal dialogues. Vite provides instant local development server reloads.
-- **Alternatives Considered:** Plain Vanilla JS + HTML5 (simple, zero build tools, but state management across real-time WebSocket feeds and interactive tables becomes cumbersome); Next.js (full-stack SSR framework is unnecessary and adds superfluous complexity since FastAPI handles all backend logic).
-- **Reason for Selecting:** Vast ecosystem of pre-built UI components, excellent WebSocket handling, rich HTML5 canvas drawing capabilities for virtual zone definition, and full component isolation via `mockApi.ts`.
-- **Impact on Other Modules:** M3 owns the frontend build, consuming REST endpoints and WebSocket channels defined in M4's API specification.
+- **What:** Assigns persistent track IDs to detected objects across consecutive frames and manages tracks through occlusions.
+- **Why:** Retains low-confidence boxes to recover tracks during temporary occlusions without a heavy visual appearance Re-ID model. Runs at >60 FPS on CPU with zero GPU VRAM usage.
+- **Alternatives:** DeepSORT (requires separate CNN feature extractor per box — adds latency), Simple SORT (fast but frequent ID switches), BoT-SORT (camera motion compensation unnecessary for fixed CCTV cameras).
+- **Impact:** M2 wraps the tracker. M1's detections feed directly in. Consistent track IDs are needed by M2's rule engine and M4's incident indexing.
 
 ---
 
-### 2.8 API & Inter-Module Communication
-- **Decision Status:** Confirmed Decision
+### 2.5 Backend — FastAPI
 
-#### REST (HTTP/JSON) + WebSockets
-- **Role:** 
-  - **REST:** CRUD operations for video uploads, incident history queries, user authentication, review status updates, and zone geometry configuration.
-  - **WebSockets:** Real-time push notifications of newly triggered potential violation events from backend to connected dashboard clients.
-- **Why it is Suitable:** Standardized, well-documented protocols with universal browser support and native FastAPI tooling.
-- **Alternatives Considered:** gRPC (high performance binary protocol, but lacks direct browser support without gRPC-Web proxy; over-engineered for our data volume); Server-Sent Events (SSE — good for one-way streams, but WebSockets provide full bidirectional capability if needed).
-- **Reason for Selecting:** Combines simplicity of REST for querying with the responsiveness of WebSockets for live alerts.
-- **Impact on Other Modules:** Defines the contract between M4 (Backend) and M3 (Frontend).
+**Status:** Confirmed
+
+- **What:** Application backend for API routing, incident management, WebSocket alert streaming, evidence file serving, and database transactions.
+- **Why:** Async by default (`asyncio`), performance comparable to Node.js/Go, auto-generated OpenAPI docs, native Pydantic validation.
+- **Alternatives:** Flask (synchronous by default — needs complex extensions for WebSockets), Django (too heavyweight for a vision pipeline service), Node.js/Express (creates unnecessary language boundary with Python pipeline).
+- **Impact:** Central bridge connecting M2 (event ingestion) with M3 (frontend dashboard).
 
 ---
 
-### 2.9 Development & Tooling Environment
-- **Decision Status:** Confirmed Decision
+### 2.6 Database — SQLAlchemy + SQLite WAL
 
-- **Primary OS:** Windows 10/11 / Linux (Ubuntu 22.04 LTS).
-- **Code Editor:** Visual Studio Code (with Python, Pylance, and ESLint extensions).
-- **Python Environment Management:** Virtual environments via `venv` or `conda` to isolate package dependencies and PyTorch/CUDA builds.
-- **Node.js Environment:** Node.js (LTS v20+) with `npm` for M3 frontend package management.
+**Status:** Confirmed (SQLite for MVP; PostgreSQL migration via ORM)
+
+- **What:** Stores camera metadata, zone definitions, violation records, evidence file references, user accounts, and review audit logs.
+- **Why:** Incident records have structured relations (Camera → Zone → Incident → Evidence → Review). ACID compliance ensures reliable audit trails.
+- **Alternatives:** MongoDB/NoSQL (joins and transactional integrity harder to model), Redis only (no durable long-term storage for academic audit).
+- **Strategy:** Start with zero-config SQLite in WAL mode. Switch to PostgreSQL via connection string change if needed during final integration.
+- **Impact:** M4 manages schemas and migrations; M3 queries via M4's API.
 
 ---
 
-### 2.10 Version Control & Collaboration
-- **Decision Status:** Confirmed Decision
+### 2.7 Frontend — React 18 + Vite
 
-- **VCS:** Git (distributed version control).
-- **Remote Hosting:** GitHub repository.
-- **Workflow Pattern:** Feature-branch workflow with Pull Request (PR) reviews coordinated by M4 — Integration / Backend / System Engineer (Vaibhav) before merging to `main`.
-- **Commit Standards:** Conventional Commits convention (e.g., `feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
+**Status:** Confirmed
+
+- **What:** Web dashboard for real-time alert monitoring, incident triage, evidence playback, and zone configuration.
+- **Why:** Component-driven architecture cleanly separates alert feeds, video players, and review modals. Vite provides instant dev server reloads.
+- **Alternatives:** Vanilla JS/HTML5 (state management across WebSocket feeds and interactive tables gets messy), Next.js (SSR is unnecessary since FastAPI handles all backend logic).
+- **Impact:** M3 owns the frontend, consuming REST endpoints and WebSocket channels from M4.
+
+---
+
+### 2.8 API & Communication — REST + WebSockets
+
+**Status:** Confirmed
+
+- **REST:** CRUD operations — video uploads, incident queries, auth, review status, zone config.
+- **WebSockets:** Real-time push of new violation events to connected dashboard clients.
+- **Why:** Standard protocols with universal browser support and native FastAPI tooling.
+- **Alternatives:** gRPC (no direct browser support without proxy), SSE (one-way only, WebSockets are more flexible).
+
+---
+
+### 2.9 Development Environment
+
+**Status:** Confirmed
+
+- **OS:** Windows 10/11 or Linux (Ubuntu 22.04 LTS)
+- **Editor:** VS Code (with Python, Pylance, ESLint extensions)
+- **Python:** Virtual environments via `venv` or `conda` for isolation
+- **Node.js:** LTS v20+ with `npm` for M3 frontend
+
+---
+
+### 2.10 Version Control
+
+**Status:** Confirmed
+
+- **VCS:** Git (distributed)
+- **Remote:** GitHub repository
+- **Workflow:** Feature-branch with Pull Request reviews coordinated by M4 (Vaibhav)
+- **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`)
 
 ---
 
 ### 2.11 Testing Tools
-- **Decision Status:** Confirmed Decision
 
-- **Python Unit & Integration Testing:** `pytest` (test discovery, fixtures, mocking video frame generators).
-- **API Testing:** FastAPI `TestClient` (backed by `httpx`) for endpoint integration testing.
-- **Computer Vision Benchmarking:** Ultralytics validation suite for detection evaluation (mAP, Precision, Recall, Confusion Matrix) and custom benchmark scripts for FPS and tracker ID stability.
-- **Frontend Testing:** Vitest + React Testing Library (`@testing-library/react`) with `jsdom` for automated component rendering tests.
+**Status:** Confirmed
+
+- **Python:** `pytest` — unit tests, fixtures, mock video frame generators
+- **API:** FastAPI `TestClient` (backed by `httpx`) for endpoint integration tests
+- **CV Benchmarking:** Ultralytics validation suite (mAP, Precision, Recall, Confusion Matrix) + custom scripts for FPS and tracker stability
+- **Frontend:** Vitest + React Testing Library (`@testing-library/react`) with `jsdom`
 
 ---
 
-### 2.12 Evidence Storage Strategy
-- **Decision Status:** Confirmed Decision
+### 2.12 Evidence Storage
 
-- **Storage Architecture:** Local file-system directory hierarchy for media artifacts paired with relational database URI indexing.
+**Status:** Confirmed
+
+- **Architecture:** Local file-system directories for media + database URI indexing.
   ```
   storage/
   ├── keyframes/
   │   └── INC_<id>_<timestamp>.jpg
   └── clips/
-  │   └── INC_<id>_<timestamp>.mp4
+      └── INC_<id>_<timestamp>.mp4
   ```
-- **Why it is Suitable:** Storing large binary video clips and images directly in database BLOB columns severely degrades database performance and query caching. File-system storage with indexed URI paths is fast, lightweight, and easily served as static assets by FastAPI.
-- **Alternatives Considered:** Cloud Object Storage (AWS S3 / Google Cloud Storage — introduces external API costs, requires persistent internet connectivity, and adds credential management overhead unnecessary for local campus evaluation).
-- **Reason for Selecting:** Zero cost, high read/write speed, operates entirely offline, and fulfills all academic demonstration requirements.
-- **Impact on Other Modules:** M2/M4 writes media files; M4 records file paths in DB; M3 renders images and video clips via static file URLs.
+- **Why:** Storing large video/image files in database BLOBs kills query performance. File-system storage with indexed paths is fast and lightweight.
+- **Alternatives:** Cloud storage (S3/GCS) — adds cost, internet dependency, and credential complexity unnecessary for local campus evaluation.
+- **Impact:** M2/M4 writes media files; M4 records paths in DB; M3 renders via static file URLs.
 
 ---
 
-### 2.13 Notification & Alerting Mechanism
-- **Decision Status:** Confirmed Decision (In-App Alerts via WebSockets + Navbar Audio Chime)
+### 2.13 Notification — WebSocket Alerts
 
-- **Primary Channel:** Real-time WebSocket push broadcasting event payloads to the web dashboard, triggering immediate UI state updates:
-  - Visual alert badge with counter increment.
-  - Toast notification popup with violation summary.
-  - Optional soft audible ping for operator attention.
-- **Secondary / Optional Channel:** Desktop browser push notification.
-- **Out of Scope for Baseline:** SMS (Twilio), WhatsApp API, or paid third-party notification services (incurs recurring costs and requires external telecom gateways).
+**Status:** Confirmed
+
+- **Primary:** Real-time WebSocket push to the dashboard — visual badge increment, toast notification, optional audio ping.
+- **Secondary:** Desktop browser push notification (optional).
+- **Out of Scope:** SMS (Twilio), WhatsApp API, paid notification services — incur costs and require external gateways.
 
 ---
 
-### 2.14 Deployment & Runtime Environment
-- **Decision Status:** Confirmed Decision (Local Workstation Native Execution as Primary; Docker Compose as Secondary)
+### 2.14 Deployment
 
-- **Target Execution Host:** Single local workstation / laptop equipped with:
-  - CPU: Multi-core x86_64 (Intel Core i5/i7 or AMD Ryzen 5/7).
-  - GPU: NVIDIA GPU with CUDA support (e.g., GTX 1650 / RTX 3050 or higher) for accelerated inference. (CPU fallback mode supported for development/testing).
-  - RAM: 16 GB minimum recommended.
-- **Deployment Strategy:** 
-  - **Local Native Execution:** Running Python virtual environment and Vite dev server directly during active development, milestone evaluations, and final viva presentation.
-  - **Docker / Docker Compose:** Multi-container compose file packaging backend, frontend, and database services as an optional reproducible package for institutional archiving.
+**Status:** Confirmed (Local Workstation Primary; Docker Secondary)
 
----
-
-### 2.15 Optional & Future Technologies
-
-The following technologies are cataloged for post-baseline expansion:
-- **PyTorch Pose / YOLO-Pose:** Keypoint estimation backbone for enhanced behavioral posture analysis (e.g., distinguishing phone-to-ear holding from natural gestures).
-- **RTSP Ingestion (GStreamer / FFmpeg):** Ingestion libraries for connecting live CCTV IP camera streams.
-- **Redis Message Broker:** In-memory message queue (e.g., Celery / Redis) if parallel worker scaling across multiple video feeds becomes necessary in the future.
-- **ONNX Runtime / TensorRT:** Model export formats for maximizing inference FPS on resource-constrained edge hardware.
+- **Target Hardware:**
+  - CPU: Multi-core x86_64 (Intel i5/i7 or AMD Ryzen 5/7)
+  - GPU: NVIDIA with CUDA (GTX 1650 / RTX 3050+) for accelerated inference; CPU fallback supported
+  - RAM: 16 GB minimum recommended
+- **Strategy:**
+  - **Local execution** (primary) — Python venv + Vite dev server for active development, milestones, and viva.
+  - **Docker Compose** (secondary) — Multi-container package for reproducible archiving.
 
 ---
 
-## 3. Technology Stack Summary Table
+### 2.15 Optional / Future Technologies
 
-| Component Layer | Technology Selected | Status | Primary Owner | Key Dependency |
+- **YOLO-Pose / PyTorch Pose** — Keypoint estimation for enhanced behavior analysis
+- **RTSP Ingestion (GStreamer/FFmpeg)** — Live CCTV IP camera streams
+- **Redis Message Broker** — Worker scaling across multiple video feeds
+- **ONNX Runtime / TensorRT** — Maximizing inference FPS on edge hardware
+
+---
+
+## 3. Summary Table
+
+| Component | Technology | Status | Owner | Key Dependency |
 |---|---|---|---|---|
-| **Language (Core)** | Python 3.10+ | Confirmed (Baseline) | All (M1, M2, M4) | System Runtime |
-| **Language (Web)** | JavaScript / TypeScript | Confirmed (Baseline) | M3 | Node.js |
-| **Vision & Image I/O** | OpenCV (`cv2`) | Confirmed (Baseline) | M1, M2, M4 | NumPy |
-| **Detection Backbone** | Ultralytics YOLOv8 (`yolov8n` / `yolov8s`) | Confirmed (Baseline) | M1 | PyTorch / Ultralytics |
-| **Tracker Backbone** | ByteTrack | Confirmed (Baseline) | M2 | NumPy, SciPy |
-| **Backend API** | FastAPI + Uvicorn | Confirmed (Baseline) | M4 | Pydantic, Starlette |
-| **Database ORM & DB** | SQLAlchemy + SQLite (WAL Mode) | Confirmed (Baseline) | M4 | `aiosqlite` |
-| **Web Dashboard** | React 18 + Vite + TailwindCSS | Confirmed (Baseline) | M3 | Web Standards |
-| **API Protocol** | REST (HTTP/JSON) + WebSockets | Confirmed (Baseline) | M3, M4 | HTTP/JSON |
-| **Evidence Media Store** | Local Filesystem + DB Path Index | Confirmed (Baseline) | M4 | OS Filesystem |
-| **Testing Harness** | `pytest` (Backend) + `vitest` (Frontend) | Confirmed (Baseline) | All Members | Python / Node Test Runners |
-| **Version Control** | Git + GitHub | Confirmed (Baseline) | All (Led by M4) | Git CLI |
+| Language (Core) | Python 3.10+ | Confirmed | M1, M2, M4 | System Runtime |
+| Language (Web) | JavaScript / TypeScript | Confirmed | M3 | Node.js |
+| Vision & Image I/O | OpenCV (`cv2`) | Confirmed | M1, M2, M4 | NumPy |
+| Detection | Ultralytics YOLOv8 (`yolov8n` / `yolov8s`) | Confirmed | M1 | PyTorch / Ultralytics |
+| Tracking | ByteTrack | Confirmed | M2 | NumPy, SciPy |
+| Backend API | FastAPI + Uvicorn | Confirmed | M4 | Pydantic, Starlette |
+| Database | SQLAlchemy + SQLite (WAL) | Confirmed | M4 | `aiosqlite` |
+| Dashboard | React 18 + Vite + TailwindCSS | Confirmed | M3 | Web Standards |
+| API Protocol | REST (HTTP/JSON) + WebSockets | Confirmed | M3, M4 | HTTP/JSON |
+| Evidence Store | Local Filesystem + DB Path Index | Confirmed | M4 | OS Filesystem |
+| Testing | `pytest` (Backend) + `vitest` (Frontend) | Confirmed | All | Python / Node Runners |
+| Version Control | Git + GitHub | Confirmed | All (led by M4) | Git CLI |
 
 ---
 
-## 4. Baseline Technology Decisions & Operational Benchmarking Checkpoints
+## 4. Operational Benchmarking Checkpoints
 
-The core technology stack is frozen and confirmed for project execution. During early sprint implementation, the team will perform empirical benchmarking checkpoints to validate operational parameters:
+The stack is frozen. During early sprints, the team will run these empirical validation checks:
 
-1. **YOLO Model Variant Benchmark Checkpoint:**  
-   - *Baseline Decision:* Ultralytics YOLOv8 with Dual-Checkpoint Strategy (`yolov8n` baseline/CPU; `yolov8s` fine-tuned).
-   - *Operational Checkpoint:* M1 will execute a benchmark script on sample campus video evaluating inference latency across member hardware, verifying that `yolov8s` sustains $\ge 15\text{ FPS}$ on available lab GPUs.
+1. **YOLO Model Variant**
+   - *Decision:* Dual-checkpoint (`yolov8n` for CPU baseline; `yolov8s` fine-tuned).
+   - *Checkpoint:* M1 benchmarks inference latency on sample campus video, verifying `yolov8s` sustains ≥15 FPS on available lab GPUs.
 
-2. **ByteTrack Tracker ID Stability Checkpoint:**  
-   - *Baseline Decision:* Standard ByteTrack algorithm utilizing Kalman filtering and dual-threshold spatial IoU matching.
-   - *Operational Checkpoint:* M2 will verify tracker ID persistence through temporary pedestrian occlusions on corridor test footage, recording ID switch metrics.
+2. **ByteTrack ID Stability**
+   - *Decision:* Standard ByteTrack with Kalman filtering and dual-threshold spatial IoU matching.
+   - *Checkpoint:* M2 verifies track ID persistence through pedestrian occlusions on corridor test footage, recording ID switch metrics.
 
-3. **SQLite WAL Concurrency Checkpoint:**  
-   - *Baseline Decision:* SQLite configured with Write-Ahead Logging (`WAL` mode) via SQLAlchemy ORM.
-   - *Operational Checkpoint:* M4 will benchmark concurrent database write operations (pipeline worker inserting new incidents while dashboard clients query statistics) to verify zero lock contention on student laptops.
+3. **SQLite WAL Concurrency**
+   - *Decision:* SQLite in WAL mode via SQLAlchemy.
+   - *Checkpoint:* M4 benchmarks concurrent writes (pipeline inserting incidents while dashboard queries statistics) for zero lock contention.
 
-4. **React + Vite Development & Build Checkpoint:**  
-   - *Baseline Decision:* React 18 with Vite, TypeScript, and TailwindCSS.
-   - *Operational Checkpoint:* M3 will verify that the production build bundle (`dist/`) builds cleanly and integrates with FastAPI static file mounting.
+4. **React + Vite Build**
+   - *Decision:* React 18, Vite, TypeScript, TailwindCSS.
+   - *Checkpoint:* M3 verifies production build (`dist/`) builds cleanly and integrates with FastAPI static file mounting.
 
-5. **Single-Process Pipeline Runner Checkpoint:**  
-   - *Baseline Decision:* Single-process Python runtime running the OpenCV/YOLO/ByteTrack pipeline in a dedicated background worker thread and transferring events via `asyncio.Queue` into FastAPI.
-   - *Operational Checkpoint:* M4 will confirm that CPU thread utilization remains balanced without blocking FastAPI's event loop during video processing.
+5. **Single-Process Pipeline Runner**
+   - *Decision:* Single Python process running OpenCV/YOLO/ByteTrack in a background worker thread, transferring events via `asyncio.Queue` to FastAPI.
+   - *Checkpoint:* M4 confirms CPU thread utilization stays balanced without blocking FastAPI's event loop.

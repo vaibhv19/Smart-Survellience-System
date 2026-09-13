@@ -1,27 +1,23 @@
 # Evidence Compilation & Alerting Specification
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `EVIDENCE_ALERTING_SPEC.md`  
-**Status:** Authoritative Technical Specification  
-**Version:** 1.0.0  
-**Primary Subsystem Owner:** Vaibhav — M4: Integration / Backend / System Engineer  
-**Parent Context References:** [Project Context (`PROJECT_CONTEXT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/PROJECT_CONTEXT.md), [Product Requirements Document (`PRD.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/PRD.md), [System Architecture Specification (`SYSTEM_ARCHITECTURE.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/SYSTEM_ARCHITECTURE.md), [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md)  
+**Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
+**Owner:** Vaibhav — M4: Integration / Backend / System Engineer
+**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
 
 ---
 
-## 1. Overview & Objectives
+## 1. Overview
 
-This specification defines the complete lifecycle that occurs when the rule engine identifies a potential violation. In contrast to conventional alarm systems that emit momentary, unverified signals, this system automatically aggregates contextual evidence (annotated keyframe snapshots and synchronized video buffer clips) and orchestrates real-time delivery to the operator dashboard.
+This specification defines what happens after the rule engine identifies a potential violation. Unlike conventional alarm systems that emit momentary signals, this system aggregates contextual evidence (annotated keyframe + synchronized video clip) and delivers it to the operator dashboard in real time.
 
-### Core Terminology Mandate
 > [!IMPORTANT]
-> The system strictly records **"Potential Rule Violations"**. Under no circumstances does the automated pipeline declare definitive culpability or issue automated disciplinary penalties. Every incident packet is an evidential brief compiled to assist human administrative review.
+> The system records **"Potential Rule Violations"**. It never declares culpability or issues automated penalties. Every incident packet is an evidential brief for human administrative review.
 
 ---
 
-## 2. The Two-Phase Event & Buffering Lifecycle
+## 2. Two-Phase Event Lifecycle
 
-To resolve the architectural paradox where future post-roll video frames ($T_{\text{post}}$) have not yet been decoded at the instant a violation triggers, an asynchronous **Two-Phase Lifecycle** is implemented:
+Post-roll video frames ($T_{\text{post}}$) haven't been decoded yet when a violation triggers, so an asynchronous **two-phase lifecycle** is used:
 
 ```mermaid
 sequenceDiagram
@@ -48,53 +44,50 @@ sequenceDiagram
     WS->>UI: UI Auto-Mounts HTML5 Video Player with Scrubbing Controls
 ```
 
-### 2.1 Phase 1: Immediate Alert & Keyframe Dispatch ($t = 0\text{s}$)
-1. **Trigger Condition Met:** M2 detects that persistence thresholds have been reached at video frame $F$.
-2. **Keyframe Extraction:** The exact raw frame $F$ is retrieved from the pipeline buffer.
-3. **Visual Annotation:** Bounding boxes, entity track IDs, and active polygon outlines are rendered onto a copy of frame $F$ using OpenCV.
-4. **Keyframe Persistence:** Saved to `storage/keyframes/KEY_<event_id>.jpg`.
-5. **Database Entry:** Record created with `clip_status = "PENDING"`.
-6. **Real-Time Push:** WebSocket broadcasts `NEW_INCIDENT` with the keyframe URL.
-7. **Latency Target:** Dashboard displays the alert within $\le 1.0\text{ second}$ of trigger.
+### 2.1 Phase 1: Immediate Alert & Keyframe ($t = 0$s)
+1. M2 detects persistence thresholds reached at frame $F$.
+2. Exact raw frame $F$ retrieved from pipeline buffer.
+3. Bounding boxes, track IDs, and polygon outlines rendered onto a copy using OpenCV.
+4. Saved to `storage/keyframes/KEY_<event_id>.jpg`.
+5. DB record created with `clip_status = "PENDING"`.
+6. WebSocket broadcasts `NEW_INCIDENT` with keyframe URL.
+7. **Latency target:** Dashboard displays alert within ≤1.0 second of trigger.
 
-### 2.2 Phase 2: Asynchronous Video Clip Encoding ($t = +T_{\text{post}}$)
-1. **Buffer Accumulation:** The vision pipeline continues processing subsequent video frames until the post-roll window is complete.
-2. **Buffer Slicing:** A temporal frame slice is extracted spanning:
-   - **Pre-Roll Window ($T_{\text{pre}}$):** $3.0\text{ seconds}$ (90 frames at 30 FPS) prior to trigger frame $F$.
-   - **Post-Roll Window ($T_{\text{post}}$):** $5.0\text{ seconds}$ (150 frames at 30 FPS) after trigger frame $F$.
-   - **Total Clip Length:** $8.0\text{ seconds}$ (240 frames).
-3. **Web-Compatible Transcoding:** The raw frame sequence is piped to `FFmpeg` (`imageio-ffmpeg`) encoding with:
-   - Video Codec: `H.264 (libx264)`.
-   - Pixel Format: `yuv420p` (universal browser standard).
-   - FastStart Flag: `-movflags +faststart` (moves MP4 atom to file start for instant web streaming).
-4. **Storage Persistence:** Saved to `storage/clips/CLIP_<event_id>.mp4`.
-5. **Database Update:** Status updated to `clip_status = "READY"`.
-6. **WebSocket Update:** Broadcasts `CLIP_READY` event, prompting the dashboard to enable video playback.
+### 2.2 Phase 2: Asynchronous Video Clip ($t = +T_{\text{post}}$)
+1. Vision pipeline continues processing until post-roll window completes.
+2. **Buffer slice:**
+   - Pre-roll: 3.0s (90 frames at 30 FPS) before trigger frame $F$.
+   - Post-roll: 5.0s (150 frames at 30 FPS) after trigger frame $F$.
+   - Total clip: **8.0 seconds** (240 frames).
+3. **Transcoding** via FFmpeg (`imageio-ffmpeg`):
+   - Codec: `H.264 (libx264)`
+   - Pixel format: `yuv420p` (universal browser standard)
+   - FastStart: `-movflags +faststart` (instant web streaming)
+4. Saved to `storage/clips/CLIP_<event_id>.mp4`.
+5. DB updated to `clip_status = "READY"`.
+6. WebSocket broadcasts `CLIP_READY` → dashboard enables video playback.
 
 ---
 
-## 3. Storage Hierarchy & Naming Conventions
-
-Media artifacts are organized in a clean directory hierarchy on the server filesystem, indexed via relative URIs in the database:
+## 3. Storage Layout & Naming
 
 ```
 storage/
 ├── keyframes/
-│   └── KEY_<violation_id>.jpg         # Annotated still image (JPEG, ~250 KB)
+│   └── KEY_<violation_id>.jpg         # Annotated still image (~250 KB)
 │
 └── clips/
     └── CLIP_<violation_id>.mp4        # H.264 browser-compatible clip (~2-4 MB)
 ```
 
-### File Naming Standard
-- Keyframe: `KEY_<violation_id>.jpg` (e.g., `KEY_b8c73d9e-5e32-4d2b-98cf-3c22b10934ef.jpg`).
-- Video Clip: `CLIP_<violation_id>.mp4` (e.g., `CLIP_b8c73d9e-5e32-4d2b-98cf-3c22b10934ef.mp4`).
+- Keyframe: `KEY_<violation_id>.jpg`
+- Video Clip: `CLIP_<violation_id>.mp4`
 
 ---
 
-## 4. Alert Broadcast & WebSocket Payloads
+## 4. WebSocket Alert Payloads
 
-### 4.1 Immediate Alert Payload (`NEW_INCIDENT`)
+### `NEW_INCIDENT` (immediate)
 ```json
 {
   "event_type": "NEW_INCIDENT",
@@ -114,7 +107,7 @@ storage/
 }
 ```
 
-### 4.2 Video Ready Payload (`CLIP_READY`)
+### `CLIP_READY` (when video encoding finishes)
 ```json
 {
   "event_type": "CLIP_READY",
@@ -130,18 +123,18 @@ storage/
 
 ---
 
-## 5. Privacy, Ethics & Data Protection
+## 5. Privacy & Data Protection
 
-1. **Anonymous Ephemeral Tracks:** Evidence packets record numerical `primary_track_id` values (e.g., `Track #104`), reset across video sessions. No biometric records, student registration numbers, or facial embeddings are generated.
-2. **Access Control & RBAC:** Static media endpoints (`/api/v1/evidence/...`) require valid JWT authentication tokens belonging to an authorized `ADMIN` or `OPERATOR` role.
-3. **Data Retention Policy:** 
-   - Unreviewed or dismissed incidents are subject to an automated 30-day purge cycle.
-   - Confirmed incidents are archived for the duration of the institutional academic semester.
-4. **Audit Immutability:** Every review action, note, and status modification creates a permanent record in `review_audit_logs`.
+1. **Anonymous Tracks:** Evidence uses numerical `primary_track_id` (e.g., Track #104), reset per video session. No biometrics, student IDs, or facial embeddings.
+2. **Access Control:** Evidence endpoints (`/api/v1/evidence/...`) require valid JWT tokens with `ADMIN` or `OPERATOR` role.
+3. **Data Retention:**
+   - Unreviewed/dismissed incidents: 30-day automated purge.
+   - Confirmed incidents: archived for the academic semester.
+4. **Audit Immutability:** Every review action creates a permanent `review_audit_logs` record.
 
 ---
 
-## 6. Human Review Lifecycle State Machine
+## 6. Human Review State Machine
 
 ```mermaid
 stateDiagram-v2
@@ -153,9 +146,9 @@ stateDiagram-v2
         ClipBuffering --> ClipReady: clip_status = 'READY'
     }
 
-    PENDING_REVIEW --> CONFIRMED: Admin reviews evidence & confirms breach
-    PENDING_REVIEW --> DISMISSED: Admin reviews & marks as false alarm
-    PENDING_REVIEW --> UNDER_INVESTIGATION: Admin flags for proctorial inquiry
+    PENDING_REVIEW --> CONFIRMED: Admin confirms breach
+    PENDING_REVIEW --> DISMISSED: Admin marks as false alarm
+    PENDING_REVIEW --> UNDER_INVESTIGATION: Admin flags for inquiry
 
     CONFIRMED --> [*]: Preserved in Semester Archive
     DISMISSED --> [*]: Purged after 30 days
@@ -165,8 +158,8 @@ stateDiagram-v2
 
 ---
 
-## 7. Open Decisions / To Be Finalized
+## 7. Open Decisions
 
-1. **[Configurable] Default Pre/Post Roll Durations:** Default set to $T_{\text{pre}} = 3.0\text{s}$ and $T_{\text{post}} = 5.0\text{s}$ ($8.0\text{s}$ total), configurable in `.env`.
-2. **[To Be Decided] Automated Face Blurring in Clips:** Evaluated as an **[Optional / Recommended for Phase 2]** feature to dynamically blur facial regions on non-flagged individuals during video transcoding.
-3. **[Configurable] Storage Drive Allocation:** Maximum evidence cache ceiling set to 20 GB with FIFO (First-In, First-Out) rotation for unconfirmed clips.
+1. **[Configurable] Pre/Post Roll:** Default $T_{\text{pre}} = 3.0$s, $T_{\text{post}} = 5.0$s (8.0s total), configurable in `.env`.
+2. **[Phase 2] Automated Face Blurring:** Blur non-flagged faces during clip transcoding (optional/recommended).
+3. **[Configurable] Storage Ceiling:** Max 20 GB evidence cache with FIFO rotation for unconfirmed clips.

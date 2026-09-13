@@ -1,30 +1,16 @@
 # System Testing & Quality Assurance Plan
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `TESTING_PLAN.md`  
-**Status:** Authoritative System Testing Specification  
-**Version:** 2.0.0  
-**Target Horizon:** 12-Week Academic Semester Major Project  
-**Quality & Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer  
-**Parent Specifications & References:**
-- [Product Requirements Document (`PRD.md`)](../01_PROJECT_PLANNING/PRD.md)
-- [System Architecture Specification (`SYSTEM_ARCHITECTURE.md`)](../01_PROJECT_PLANNING/SYSTEM_ARCHITECTURE.md)
-- [Technology Stack Specification (`TECH_STACK.md`)](../01_PROJECT_PLANNING/TECH_STACK.md)
-- [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](../02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md)
-- [Database Schema Specification (`DATABASE_SCHEMA.md`)](../02_TECHNICAL_SPECIFICATIONS/DATABASE_SCHEMA.md)
-- [Backend API Specification (`BACKEND_API_SPEC.md`)](../02_TECHNICAL_SPECIFICATIONS/BACKEND_API_SPEC.md)
-- [Frontend Specification (`FRONTEND_SPEC.md`)](../02_TECHNICAL_SPECIFICATIONS/FRONTEND_SPEC.md)
-- [Evidence & Alerting Specification (`EVIDENCE_ALERTING_SPEC.md`)](../02_TECHNICAL_SPECIFICATIONS/EVIDENCE_ALERTING_SPEC.md)
-- [Master Timeline (`00_MASTER_TIMELINE.md`)](../04_IMPLEMENTATION_PLAN/00_MASTER_TIMELINE.md)
-- [Definition of Done (`DEFINITION_OF_DONE.md`)](../06_TEAM_MANAGEMENT/DEFINITION_OF_DONE.md)
+**Integration Lead:** Vaibhav — M4  
+**Primary References:** `module-interface-contract.md`, `00-master-timeline.md`, `definition-of-done.md`
 
 ---
+
 
 ## 1. Testing Philosophy
 
 The testing strategy for this AI-based educational surveillance system is grounded in four fundamental engineering principles:
 
-1. **Specification-First & Contract-Driven:** Every test verifies explicit boundaries defined in [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](../02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md). Subsystems must pass unit schema verification before attempting cross-module execution.
+1. **Specification-First & Contract-Driven:** Every test verifies explicit boundaries defined in [Module Interface Contract (`module-interface-contract.md`)](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md). Subsystems must pass unit schema verification before attempting cross-module execution.
 2. **Early Vertical Integration ("Walking Skeleton"):** Rather than waiting for all computer vision models and full-featured UI views to be finalized, the team validates a complete end-to-end slice (Milestone 1 Core: Restricted-Area Entry Violation) by Week 5 using recorded benchmark video.
 3. **Decoupled Development via Typed Test Fixtures:** Engineers must be able to develop and test their modules independently. M1 provides synthetic detection fixtures for M2; M2 provides synthetic potential violation event payloads for M4; M4 provides typed mock REST/WebSocket responses for M3.
 4. **Zero Fabricated Test Results:** Test cases specify exact inputs, execution steps, measurement methods, and expected criteria. Actual performance values (e.g. FPS, latency, detection accuracy) are strictly recorded after empirical test execution on physical hardware, never pre-populated.
@@ -78,7 +64,7 @@ Testing is a shared engineering responsibility across the entire 4-person team. 
 | Team Role | Engineer | Primary Testing Domain | Key Test Responsibilities |
 |---|---|---|---|
 | **M1** | AI / Detection Engineer | Perception Subsystem | Model inference latency, bounding box coordinate normalization ($[0.0, 1.0]$), test-split precision/recall/mAP, empty-frame handling, Contract 1 serialization. |
-| **M2** | Tracking / Rules Engineer | Temporal & Rule Engine | ByteTrack trajectory continuity, Kalman filter state math, spatial associations (phone-to-person, helmet-to-rider), rule state machines, dwell timers, Contract 5 event schema. |
+| **M2** | Tracking / Rules Engineer | Temporal & Rule Engine | ByteTrack trajectory continuity, Kalman filter state math, spatial associations (smoking-cue-to-person, helmet-to-rider, vehicle-to-zone), rule state machines, dwell timers, Contract 5 event schema. |
 | **M3** | Frontend Engineer | Web Dashboard Application | React component rendering, AppShell navigation, interactive Canvas Zone Editor coordinate normalization, video evidence player scrubbing, role-based UI guards, loading/error states. |
 | **M4** | Integration & Backend Engineer (Vaibhav) | Backend, Database, Pipeline & E2E | FastAPI REST endpoints, SQLite WAL database transactions, JWT authentication & RBAC guards, asynchronous evidence video clipping (FFmpeg), WebSocket broadcasts, master pipeline orchestration, system regression suite. |
 
@@ -118,13 +104,11 @@ The team creates and maintains a local library of standard benchmark video clips
 | Clip Identifier | Scenario Description | Primary Target Evaluation | Duration |
 |---|---|---|---|
 | `normal_walking_01.mp4` | Students walking down corridor during passing period; normal speed, no restricted zones entered. | Negative control; validates zero false positive alerts. | 30s |
-| `corridor_test_01.mp4` | Single student walks down hallway, enters marked server room polygon, and stays stationary. | **Milestone 1 Core:** Validates Restricted-Zone Rule 01 trigger at $\ge 2.0\text{s}$. | 20s |
-| `phone_classroom_01.mp4` | Student seated in study desk holding mobile phone to ear / texting continuously for 5 seconds. | Validates Rule 02 upper-body phone association and 3.0s dwell persistence. | 25s |
+| `smoking_area_01.mp4` | Individual holding cigarette / smoking cue in hand-to-mouth gesture in restricted perimeter. | Validates Rule 01 (Smoking) upper-body spatial association and temporal persistence ($\ge 12/20$ frames). | 25s |
 | `helmet_gate_pos_01.mp4` | Two-wheeler enters campus gate; rider is wearing standard safety helmet. | Validates helmet detection and negative violation outcome (compliant). | 15s |
-| `helmet_gate_neg_01.mp4` | Two-wheeler enters campus gate; rider is bareheaded (no helmet). | Validates Rule 03 no-helmet detection and event trigger at $\ge 1.0\text{s}$. | 15s |
-| `crowd_hallway_01.mp4` | Group of 6 students congregating in a designated hallway junction for over 6 seconds. | Validates Rule 04 spatial polygon counting ($N \ge 4$) and 5.0s dwell timer. | 30s |
-| `tripwire_boundary_01.mp4`| Individual climbs/steps across designated boundary tripwire in unauthorized direction. | Validates Rule 05 directional line crossing cross-product vector math. | 15s |
-| `rapid_movement_01.mp4` | Individual running rapidly down restricted corridor towards exit. | Validates Rule 06 pixel-centroid velocity threshold exceeding baseline. | 15s |
+| `helmet_gate_neg_01.mp4` | Two-wheeler enters campus gate; rider is bareheaded (no helmet). | Validates Rule 02 (Helmet Violation) rider-motorcycle-helmet association at $\ge 1.0\text{s}$. | 15s |
+| `corridor_test_01.mp4` | Single student walks down hallway, enters marked server room polygon, and stays stationary. | Validates Rule 03 (Restricted-Area Entry) polygon containment trigger at $\ge 2.0\text{s}$. | 20s |
+| `driveway_parking_01.mp4` | Vehicle enters designated red-curb drop-off zone and remains stationary ($V < 0.05$). | Validates Rule 04 (No-Parking) bottom-center zone anchor and dwell timer ($\ge 10.0\text{s}$). | 30s |
 | `occlusion_stress_01.mp4` | Two students cross paths; one completely occludes the other for 15 frames. | Validates ByteTrack Kalman coasting and track ID preservation. | 20s |
 | `lighting_stress_01.mp4` | Corridor with sudden overhead lighting switch or strong evening backlighting. | Validates detector robustness and confidence calibration under glare/shadows. | 30s |
 
@@ -132,12 +116,12 @@ The team creates and maintains a local library of standard benchmark video clips
 To test downstream modules without video decoding overhead, the following mock fixtures are committed to the codebase under `tests/fixtures/`:
 1. `mock_detections_corridor.json`: Monotonically timestamped bounding boxes conforming to Contract 1 (`DetectionBatch`).
 2. `mock_potential_violation.json`: Validated incident event payload conforming to Contract 5 (`PotentialViolationPayload`).
-3. `mock_zones_config.json`: Standard normalized polygon vertices for test cameras (`CAM_01` server room, `CAM_02` classroom zone).
+3. `mock_zones_config.json`: Standard normalized polygon vertices for test cameras (`CAM_01` server room, `CAM_DRIVEWAY_01` parking zone).
 
 ### 5.3 Privacy & Data Governance During Testing
-- All campus test footage must be recorded with consensual student volunteers in public educational areas (corridors, building entry gates, computer labs).
+- All campus test footage must be recorded with consensual student volunteers in public educational areas (corridors, building entry gates, computer labs, driveways).
 - Raw test videos must be stored locally in `data/` and on encrypted team cloud storage; **never** committed to public GitHub repositories.
-- Facial identities are treated as non-target data; detection models are trained strictly for object classes (`person`, `phone`, `helmet`, `motorcycle`), with zero facial recognition capabilities.
+- Facial identities are treated as non-target data; detection models are trained strictly for object classes (`person`, `helmet`, `motorcycle`, `vehicle`, `smoking_cue`), with zero facial recognition capabilities.
 
 ---
 
@@ -157,8 +141,9 @@ Unit tests run in seconds and provide the first line of defense against logic bu
 - `test_point_in_polygon_exterior()`: Tests points clearly outside the polygon bounds; asserts result is `False`.
 - `test_point_in_polygon_edge_and_vertex()`: Tests boundary conditions (coordinates precisely on polygon edges or vertices); verifies deterministic ray-crossing handling.
 - `test_dwell_time_accumulation()`: Simulates 60 frames at 30 FPS inside a zone; verifies dwell timer registers exactly $2.0\text{s}$.
-- `test_tripwire_directional_crossing()`: Simulates a track moving from $(0.2, 0.4)$ to $(0.2, 0.6)$ across line $y = 0.5$; asserts directional vector cross product correctly triggers on authorized vs. unauthorized vector headings.
-- `test_spatial_association_iou()`: Tests bounding box overlap calculation between person upper body and detected cell phone; validates IoU $\ge 0.15$ or centroid distance threshold.
+- `test_spatial_association_smoking_cue()`: Tests bounding box spatial containment between person upper-body bounding box $[x_1, y_1, x_2, y_1 + 0.4(y_2 - y_1)]$ and detected smoking cue (`cigarette`/`smoking_cue`); validates correlation and persistence accumulation ($\ge 12/20$ frames).
+- `test_spatial_association_helmet_rider()`: Tests bounding box overlap calculation between motorcycle, rider person track, and head helmet bounding box; validates compliant vs. non-compliant state classification.
+- `test_no_parking_ground_contact_anchor()`: Tests vehicle ground-contact anchor point $[(x_1+x_2)/2, y_2]$ containment within parking restriction polygon and velocity thresholding ($V_{\text{scaled}} < 0.05$) across a 10.0s dwell window.
 
 ### 6.3 M3: Frontend Component Unit Tests (`frontend/tests/unit/`)
 - `test_badge_color_mapping()`: Asserts `StatusBadge` renders yellow for `PENDING_REVIEW`, red for `CONFIRMED`, and green for `DISMISSED`.
@@ -206,7 +191,7 @@ pytest backend/tests/test_backend_standalone.py -v
 
 ## 8. Integration Testing & Contract Validation
 
-Integration tests verify that data passed between modules adheres strictly to [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](../02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md):
+Integration tests verify that data passed between modules adheres strictly to [Module Interface Contract (`module-interface-contract.md`)](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md):
 
 ```
 [M1: DetectionBatch] ────▶ [M2: Tracking & Rules] ────▶ [M4: PotentialViolationPayload]
@@ -282,7 +267,7 @@ Violation status updated to 'CONFIRMED' -> Review audit log persisted -> Analyti
 
 ## 10. Rule-Specific Testing Specifications
 
-For each of the six safety rules, four concrete operational cases must be executed:
+For each of the four core surveillance rules, four concrete operational cases must be executed:
 
 ```
 ┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
@@ -291,54 +276,37 @@ For each of the six safety rules, four concrete operational cases must be execut
 └─────────────────┘   └─────────────────┘   └─────────────────┘   └─────────────────┘
 ```
 
-### 10.1 Rule 01: Restricted-Area Entry Violation
-- **Target Policy:** Detects unauthorized human presence inside a user-defined polygon for $\ge 2.0\text{s}$.
+### 10.1 Rule 01: Smoking (`SMOKING` — HIGH Severity)
+- **Target Policy:** Detects cigarette or active smoking cue associated with a person's upper body / head region with $M$-of-$N$ persistence ($\ge 12/20$ frames) for campus fire safety and smoke-free policy enforcement.
+- **Test Scenarios:**
+  - *Normal Case:* Individual walking or standing with hands at their side or in pockets. (Expected: Zero events).
+  - *Violation Case:* Individual brings cigarette/smoking cue to mouth region and maintains posture for $\ge 12/20$ frames. (Expected: Spatial association links cue to person upper 40% bounding box; HIGH severity violation emitted with keyframe and 10s video clip).
+  - *Borderline Case:* Brief flicker of small object in hand for 3 frames ($<12/20$ frames threshold). (Expected: Temporal persistence filter suppresses alert; zero events emitted).
+  - *False-Positive Test:* Person holding a pen, eating a snack, or holding a water bottle near mouth. (Expected: Negative detector suppression and mandatory human review workflow prevent false disciplinary action).
+
+### 10.2 Rule 02: Helmet Violation (`HELMET_VIOLATION` — HIGH Severity)
+- **Target Policy:** Detects riders operating motorcycles or two-wheelers through campus entry gates without a safety helmet for $\ge 1.0\text{s}$.
+- **Test Scenarios:**
+  - *Normal Case:* Motorcyclist rides through gate wearing standard safety helmet. (Expected: Spatial association detects `motorcycle` + `person` + `helmet`; compliant, zero events).
+  - *Violation Case:* Motorcyclist rides through gate bareheaded. (Expected: Spatial association detects `motorcycle` + `person` with no helmet detected in head zone for $\ge 1.0\text{s}$; HIGH severity violation emitted).
+  - *Borderline Case:* Cyclist on non-motorized bicycle rides past without helmet. (Expected: Class filtering confirms vehicle is bicycle, not motorcycle; rule ignored if restricted to two-wheelers, or flagged depending on gate zone policy).
+  - *False-Positive Test:* Rider wearing a dark turban, thick winter beanie, or hooded jacket. (Expected: Documented as an edge case flagged with review notes for human proctor verification).
+
+### 10.3 Rule 03: Restricted-Area Entry (`RESTRICTED_AREA` — MEDIUM Severity)
+- **Target Policy:** Detects unauthorized human presence inside a user-defined polygon (e.g., server room, electrical vault, restricted laboratory) for $\ge 2.0\text{s}$.
 - **Test Scenarios:**
   - *Normal Case:* Student walks down hallway along corridor path, completely outside restricted room polygon. (Expected: Zero events).
   - *Violation Case:* Student enters server room polygon and remains stationary for $3.5\text{s}$. (Expected: Potential violation emitted at $t = 2.0\text{s}$; keyframe and clip recorded).
   - *Borderline Case:* Student steps one foot into the polygon boundary for $1.2\text{s}$ and exits immediately. (Expected: Timer resets; zero events emitted).
   - *False-Positive Test:* Student walks past the outside edge of the polygon glass wall; shadow projects into the polygon. (Expected: Bottom-center centroid $(x_{mid}, y_{max})$ is outside polygon; zero events emitted).
-- **Persistence Behavior:** Debounce cooldown prevents re-triggering on the same `track_id` for 30 seconds.
 
-### 10.2 Rule 02: Unauthorized Mobile Phone Usage
-- **Target Policy:** Detects phone held to ear or sustained texting posture in designated quiet/academic study areas for $\ge 3.0\text{s}$.
+### 10.4 Rule 04: No-Parking (`NO_PARKING` — LOW/MEDIUM Severity)
+- **Target Policy:** Detects stationary vehicles inside designated no-parking zones, emergency access corridors, or drop-off curb areas for $\ge 10.0\text{s}$.
 - **Test Scenarios:**
-  - *Normal Case:* Student seated at desk reading a textbook with empty hands. (Expected: Zero events).
-  - *Violation Case:* Student brings mobile phone to ear level and maintains position for $4.0\text{s}$. (Expected: Spatial association links phone box to person upper-body; violation emitted at $t = 3.0\text{s}$).
-  - *Borderline Case:* Student pulls phone out of pocket to glance at time for $1.5\text{s}$ and puts it away. (Expected: Dwell threshold not reached; zero events emitted).
-  - *False-Positive Test:* Student scratches ear or holds a black rectangular pencil case to their ear. (Expected: Object detector correctly classifies object as non-phone or low confidence; zero events emitted).
-
-### 10.3 Rule 03: Campus Two-Wheeler No-Helmet Violation
-- **Target Policy:** Detects riders operating two-wheelers through campus entry gates without a safety helmet for $\ge 1.0\text{s}$.
-- **Test Scenarios:**
-  - *Normal Case:* Motorcyclist rides through gate wearing full-face or standard open helmet. (Expected: Spatial association detects `motorcycle` + `person` + `helmet`; compliant, zero events).
-  - *Violation Case:* Motorcyclist rides through gate bareheaded. (Expected: Spatial association detects `motorcycle` + `person` with no helmet detected in head zone for $\ge 1.0\text{s}$; violation emitted).
-  - *Borderline Case:* Cyclist on non-motorized bicycle rides past without helmet. (Expected: Class filtering confirms vehicle is bicycle, not motorcycle; rule ignored if restricted to two-wheelers, or flagged depending on zone policy).
-  - *False-Positive Test:* Rider wearing a dark turban, thick black winter beanie, or hooded jacket. (Expected: Model evaluated for classification reliability; documented as a known edge case if flagged, reviewable by proctor).
-
-### 10.4 Rule 04: Unauthorized Crowd Gathering
-- **Target Policy:** Detects gathering of $\ge N$ individuals (default $N=4$) congregating within a defined spatial zone for $\ge 5.0\text{s}$.
-- **Test Scenarios:**
-  - *Normal Case:* 2 students standing and talking in corridor junction. (Expected: Headcount $2 < 4$; zero events).
-  - *Violation Case:* 5 students gather in corridor junction and remain for $7.0\text{s}$. (Expected: Headcount $\ge 4$ persists $> 5.0\text{s}$; crowd gathering violation emitted).
-  - *Borderline Case:* 6 students walk past each other in opposite directions; headcount reaches 5 for $2.0\text{s}$ while passing, then drops to 2. (Expected: Dwell timer resets before $5.0\text{s}$; zero events emitted).
-  - *False-Positive Test:* Static classroom desks or posters misdetected as multiple people. (Expected: High detection confidence threshold prevents phantom crowd clusters).
-
-### 10.5 Rule 05: Directional Boundary Line Crossing (Tripwire)
-- **Target Policy:** Detects crossing of a virtual tripwire line $(A, B)$ in an unauthorized direction (e.g. exit-only door used as entrance).
-- **Test Scenarios:**
-  - *Normal Case:* Student walks through door in authorized direction (Vector $A \to B \to C$). (Expected: Directional cross-product verifies authorized heading; zero events).
-  - *Violation Case:* Individual steps through door in reverse, unauthorized heading. (Expected: 2D line segment intersection detected with opposite vector sign; instant violation emitted).
-  - *Borderline Case:* Student walks up to line, hesitates, touches boundary without traversing, and walks back. (Expected: Trajectory segment does not cross line; zero events).
-  - *False-Positive Test:* Person standing stationary near line; tracker bounding box jiggles slightly across line coordinates. (Expected: Displacements smaller than minimum trajectory threshold are suppressed).
-
-### 10.6 Rule 06: Rapid Movement / Running in Sensitive Corridors
-- **Target Policy:** Detects unusually rapid transit along quiet academic hospital/library corridors based on smoothed image-space pixel centroid velocity exceeding configured thresholds.
-- **Test Scenarios:**
-  - *Normal Case:* Students walking at standard transit pace ($\approx 1.2\text{ m/s}$, normal pixel delta). (Expected: Velocity below threshold; zero events).
-  - *Violation Case:* Student sprints down hallway at high speed. (Expected: Smoothed 5-frame pixel centroid displacement exceeds threshold; violation emitted).
-  - *Borderline Case:* Student takes 2 quick steps to catch an elevator, then returns to walking. (Expected: Short-duration spike filtered out by rolling average; zero events).
-  - *False-Positive Test:* Person walks very close to foreground camera (perspective makes angular speed appear artificially high). (Expected: Perspective scaling compensation applied or documented as camera geometry constraint).
+  - *Normal Case:* Vehicle drives through no-parking lane without stopping ($V > 0.05$). (Expected: Moving track resets dwell timer; zero events).
+  - *Violation Case:* Vehicle stops in red-curb drop-off zone and remains stationary ($V_{\text{scaled}} < 0.05$) for $12.0\text{s}$. (Expected: Ground-contact anchor $[(x_1+x_2)/2, y_2]$ verified inside polygon; violation emitted at $t = 10.0\text{s}$).
+  - *Borderline Case:* Vehicle slows down momentarily for 4 seconds to yield to pedestrians, then continues moving. (Expected: Dwell time $<10.0\text{s}$; timer resets upon motion; zero events emitted).
+  - *False-Positive Test:* Pedestrian walking across no-parking zone. (Expected: Class filtering restricts rule strictly to `vehicle`/`car`/`truck`/`motorcycle`; zero events emitted).
 
 ---
 
@@ -411,7 +379,7 @@ Performance tests evaluate latency, throughput, and hardware resource utilizatio
 | **Pipeline Throughput (GPU)** | $\ge 20\text{ FPS}$ | $\ge 15\text{ FPS}$ | Frame rate processed by `pipeline_runner.py` on NVIDIA RTX GPU. |
 | **Pipeline Throughput (CPU Fallback)**| $\ge 10\text{ FPS}$ (frame striding) | $\ge 6\text{ FPS}$ | Processed on 8-core CPU with frame striding (process 1 in every 3 frames). |
 | **Tracking Latency (ByteTrack)** | $\le 10\text{ms}$ per frame | $\le 20\text{ms}$ per frame | Measured in M2 tracking engine for 10 active tracks. |
-| **Rule Engine Evaluation Latency** | $\le 5\text{ms}$ per frame | $\le 15\text{ms}$ per frame | Evaluation time for 6 active rules across all tracks. |
+| **Rule Engine Evaluation Latency** | $\le 5\text{ms}$ per frame | $\le 15\text{ms}$ per frame | Evaluation time for 4 core rules across all tracks. |
 | **Keyframe Capture Latency** | $\le 150\text{ms}$ | $\le 400\text{ms}$ | Delta from rule trigger to JPEG written to disk. |
 | **10s Clip Transcoding Time** | $\le 4.0\text{s}$ | $\le 8.0\text{s}$ | Time for FFmpeg subprocess to extract, encode, and flush MP4 clip. |
 | **End-to-End Notification Latency** | $\le 2.0\text{s}$ | $\le 3.5\text{s}$ | Physical dwell satisfaction to M3 UI alert banner pop-up. |

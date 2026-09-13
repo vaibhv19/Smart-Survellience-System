@@ -1,20 +1,10 @@
 # System Evaluation & Quantitative Benchmarking Plan
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `EVALUATION_PLAN.md`  
-**Status:** Authoritative System Evaluation Specification  
-**Version:** 2.0.0  
-**Target Horizon:** 12-Week Academic Semester Major Project  
-**Evaluation Leads:** M1 (AI / Detection Engineer) & Vaibhav — M4: Integration / Backend / System Engineer  
-**Parent Specifications & References:**
-- [Product Requirements Document (`PRD.md`)](../01_PROJECT_PLANNING/PRD.md)
-- [Dataset & Data Plan (`DATASET_AND_DATA_PLAN.md`)](../02_TECHNICAL_SPECIFICATIONS/DATASET_AND_DATA_PLAN.md)
-- [AI Tracking Rules Specification (`AI_TRACKING_RULES_SPEC.md`)](../02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md)
-- [Backend API Specification (`BACKEND_API_SPEC.md`)](../02_TECHNICAL_SPECIFICATIONS/BACKEND_API_SPEC.md)
-- [Frontend Specification (`FRONTEND_SPEC.md`)](../02_TECHNICAL_SPECIFICATIONS/FRONTEND_SPEC.md)
-- [System Testing Plan (`TESTING_PLAN.md`)](TESTING_PLAN.md)
+**Evaluation Leads:** M1 (AI / Detection) & Vaibhav — M4 (Integration / Backend)  
+**Primary References:** `dataset-and-data-plan.md`, `ai-tracking-rules-spec.md`, `testing-plan.md`
 
 ---
+
 
 ## 1. Evaluation Objectives
 
@@ -35,10 +25,10 @@ The perceptual foundation (Module 1) is evaluated using standard computer vision
 
 1. **Precision ($P$):** The proportion of positive object detections that are correct:
    $$P = \frac{\text{True Positives (TP)}}{\text{True Positives (TP)} + \text{False Positives (FP)}}$$
-   *Meaning:* High precision ensures the detector does not mistake backpacks for helmets or hand gestures for cell phones.
+   *Meaning:* High precision ensures the detector does not mistake backpacks for helmets or food/drinks for smoking cues.
 2. **Recall ($R$):** The proportion of actual physical objects correctly detected:
    $$R = \frac{\text{True Positives (TP)}}{\text{True Positives (TP)} + \text{False Negatives (FN)}}$$
-   *Meaning:* High recall ensures the detector does not miss students present in the camera view.
+   *Meaning:* High recall ensures the detector does not miss students or vehicles present in the camera view.
 3. **F1-Score:** Harmonic mean of precision and recall:
    $$F_1 = 2 \times \frac{P \times R}{P + R}$$
 4. **Mean Average Precision (mAP@50):** Area under the precision-recall curve evaluated at an Intersection-over-Union (IoU) threshold of $0.50$.
@@ -49,10 +39,10 @@ The perceptual foundation (Module 1) is evaluated using standard computer vision
 ### 2.2 Target Classes Under Evaluation
 Only object classes directly utilized by the safety rule engine are evaluated:
 - `person` (Pedestrians, students, staff)
-- `cell phone` (Mobile handheld devices)
-- `motorcycle` (Two-wheelers, scooters, motorbikes)
 - `helmet` (Safety helmets worn on head)
-- `no_helmet` (Bareheaded rider or non-compliant headwear)
+- `motorcycle` (Two-wheelers, scooters, motorbikes)
+- `vehicle` (Cars, vans, trucks for driveway/parking zones)
+- `smoking_cue` (Cigarettes, e-cigarettes, active smoking cues)
 
 ### 2.3 Detector Evaluation Recording Ledger
 
@@ -64,8 +54,8 @@ Only object classes directly utilized by the safety rule engine are evaluated:
 | **Person** | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* |
 | **Motorcycle** | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* |
 | **Helmet** | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* |
-| **No Helmet** | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* |
-| **Cell Phone** | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* |
+| **Vehicle** | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* |
+| **Smoking Cue** | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* |
 | **Overall Model** | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* | *[Measure]* |
 
 ---
@@ -88,13 +78,13 @@ Because generating full multi-object tracking ground-truth annotation files (MOT
 - The evaluator counts physical entities ($N_{entities}$), tracks generated ($N_{tracks}$), and observed identity swaps during crossings.
 - Result is recorded in the **Tracking Benchmark Ledger**:
 
-| Clip Scenario | Total Persons | Active Tracks Emitted | ID Switches Count | Fragmentation Count | Qualitative Stability Rating |
+| Clip Scenario | Total Entities | Active Tracks Emitted | ID Switches Count | Fragmentation Count | Qualitative Stability Rating |
 |---|---|---|---|---|---|
 | Corridor Single Person | 1 | *[Measure]* | *[Measure]* | *[Measure]* | *[Excellent / Good / Fair]* |
 | Corridor Two-Person Crossing | 2 | *[Measure]* | *[Measure]* | *[Measure]* | *[Excellent / Good / Fair]* |
 | Hallway Occlusion Behind Pillar | 1 | *[Measure]* | *[Measure]* | *[Measure]* | *[Excellent / Good / Fair]* |
 | Gate Motorcycle with Rider | 2 (Bike+Rider) | *[Measure]* | *[Measure]* | *[Measure]* | *[Excellent / Good / Fair]* |
-| Classroom Group Seated | 4 | *[Measure]* | *[Measure]* | *[Measure]* | *[Excellent / Good / Fair]* |
+| Driveway Vehicle Entry & Stop | 1 (Vehicle) | *[Measure]* | *[Measure]* | *[Measure]* | *[Excellent / Good / Fair]* |
 
 ---
 
@@ -114,19 +104,17 @@ $$\text{False Alarm Rate (FAR)} = \frac{\text{False Positive Alerts (FP)}}{\text
 
 | Rule ID & Name | Staged Violation Clips | Negative Control Clips | True Positives (TP) | False Positives (FP) | False Negatives (FN) | Rule Precision | Rule Recall |
 |---|---|---|---|---|---|---|---|
-| **Rule 01: Restricted Zone** | 10 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
-| **Rule 02: Mobile Phone** | 10 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
-| **Rule 03: Helmet Violation** | 10 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
-| **Rule 04: Crowd Detection** | 5 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
-| **Rule 05: Line Crossing** | 10 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
-| **Rule 06: Rapid Movement** | 5 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
+| **Rule 01: Smoking (`SMOKING`)** | 10 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
+| **Rule 02: Helmet Violation (`HELMET_VIOLATION`)** | 10 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
+| **Rule 03: Restricted-Area Entry (`RESTRICTED_AREA`)** | 10 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
+| **Rule 04: No-Parking (`NO_PARKING`)** | 10 events | 10 minutes | *[Measure]* | *[Measure]* | *[Measure]* | *[Calculate]* | *[Calculate]* |
 
 ### 4.3 Evaluation of Negative Control Clips (False Positive Suppression)
-To rigorously prove the rule engine does not trigger on everyday campus activity, **at least 30 minutes of non-violating negative control footage** is evaluated across all active rules:
+To rigorously prove the rule engine does not trigger on everyday campus activity, **at least 30 minutes of non-violating negative control footage** is evaluated across all 4 core rules:
 - Students walking briskly past restricted doors without entering.
-- Students holding sandwiches, notebooks, or scratching ears in study areas.
+- Students holding sandwiches, pens, or water bottles near mouth without active smoking cues.
 - Two-wheeler riders wearing standard safety helmets entering the gate.
-- Small groups of 2 or 3 students dispersing naturally within 3 seconds.
+- Vehicles driving through driveway drop-off zones without stopping ($V > 0.05$).
 - *Evaluation Criterion:* False alarm rate must remain low ($\le 1$ false alert per 10 minutes of active monitoring).
 
 ---
@@ -233,9 +221,9 @@ Surveillance cameras in schools and colleges operate under diverse real-world en
 4. **Severe Inter-Entity Occlusion:**
    - *Stress Condition:* Two students walking closely side-by-side, partially occluding each other for $> 20$ consecutive frames.
    - *Observed Performance:* Evaluates whether ByteTrack Kalman prediction preserves independent track IDs or causes ID merging.
-5. **Crowded Campus Transitions:**
+5. **Dense Campus Multi-Person Scenes:**
    - *Stress Condition:* High-density class change bell ring ($> 15$ pedestrians in frame simultaneously).
-   - *Observed Performance:* Measures FPS degradation under dense tracking and validates crowd rule spatial clustering.
+   - *Observed Performance:* Measures FPS degradation under dense tracking and validates individual entity track stability across zones.
 
 ---
 
@@ -263,8 +251,8 @@ Educational environments require strict data privacy protections to prevent surv
 To maintain absolute academic credibility, the team explicitly acknowledges the following engineering and physical boundaries of this undergraduate prototype:
 
 1. **Absence of 3D Sensor Depth (Monocular Camera Constraints):** The system operates on standard 2D RGB video streams. Spatial rules (point-in-polygon) rely on image-space coordinate projections. Without multi-camera stereo calibration or LiDAR, severe perspective foreshortening can affect distant zone boundaries.
-2. **Image-Space Velocity vs. Physical Speed:** Rule 06 (Rapid Movement / Running) measures 2D pixel displacement over time ($\Delta \text{pixels} / \Delta t$). It provides a heuristic indicator of rapid transit, not a scientifically calibrated radar speed measurement (e.g. km/h).
-3. **Small-Object Detection Limits at Long Range:** Detecting small objects like mobile phones ($< 25 \times 25$ pixels) in wide-angle surveillance cameras remains challenging. Phone usage detection is reliable only in medium-to-close camera installations (study halls, lab rooms) and degrades in far-field corridor shots.
+2. **2D Image-Space Ground-Contact Estimation:** No-Parking detection relies on vehicle bottom-center bounding box foot coordinates $[(x_1+x_2)/2, y_2]$ and smoothed pixel velocity ($V < 0.05$), which represents a stationary indicator in 2D image coordinates rather than an active physical speedometer.
+3. **Small-Object Detection Limits at Long Range:** Detecting small object cues like cigarettes or distant safety helmets in wide-angle surveillance cameras remains challenging. Smoking cue detection requires the subject to be within reasonable camera resolution, and human review is required to confirm ambiguous cues.
 4. **Lighting & Occlusion Degradation:** Extreme shadows, backlight glare, or complete occlusions lasting $> 30$ frames will cause tracker identity resets.
 5. **Hardware Constraints:** High-throughput multi-camera real-time processing ($\ge 4$ concurrent streams at 25 FPS) requires dedicated server-grade GPUs. On standard developer laptops, real-time performance is demonstrated on 1 to 2 concurrent streams or using recorded file ingestion.
 
@@ -275,7 +263,7 @@ To maintain absolute academic credibility, the team explicitly acknowledges the 
 In accordance with the project PRD and institutional assessment standards, final project acceptance is achieved when all of the following milestone criteria are satisfied:
 
 - [ ] **End-to-End Perception Pipeline Operational:** YOLO detector and ByteTrack tracker process recorded campus video streams continuously at $\ge 15\text{ FPS}$ on GPU (or $\ge 6\text{ FPS}$ on CPU).
-- [ ] **Six Operational Safety Rules Verified:** All 6 institutional rules (Restricted Zone, Phone Usage, Helmet Violation, Crowd Gathering, Line Crossing, Rapid Movement) demonstrate functional trigger capability on target video clips.
+- [ ] **Four Core Operational Safety Rules Verified:** All 4 core institutional rules (Smoking, Helmet Violation, Restricted-Area Entry, No-Parking) demonstrate functional trigger capability on target video clips.
 - [ ] **Automated Two-Phase Evidence Capture:** Incidents automatically capture a high-resolution JPEG keyframe and an asynchronous 10-second MP4 video clip.
 - [ ] **Relational Persistence & Cooldown Enforcement:** Events are stored in SQLite/PostgreSQL with 30-second cooldown deduplication preventing alert spam.
 - [ ] **Real-Time Interactive Dashboard:** React web application receives instant WebSocket alerts, provides interactive canvas zone editing, and renders dual-media evidence.
@@ -294,6 +282,6 @@ Empirical results gathered during testing will be compiled into the final projec
 2. **Visual Confusion Matrices & Precision-Recall Curves:** Generated via Ultralytics evaluation scripts during M1 Phase 06 and embedded in the report.
 3. **Live Demonstration Protocol:**
    - *Act I (The Walking Skeleton):* Ingest `corridor_test_01.mp4`, trigger restricted zone alert, inspect live WebSocket toast on React dashboard, and execute human proctor adjudication.
-   - *Act II (Horizontal Rules):* Demonstrate phone detection and two-wheeler no-helmet detection on staged test clips.
+   - *Act II (Safety & Compliance Rules):* Demonstrate Smoking detection cue validation, Helmet Violation detection at the campus gate, and No-Parking stationary vehicle detection in driveway zones on staged test clips.
    - *Act III (Interactive Configuration):* Demonstrate live interactive zone drawing in the Canvas Zone Editor and observe dynamic polygon coordinate updates.
 4. **Viva Defense Discussion Defense:** Articulate project strengths (spec-first design, decoupled architecture, non-punitive ethics) while transparently addressing known limitations (2D monocular perspective, lighting sensitivity) as planned avenues for future postgraduate work.

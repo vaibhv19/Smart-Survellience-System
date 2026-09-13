@@ -3,34 +3,35 @@
 ## Track Lead
 **M1 (AI / Detection Engineer)**
 
-## Track Mission & Boundaries
-M1 owns the entire perception stage of the surveillance pipeline: from dataset curation and annotation to YOLO model training, evaluation, inference pipeline development, and providing a clean, decoupled detection interface to M2.
+## Mission & Boundaries
+M1 owns the entire perception stage: dataset curation, annotation, YOLO training, evaluation, inference pipeline, and the clean detection interface to M2.
 
-M1 does **not** own multi-object tracking, track ID persistence, behavioral rule evaluation, database schemas, backend APIs, or frontend dashboards. M1's responsibility is to provide reliable, normalized bounding box detections with calibrated confidence scores conforming to `MODULE_INTERFACE_CONTRACT.md` Contract 1 (`DetectionBatch`).
+M1 does **not** own tracking, track IDs, rule evaluation, database schemas, backend APIs, or frontend dashboards. M1 delivers normalized bounding box detections conforming to Contract 1 (`DetectionBatch`).
 
-## Phase Index & Progression
+## Phase Index
 
-| Phase # | Phase Document & Title | Objective & Focus | Status |
+| # | Phase | Focus | Status |
 |---|---|---|---|
-| **01** | [Phase 01 — Setup and Reproducibility](./PHASE_01_SETUP_AND_REPRODUCIBILITY.md) | AI development environment, PyTorch CUDA verification, seed locking, and smoke test. | Planned |
-| **02** | [Phase 02 — Dataset Preparation](./PHASE_02_DATASET_PREPARATION.md) | Campus video collection, 4-class annotation, leak-free 70/15/15 scene split, and dataset validation. | Planned |
-| **03** | [Phase 03 — Baseline YOLO Detector](./PHASE_03_BASELINE_YOLO_DETECTOR.md) | Pretrained YOLOv8 baseline evaluation on campus clips, latency profiling, and failure analysis. | Planned |
-| **04** | [Phase 04 — Detection Inference Pipeline](./PHASE_04_DETECTION_INFERENCE_PIPELINE.md) | Modular `YOLODetector` class, letterboxing, normalized coordinates `[0.0, 1.0]`, and Pydantic DTOs. | Planned |
-| **05** | [Phase 05 — Custom Model Training](./PHASE_05_CUSTOM_MODEL_TRAINING.md) | Transfer learning, hyperparameter configuration, multi-class fine-tuning, and experiment logging. | Planned |
-| **06** | [Phase 06 — Model Evaluation](./PHASE_06_MODEL_EVALUATION.md) | Test split metrics (Precision, Recall, mAP@0.5, mAP@0.5:0.95), confusion matrix, and stress testing. | Planned |
-| **07** | [Phase 07 — Detection Output and M2 Handoff](./PHASE_07_DETECTION_OUTPUT_AND_M2_HANDOFF.md) | Production `DetectionAdapter`, `mock_detection_generator()`, and M1 $\rightarrow$ M2 integration handoff. | Planned |
-| **08** | [Phase 08 — Model Improvement](./PHASE_08_MODEL_IMPROVEMENT.md) | Hypothesis-driven error analysis, hard negative mining, targeted retraining, and regression testing. | Planned |
-| **09** | [Phase 09 — Optimization and Packaging](./PHASE_09_OPTIMIZATION_AND_PACKAGING.md) | Model optimization, ONNX export, CPU frame-skipping policy, and production packaging. | Planned |
+| 01 | [Setup & Reproducibility](./phase-01-setup-and-reproducibility.md) | PyTorch/CUDA env, seed locking, smoke test | Planned |
+| 02 | [Dataset Preparation](./phase-02-dataset-preparation.md) | Campus video, 5 classes, leak-free 70/15/15 split, validation | Planned |
+| 03 | [Baseline YOLO Detector](./phase-03-baseline-yolo-detector.md) | Pretrained YOLOv8 evaluation, latency profiling, failure analysis | Planned |
+| 04 | [Detection Inference Pipeline](./phase-04-detection-inference-pipeline.md) | `YOLODetector` class, letterboxing, normalized coords, Pydantic DTOs | Planned |
+| 05 | [Custom Model Training](./phase-05-custom-model-training.md) | Transfer learning, hyperparameter tuning, multi-class fine-tuning | Planned |
+| 06 | [Model Evaluation](./phase-06-model-evaluation.md) | Test metrics (mAP@0.5, mAP@0.5:0.95), confusion matrix, stress tests | Planned |
+| 07 | [Detection Output & M2 Handoff](./phase-07-detection-output-and-m2-handoff.md) | `DetectionAdapter`, `mock_detection_generator()`, M1→M2 integration | Planned |
+| 08 | [Model Improvement](./phase-08-model-improvement.md) | Error analysis, hard negative mining, targeted retraining | Planned |
+| 09 | [Optimization & Packaging](./phase-09-optimization-and-packaging.md) | ONNX export, FP16 inference, production packaging | Planned |
 
 ---
 
-## Major Handoff Points to M2 (Tracking & Rules)
-1. **Mock Detection Generator (Phase 01 / Phase 07):** M1 provides `mock_detection_generator()` and precomputed `benchmark_detections.json` allowing M2 to develop and benchmark ByteTrack immediately without waiting for custom model training.
-2. **Baseline Detections (Phase 03):** M1 delivers raw bounding boxes from `campus_benchmark_01.mp4` for early tracking validation.
-3. **Production Adapter Interface (Phase 04 / Phase 07):** In-memory `DetectionAdapter.process_frame()` returning validated `DetectionBatch` objects with normalized coordinates $[0.0, 1.0]$ and presentation timestamps (`pts_timestamp_ms`).
-4. **Frozen Custom Weights (Phase 05 / Phase 07):** Trained model weights (`best.pt`) and recommended per-class confidence thresholds for Milestone 1 (Restricted Zone Entry) and Milestone 2 (Helmet Detection).
+## Key Handoff Points to M2
+
+1. **Mock Generator (Phase 01/07):** `mock_detection_generator()` + `benchmark_detections.json` — M2 can develop ByteTrack immediately.
+2. **Baseline Detections (Phase 03):** Raw boxes from `campus_benchmark_01.mp4` for early tracking validation.
+3. **Production Adapter (Phase 04/07):** `DetectionAdapter.process_frame()` → `DetectionBatch` with normalized coords $[0.0, 1.0]$ and `pts_timestamp_ms`.
+4. **Custom Weights (Phase 05/07):** `best.pt` + per-class confidence thresholds for the 4 core violations.
 
 ---
 
-## Synchronization with Master Timeline
-Refer to [Master Timeline (`00_MASTER_TIMELINE.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/04_IMPLEMENTATION_PLAN/00_MASTER_TIMELINE.md) for global project checkpoints, cross-track dependencies, and demo milestones.
+## Synchronization
+See [Master Timeline](../00-master-timeline.md) for global checkpoints and cross-track dependencies.
