@@ -1,17 +1,14 @@
 # Module Interface Contract Specification
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `MODULE_INTERFACE_CONTRACT.md`  
-**Status:** Authoritative Interface Contract  
-**Version:** 1.0.0  
-**Target Audience:** Engineering Team (M1, M2, M3, M4)  
-**Parent Context References:** [Project Context (`PROJECT_CONTEXT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/PROJECT_CONTEXT.md), [Product Requirements Document (`PRD.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/PRD.md), [Technology Stack Specification (`TECH_STACK.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/TECH_STACK.md), [System Architecture Specification (`SYSTEM_ARCHITECTURE.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/SYSTEM_ARCHITECTURE.md)  
+**Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
+**Audience:** All team members (M1, M2, M3, M4)
+**Parent:** [system-architecture.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/system-architecture.md)
 
 ---
 
-## 1. Document Purpose & Parallel Development Mandate
+## 1. Purpose: Parallel Development
 
-The primary purpose of this document is to eliminate inter-module development dependencies so that all four team members can write, test, and benchmark their respective subsystems in parallel from Day 1.
+This document eliminates inter-module dependencies so all 4 team members can write, test, and benchmark their subsystems in parallel from Day 1.
 
 ```
        ┌─────────────────────────────────────────────────────────────┐
@@ -34,91 +31,66 @@ The primary purpose of this document is to eliminate inter-module development de
        └─────────────────────────────────────────────────────────────┘
 ```
 
-By adhering strictly to these statically typed, validated data contracts, **no team member needs to wait for another module to be finished**. Each engineer can construct their unit tests and features against deterministic mock generators.
+Each engineer builds against deterministic mock generators — **no team member needs to wait for another module**.
 
-### 1.1 What Each Module Must Not Depend On
+### 1.1 Module Boundary Rules
 
-To maintain strict boundary isolation:
-- **Module 1 (AI Detection) must NOT depend on:**
-  - Multi-object tracking state or Kalman filters (M2).
-  - Zone polygon geometry, tripwire logic, or campus rules (M2).
-  - Database drivers, SQL schemas, or FastAPI endpoints (M4).
-  - Web UI components or browser runtime (M3).
-- **Module 2 (Tracking & Rules) must NOT depend on:**
-  - YOLO training weights, PyTorch training loss, or CUDA tensor memory (M1).
-  - Relational database connections or SQL queries (M4).
-  - Video clip disk file writing or FFmpeg subprocesses (M4).
-  - Frontend canvas rendering or UI state management (M3).
-- **Module 3 (Frontend Dashboard) must NOT depend on:**
-  - Python runtime, OpenCV, PyTorch, or deep learning libraries.
-  - Direct database queries or filesystem paths.
-  - Local GPU availability or camera video decoding.
-  - Must depend *only* on standardized HTTP REST and WebSocket APIs provided by M4.
-- **Module 4 (Integration & Backend — Vaibhav) must NOT depend on:**
-  - Model training scripts or dataset annotation pipelines (M1).
-  - Frontend UI build frameworks or CSS styling (M3).
-  - Manual camera frame-by-frame polygon intersection algorithms (M2).
+- **M1 must NOT depend on:** Tracking/Kalman (M2), zone polygons/rules (M2), database/API (M4), or UI (M3).
+- **M2 must NOT depend on:** YOLO weights/training/CUDA tensors (M1), database/SQL (M4), FFmpeg/clip writing (M4), or frontend (M3).
+- **M3 must NOT depend on:** Python/OpenCV/PyTorch, direct database queries, GPU availability. Must only consume M4's REST and WebSocket APIs.
+- **M4 must NOT depend on:** Model training/annotation (M1), frontend CSS/build (M3), or frame-level polygon math (M2).
 
 ---
 
-## 2. Global Contract Conventions
+## 2. Global Conventions
 
-1. **Coordinate Normalization Standard:** All bounding box coordinates `[x1, y1, x2, y2]`, polygon vertices `[x, y]`, and tripwire points are represented as **normalized floating-point numbers between `0.0` and `1.0`**, relative to frame width and height:
+1. **Coordinate Normalization:** All bounding boxes `[x1, y1, x2, y2]`, polygon vertices, and tripwire points use **normalized floats between 0.0 and 1.0**:
    $$x_{\text{norm}} = \frac{x_{\text{pixel}}}{\text{width}}, \quad y_{\text{norm}} = \frac{y_{\text{pixel}}}{\text{height}}$$
-   *Rationale:* Decouples coordinate logic from video resolution changes, display scaling, and frame letterboxing.
-2. **Temporal Standard:** Video time is strictly derived from **Presentation Timestamps (PTS)**:
+
+2. **Temporal Standard:** Video time uses **Presentation Timestamps (PTS)**:
    $$\text{timestamp\_ms} = \frac{\text{frame\_index}}{\text{native\_fps}} \times 1000$$
-   Wall-clock system time (`time.time()`) is prohibited in video processing loops to guarantee deterministic behavior regardless of processing speed.
-3. **Serialization & Validation Standard:** All Python payloads are defined using **Pydantic v2** models (`BaseModel`).
-4. **Schema Versioning:** Every top-level schema includes a `schema_version: "1.0.0"` field. Backward-incompatible modifications require a major version bump.
+   Wall-clock `time.time()` is prohibited in video loops — guarantees deterministic behavior.
+
+3. **Serialization:** All Python payloads use **Pydantic v2** models (`BaseModel`).
+
+4. **Versioning:** Every schema includes `schema_version: "1.0.0"`. Breaking changes require a major version bump.
 
 ---
 
-## 3. Contract 1: Detection Output Contract (M1 $\rightarrow$ M2)
+## 3. Contract 1: Detection Output (M1 → M2)
 
-- **Producer:** Module 1 (AI Detection)
-- **Consumer:** Module 2 (Tracking & Rule Engine)
-- **Role:** Delivers single-frame object localizations from the YOLO inference model to the multi-object tracker.
+**Producer:** M1 (AI Detection) · **Consumer:** M2 (Tracking & Rules)
+Delivers single-frame object localizations from YOLO to the tracker.
 
-### Schema Definition
+### Schema
 ```json
 {
   "schema_version": "1.0.0",
   "camera_id": "string",
   "frame_index": "integer",
   "pts_timestamp_ms": "number",
-  "native_resolution": {
-    "width": "integer",
-    "height": "integer"
-  },
-  "detections": [
-    {
-      "detection_id": "string",
-      "class_name": "string",
-      "confidence": "number",
-      "bbox_normalized": [
-        "number",
-        "number",
-        "number",
-        "number"
-      ]
-    }
-  ]
+  "native_resolution": {"width": "integer", "height": "integer"},
+  "detections": [{
+    "detection_id": "string",
+    "class_name": "string",
+    "confidence": "number",
+    "bbox_normalized": ["number", "number", "number", "number"]
+  }]
 }
 ```
 
 ### Required Fields
-- `camera_id`: Unique identifier of the video source camera.
-- `frame_index`: Monotonically increasing zero-indexed frame integer.
+- `camera_id`: Unique video source identifier.
+- `frame_index`: Monotonically increasing zero-indexed integer.
 - `pts_timestamp_ms`: Video presentation timestamp in milliseconds.
-- `detections[].class_name`: Must strictly match one of: `"person"`, `"phone"`, `"helmet"`, `"motorcycle"`.
-- `detections[].confidence`: Detection probability score between `0.0` and `1.0`.
-- `detections[].bbox_normalized`: Coordinates formatted as `[x1, y1, x2, y2]` where `0.0 <= x1 < x2 <= 1.0` and `0.0 <= y1 < y2 <= 1.0`.
+- `class_name`: Must be one of: `"person"`, `"helmet"`, `"motorcycle"`, `"vehicle"`, `"smoking_cue"`, `"cigarette"`.
+- `confidence`: Detection probability 0.0–1.0.
+- `bbox_normalized`: `[x1, y1, x2, y2]` where `0.0 <= x1 < x2 <= 1.0` and `0.0 <= y1 < y2 <= 1.0`.
 
 ### Optional Fields
-- `detections[].detection_id`: Ephemeral UUID per detection (defaults to empty string if omitted).
+- `detection_id`: Ephemeral UUID per detection (defaults to empty string).
 
-### Example Payload
+### Example
 ```json
 {
   "schema_version": "1.0.0",
@@ -127,30 +99,19 @@ To maintain strict boundary isolation:
   "pts_timestamp_ms": 4733.33,
   "native_resolution": {"width": 1920, "height": 1080},
   "detections": [
-    {
-      "detection_id": "det_142_01",
-      "class_name": "person",
-      "confidence": 0.894,
-      "bbox_normalized": [0.342, 0.215, 0.418, 0.680]
-    },
-    {
-      "detection_id": "det_142_02",
-      "class_name": "phone",
-      "confidence": 0.742,
-      "bbox_normalized": [0.385, 0.310, 0.405, 0.355]
-    }
+    {"detection_id": "det_142_01", "class_name": "person", "confidence": 0.894, "bbox_normalized": [0.342, 0.215, 0.418, 0.680]},
+    {"detection_id": "det_142_02", "class_name": "smoking_cue", "confidence": 0.742, "bbox_normalized": [0.385, 0.310, 0.405, 0.355]}
   ]
 }
 ```
 
-### Error Conditions
-- `INVALID_COORDINATES`: Emitted if any bounding box coordinate is outside `[0.0, 1.0]` or $x_2 \le x_1$. M2 discards invalid boxes and logs a warning.
-- `UNKNOWN_CLASS`: Emitted if an unapproved class (e.g., `"backpack"`) is included. M2 filters out the detection.
+### Error Handling
+- `INVALID_COORDINATES`: Box coordinate outside [0.0, 1.0] or $x_2 \le x_1$. M2 discards invalid boxes and logs a warning.
+- `UNKNOWN_CLASS`: Unapproved class (e.g., `"backpack"`). M2 filters it out.
 
-### Mock & Stub Strategy for M2
-M2 does not need M1's YOLO model to be trained or running. M2 can use a mock detection generator:
+### Mock Strategy for M2
+M2 doesn't need M1's trained model. Use this mock generator:
 ```python
-# M2 can run against this mock generator immediately
 def mock_detection_generator(num_frames=300):
     for i in range(num_frames):
         yield DetectionBatch(
@@ -166,76 +127,62 @@ def mock_detection_generator(num_frames=300):
 
 ---
 
-## 4. Contract 2: Tracking Output Contract (M2 Internal / Logging)
+## 4. Contract 2: Tracking Output (M2 Internal)
 
-- **Producer:** M2 Tracker Submodule (ByteTrack / BoT-SORT)
-- **Consumer:** M2 Rule Engine Submodule
-- **Role:** Associates detected objects across frames and assigns persistent session-level integer `track_id` values.
+**Producer:** M2 Tracker (ByteTrack) · **Consumer:** M2 Rule Engine
+Associates detections across frames and assigns persistent `track_id` values.
 
-### Schema Definition
+### Schema
 ```json
 {
   "schema_version": "1.0.0",
   "camera_id": "string",
   "frame_index": "integer",
   "pts_timestamp_ms": "number",
-  "active_tracks": [
-    {
-      "track_id": "integer",
-      "class_name": "string",
-      "track_state": "string",
-      "confidence": "number",
-      "bbox_normalized": [
-        "number",
-        "number",
-        "number",
-        "number"
-      ],
-      "centroid_normalized": [
-        "number",
-        "number"
-      ],
-      "velocity_norm_per_sec": "number"
-    }
-  ]
+  "active_tracks": [{
+    "track_id": "integer",
+    "class_name": "string",
+    "track_state": "string",
+    "confidence": "number",
+    "bbox_normalized": ["number", "number", "number", "number"],
+    "centroid_normalized": ["number", "number"],
+    "velocity_norm_per_sec": "number"
+  }]
 }
 ```
 
 ### Required Fields
-- `active_tracks[].track_id`: Persistent positive integer uniquely identifying the tracked entity across frames.
-- `active_tracks[].track_state`: Tracking lifecycle status: `"NEW"`, `"TRACKED"`, `"LOST"`.
-- `active_tracks[].centroid_normalized`: Center-bottom coordinate `[(x1 + x2)/2, y2]` (ideal for ground-plane containment).
+- `track_id`: Persistent positive integer unique across frames.
+- `track_state`: `"NEW"`, `"TRACKED"`, or `"LOST"`.
+- `centroid_normalized`: Center-bottom `[(x1+x2)/2, y2]` for ground-plane containment.
 
-### Example Payload
+### Example
 ```json
 {
   "schema_version": "1.0.0",
   "camera_id": "CAM_CORRIDOR_01",
   "frame_index": 142,
   "pts_timestamp_ms": 4733.33,
-  "active_tracks": [
-    {
-      "track_id": 104,
-      "class_name": "person",
-      "track_state": "TRACKED",
-      "confidence": 0.894,
-      "bbox_normalized": [0.342, 0.215, 0.418, 0.680],
-      "centroid_normalized": [0.380, 0.680],
-      "velocity_norm_per_sec": 0.045
-    }
-  ]
+  "active_tracks": [{
+    "track_id": 104,
+    "class_name": "person",
+    "track_state": "TRACKED",
+    "confidence": 0.894,
+    "bbox_normalized": [0.342, 0.215, 0.418, 0.680],
+    "centroid_normalized": [0.380, 0.680],
+    "velocity_norm_per_sec": 0.045
+  }]
 }
 ```
 
 ---
 
-## 5. Contract 3: Track History Representation (M2 Internal)
+## 5. Contract 3: Track History (M2 Internal)
 
-- **Producer:** M2 Track History Buffer
-- **Consumer:** M2 Spatial & Kinematic Analyzers
-- **Role:** Maintains a temporal memory queue of historical positions for each active track over a rolling window ($K = 90$ frames).
+**Producer:** M2 Track History Buffer · **Consumer:** M2 Spatial & Kinematic Analyzers
+Rolling temporal memory queue of historical positions per track ($K = 90$ frames).
 
-### Data Structure Representation
+### Data Structure
 ```python
 from pydantic import BaseModel
 from typing import List, Tuple
@@ -252,18 +199,17 @@ class TrackHistory(BaseModel):
     first_seen_ms: float
     last_seen_ms: float
     total_frames_active: int
-    trajectory: List[TrajectoryPoint] # bounded by maxlen deque
+    trajectory: List[TrajectoryPoint]  # bounded by maxlen deque
 ```
 
 ---
 
-## 6. Contract 4: Object Association Representation (M2 Internal)
+## 6. Contract 4: Object Association (M2 Internal)
 
-- **Producer:** M2 Association Engine
-- **Consumer:** M2 Rule Evaluators (Phone & Helmet Rules)
-- **Role:** Represents parent-child relational bonds between primary subjects (persons, motorcycles) and secondary objects (phones, helmets).
+**Producer:** M2 Association Engine · **Consumer:** M2 Rule Evaluators (Smoking, Helmet, No-Parking)
+Represents parent-child relational bonds between primary subjects and secondary objects/cues.
 
-### Schema Definition
+### Schema
 ```json
 {
   "schema_version": "1.0.0",
@@ -271,12 +217,12 @@ class TrackHistory(BaseModel):
   "frame_index": "integer",
   "associations": [
     {
-      "association_type": "PERSON_PHONE",
+      "association_type": "PERSON_SMOKING_CUE",
       "primary_track_id": 104,
-      "secondary_class": "phone",
-      "spatial_relation": "UPPER_BODY_OVERLAP",
-      "overlap_iou": 0.42,
-      "persistence_frame_count": 18
+      "secondary_class": "smoking_cue",
+      "spatial_relation": "UPPER_BODY_PROXIMITY",
+      "overlap_iou": 0.35,
+      "persistence_frame_count": 24
     },
     {
       "association_type": "RIDER_MOTORCYCLE_HELMET",
@@ -285,6 +231,14 @@ class TrackHistory(BaseModel):
       "spatial_relation": "HEAD_ZONE_ABSENT",
       "overlap_iou": 0.0,
       "persistence_frame_count": 25
+    },
+    {
+      "association_type": "VEHICLE_PARKING_ZONE",
+      "primary_track_id": 128,
+      "secondary_class": "vehicle",
+      "spatial_relation": "ZONE_CONTAINED_STATIONARY",
+      "overlap_iou": 0.85,
+      "persistence_frame_count": 90
     }
   ]
 }
@@ -292,13 +246,12 @@ class TrackHistory(BaseModel):
 
 ---
 
-## 7. Contract 5: Potential Violation Event Schema (M2 $\rightarrow$ M4)
+## 7. Contract 5: Potential Violation Event (M2 → M4)
 
-- **Producer:** Module 2 (Rule Engine)
-- **Consumer:** Module 4 (Backend / Integration Service — Vaibhav)
-- **Role:** Dispatches a structured, unconfirmed incident signal from the vision pipeline to the backend persistence and alerting layer.
+**Producer:** M2 (Rule Engine) · **Consumer:** M4 (Backend — Vaibhav)
+Dispatches an unconfirmed incident signal from the vision pipeline to the backend.
 
-### Schema Definition
+### Schema
 ```json
 {
   "schema_version": "1.0.0",
@@ -327,13 +280,13 @@ class TrackHistory(BaseModel):
 ```
 
 ### Required Fields
-- `violation_id`: Unique UUIDv4 string generated at trigger moment (serves as canonical database PK).
-- `rule_type`: One of: `"RESTRICTED_AREA"`, `"PHONE_USAGE"`, `"HELMET_VIOLATION"`, `"CROWD_DENSITY"`, `"LINE_CROSSING"`, `"HIGH_SPEED_MOVEMENT"`.
-- `severity`: Standard triage level: `"LOW"`, `"MEDIUM"`, `"HIGH"`.
+- `violation_id`: Unique UUIDv4 string (serves as database PK).
+- `rule_type`: `"SMOKING"`, `"HELMET_VIOLATION"`, `"RESTRICTED_AREA"`, `"NO_PARKING"` (or extensions `"LINE_CROSSING"`, `"HIGH_SPEED_MOVEMENT"`).
+- `severity`: `"LOW"`, `"MEDIUM"`, or `"HIGH"`.
 - `review_status`: Initialized to `"PENDING_REVIEW"`.
-- `trigger_pts_ms`: Video presentation timestamp (in ms) when the persistence threshold was officially breached.
+- `trigger_pts_ms`: Video PTS (ms) when the persistence threshold was breached.
 
-### Example Payload
+### Example
 ```json
 {
   "schema_version": "1.0.0",
@@ -361,10 +314,9 @@ class TrackHistory(BaseModel):
 }
 ```
 
-### Mock & Stub Strategy for M4
-M4 can develop all database persistence, WebSocket dispatch, and evidence compilation services using mock events:
+### Mock Strategy for M4
+M4 can develop all DB persistence, WebSocket dispatch, and evidence compilation using mock events:
 ```python
-# M4 can test backend ingestion with this generator without M2
 import uuid
 
 def generate_mock_violation(rule_type="RESTRICTED_AREA"):
@@ -385,13 +337,12 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
 
 ---
 
-## 8. Contract 6: Evidence Metadata Schema (M4 Internal & M4 $\rightarrow$ M3)
+## 8. Contract 6: Evidence Metadata (M4 Internal & M4 → M3)
 
-- **Producer:** Module 4 Evidence Compiler (Vaibhav)
-- **Consumer:** Module 4 Database (Vaibhav) & Module 3 Evidence Viewer
-- **Role:** Associates physical media artifacts (keyframes, H.264 video clips) with an incident event.
+**Producer:** M4 Evidence Compiler (Vaibhav) · **Consumer:** M4 Database & M3 Evidence Viewer
+Associates physical media artifacts (keyframes, H.264 clips) with incidents.
 
-### Schema Definition
+### Schema
 ```json
 {
   "schema_version": "1.0.0",
@@ -402,23 +353,19 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
   "clip_metadata": {
     "duration_seconds": "number",
     "codec": "string",
-    "resolution": {
-      "width": "integer",
-      "height": "integer"
-    },
+    "resolution": {"width": "integer", "height": "integer"},
     "start_pts_ms": "number",
     "end_pts_ms": "number"
   }
 }
 ```
 
-### Required Fields
-- `clip_status`: Lifecycle indicator resolving the post-buffering paradox:
-  - `"PENDING"`: Keyframe is available; video clip is currently buffering/transcoding.
-  - `"READY"`: H.264 video clip is completely encoded and ready for browser streaming.
-  - `"FAILED"`: Video encoding encountered an unrecoverable error (keyframe fallback active).
+### `clip_status` Values
+- `"PENDING"`: Keyframe available; clip is buffering/transcoding.
+- `"READY"`: H.264 clip encoded and ready for streaming.
+- `"FAILED"`: Encoding error (keyframe fallback active).
 
-### Example Payload
+### Example
 ```json
 {
   "schema_version": "1.0.0",
@@ -438,13 +385,13 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
 
 ---
 
-## 9. Contract 7: Backend API $\leftrightarrow$ Frontend Contract (M4 $\leftrightarrow$ M3)
+## 9. Contract 7: Backend ↔ Frontend (M4 ↔ M3)
 
-### 7.1 WebSocket Real-Time Alert Broadcast (`ws://<host>:<port>/ws/alerts`)
-- **Direction:** Server (M4) $\rightarrow$ Client (M3)
-- **Trigger:** Emitted immediately upon database persistence of an incident.
+### 7.1 WebSocket Alert Broadcast (`ws://<host>:<port>/ws/alerts`)
 
-#### WebSocket Event Payload (`NEW_INCIDENT`)
+**Direction:** M4 → M3. Emitted immediately when an incident is persisted.
+
+#### `NEW_INCIDENT` Event
 ```json
 {
   "event_type": "NEW_INCIDENT",
@@ -463,7 +410,7 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
 }
 ```
 
-#### WebSocket Clip Status Update (`CLIP_READY`)
+#### `CLIP_READY` Event
 ```json
 {
   "event_type": "CLIP_READY",
@@ -476,35 +423,34 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
 }
 ```
 
-### 7.2 REST API Specification (M4 $\leftrightarrow$ M3)
+### 7.2 REST API Summary
 
-| Method | Endpoint | Description | Request Body | Response Body |
-|---|---|---|---|---|
-| `GET` | `/api/v1/violations` | Query historical violations with pagination & filters | Query Params (`rule_type`, `status`, `page`, `limit`) | Paginated List of Violations (JSON) |
-| `GET` | `/api/v1/violations/{id}` | Fetch complete violation details & evidence URIs | None | Detailed Violation Object (JSON) |
-| `PATCH` | `/api/v1/violations/{id}/review` | Submit human administrator review triage | `ReviewActionRequest` (JSON) | Updated Violation Record (JSON) |
-| `GET` | `/api/v1/cameras` | List all configured camera streams & health | None | List of Camera Objects (JSON) |
-| `GET` | `/api/v1/cameras/{id}/snapshot` | Fetch latest frozen reference frame for zone editor | None | Binary image (`image/jpeg`) |
-| `POST` | `/api/v1/rules/zones` | Create or update virtual zone polygon | `ZoneConfigRequest` (JSON) | Created Zone Object (JSON) |
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/violations` | Query violations with pagination & filters |
+| `GET` | `/api/v1/violations/{id}` | Full violation details + evidence URIs |
+| `PATCH` | `/api/v1/violations/{id}/review` | Submit human review decision |
+| `GET` | `/api/v1/cameras` | List all cameras and health status |
+| `GET` | `/api/v1/cameras/{id}/snapshot` | Reference frame JPEG for zone editor |
+| `POST` | `/api/v1/rules/zones` | Create or update virtual zone polygon |
 
-#### Administrator Review Action Request (`PATCH /api/v1/violations/{id}/review`)
+#### Review Action (`PATCH /api/v1/violations/{id}/review`)
 ```json
 {
   "review_status": "CONFIRMED",
   "review_notes": "Student verified entering restricted server facility during non-lab hours."
 }
 ```
-*Valid `review_status` options:* `"PENDING_REVIEW"`, `"CONFIRMED"`, `"DISMISSED"`, `"UNDER_INVESTIGATION"`.
+Valid statuses: `"PENDING_REVIEW"`, `"CONFIRMED"`, `"DISMISSED"`, `"UNDER_INVESTIGATION"`.
 
 ---
 
-## 10. Contract 8: Rule Configuration Contract (M3 $\rightarrow$ M4 $\rightarrow$ M2)
+## 10. Contract 8: Rule Configuration (M3 → M4 → M2)
 
-- **Producer:** M3 (Zone Drawing Canvas UI)
-- **Consumer:** M4 (Database) & M2 (Spatial Analysis Registry)
-- **Role:** Persists and reloads virtual zone boundaries and tripwires without restarting the application.
+**Producer:** M3 (Zone Drawing Canvas) · **Consumer:** M4 (Database) & M2 (Spatial Analysis)
+Persists and reloads virtual zone boundaries without restarting the application.
 
-### Schema Definition
+### Schema
 ```json
 {
   "schema_version": "1.0.0",
@@ -514,12 +460,7 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
   "is_enabled": true,
   "geometry": {
     "geometry_type": "POLYGON",
-    "vertices_normalized": [
-      [0.25, 0.30],
-      [0.45, 0.30],
-      [0.45, 0.75],
-      [0.25, 0.75]
-    ]
+    "vertices_normalized": [[0.25, 0.30], [0.45, 0.30], [0.45, 0.75], [0.25, 0.75]]
   },
   "parameters": {
     "dwell_time_seconds": 2.0,
@@ -531,13 +472,12 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
 
 ---
 
-## 11. Contract 9: Camera Configuration Contract (M3 $\rightarrow$ M4 $\rightarrow$ M1)
+## 11. Contract 9: Camera Configuration (M3 → M4 → M1)
 
-- **Producer:** M3 / System Administrator
-- **Consumer:** M4 (Database) & M1 (Video Ingestion Layer)
-- **Role:** Registers recorded video files and physical camera specifications into the system.
+**Producer:** M3 / System Admin · **Consumer:** M4 (Database) & M1 (Video Ingestion)
+Registers recorded video files and camera specs.
 
-### Schema Definition
+### Schema
 ```json
 {
   "schema_version": "1.0.0",
@@ -546,31 +486,24 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
   "source_type": "RECORDED_FILE",
   "source_path": "data/videos/corridor_test_01.mp4",
   "native_fps": 30.0,
-  "resolution": {
-    "width": 1920,
-    "height": 1080
-  },
+  "resolution": {"width": 1920, "height": 1080},
   "is_active": true
 }
 ```
 
 ---
 
-## 12. Contract 10: Authentication & User Session Boundaries (M3 $\leftrightarrow$ M4)
+## 12. Contract 10: Authentication (M3 ↔ M4)
 
-- **Producer:** M3 (Login View)
-- **Consumer:** M4 (OAuth2 / JWT Handler)
-- **Role:** Enforces secure administrative access to evidence files and review actions.
+**Producer:** M3 (Login View) · **Consumer:** M4 (JWT Handler)
+Enforces secure access to evidence files and review actions.
 
-### 12.1 Login Request (`POST /api/v1/auth/login`)
+### Login Request (`POST /api/v1/auth/login`)
 ```json
-{
-  "username": "chief_proctor",
-  "password": "SecurePassword123!"
-}
+{"username": "chief_proctor", "password": "SecurePassword123!"}
 ```
 
-### 12.2 Login Response (`200 OK`)
+### Login Response (200)
 ```json
 {
   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
@@ -587,29 +520,23 @@ def generate_mock_violation(rule_type="RESTRICTED_AREA"):
 
 ---
 
-## 13. Integration Testing & Mocking Strategy
+## 13. Integration Testing & Mock Strategy
 
-To verify compliance against these contracts before merging, each module must pass isolated mock verification tests:
+Each module must pass isolated mock verification tests before merging:
 
-| Module | What It Tests | Mock Utilized | Acceptance Test |
+| Module | Tests | Mock Used | Acceptance Criteria |
 |---|---|---|---|
-| **M1 (AI)** | Inference output formatting | Recorded MP4 video input | Verify `DetectionBatch` conforms to Contract 1 schema with zero validation errors. |
-| **M2 (Rules)** | Tracking & rule trigger logic | `mock_detection_generator()` (Contract 1) | Verify M2 processes 300 mock frames and emits `PotentialViolationEvent` (Contract 5) exactly when dwell time exceeds 2.0s. |
-| **M3 (Frontend)** | Dashboard & review workflow | Mock WebSocket server & mock REST API | Verify UI displays alert cards, renders keyframe, streams video clip, and sends `PATCH /review` payload (Contract 7). |
-| **M4 (Backend)** | Ingestion, storage, alerts, & DB | `generate_mock_violation()` (Contract 5) | Verify incident is written to SQLite, keyframe is indexed, WebSocket pushes alert, and REST queries return paginated incidents. |
+| **M1** | Inference output formatting | Recorded MP4 input | `DetectionBatch` conforms to Contract 1 with zero validation errors |
+| **M2** | Tracking & rule trigger logic | `mock_detection_generator()` | Emits `PotentialViolationEvent` exactly when dwell exceeds 2.0s |
+| **M3** | Dashboard & review workflow | Mock WebSocket + REST | Displays alerts, renders keyframe, streams clip, sends `PATCH /review` |
+| **M4** | Ingestion, storage, alerts | `generate_mock_violation()` | Incident in SQLite, keyframe indexed, WebSocket pushes alert, REST returns paginated results |
 
 ---
 
-## 14. Baseline Interface Standards & Data Representation
+## 14. Baseline Interface Standards
 
-The inter-module interface representations have been formalized into Pydantic codebase contracts as follows:
+1. **Bounding Box Format:** `[x1, y1, x2, y2]` (top-left, bottom-right). Simplifies polygon containment tests and aligns with OpenCV drawing routines.
 
-1. **Bounding Box Representation:**  
-   - *Confirmed Standard:* `[x1, y1, x2, y2]` (top-left $x_1, y_1$, bottom-right $x_2, y_2$).  
-   - *Rationale:* Simplifies polygon containment tests and IoU overlap matrices in M2 and aligns natively with OpenCV drawing routines.
-2. **Multiple Track Spatial Associations:**  
-   - *Confirmed Standard:* Greedy nearest-centroid association above IoU overlap threshold of `0.25` for baseline entity pairing (phone-to-person, rider-to-motorcycle).  
-   - *Rationale:* Provides deterministic, high-speed execution ($\le 1\text{ms}$) without the latency and memory overhead of multi-candidate bipartite graphs.
-3. **Keyframe Bounding Box Rendering:**  
-   - *Confirmed Standard:* M4 burns bounding box annotations directly into the saved JPEG keyframe image at peak violation, while preserving clean, unannotated MP4 video clips.  
-   - *Rationale:* Keyframe snapshot acts as an immutable, tamper-evident audit artifact viewable outside the dashboard UI, while clean video allows unhindered temporal inspection.
+2. **Track Association:** Greedy nearest-centroid association above IoU threshold of 0.25 for entity pairing (smoking-cue→person, rider→motorcycle, vehicle→parking-zone). Deterministic, ≤1ms execution.
+
+3. **Keyframe Annotation:** M4 burns bounding boxes directly into the saved JPEG keyframe, while keeping MP4 video clips clean and unannotated. Keyframe is an immutable audit artifact; clean video allows unhindered temporal inspection.

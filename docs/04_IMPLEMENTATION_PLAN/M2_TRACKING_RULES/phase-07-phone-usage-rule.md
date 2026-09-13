@@ -1,7 +1,10 @@
-# Phase 07: Rule 02 — Unauthorized Mobile Phone Usage in Academic Areas
+# Phase 07: Optional Extension — Unauthorized Mobile Phone Usage in Academic Areas
+
+> [!NOTE]
+> **Scope Notice:** Mobile-phone usage has been decommissioned from the authoritative 4 core violations and is preserved here strictly as an optional, modular future extension. The authoritative Core Rule 2 is [Phase 07 — Helmet Violation Rule](./phase-07-helmet-rule.md).
 
 ## 1. Phase Title
-**Phase 07: Rule 02 Implementation — Academic Area Mobile Phone Usage Detection, Spatial Binding, and Temporal Persistence**
+**Phase 07 (Modular Extension): Mobile Phone Usage Detection, Spatial Binding, and Temporal Persistence**
 
 ---
 
@@ -22,7 +25,7 @@ The purpose of this phase is to construct the behavioral rule for **Unauthorized
 ## 4. Prerequisites
 - Phase 03 completed (`ObjectAssociationEngine` available).
 - Phase 04 completed (`DwellTimeTracker` and `CooldownManager` operational).
-- Review of [AI Tracking Rules Specification (`AI_TRACKING_RULES_SPEC.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md).
+- Review of [AI Tracking Rules Specification (`ai-tracking-rules-spec.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md).
 
 ---
 
@@ -260,7 +263,7 @@ pytest services/tracking/tests/test_phone_usage.py -v
 ---
 
 ## 22. Documentation Required
-- Document camera height and distance limitations for exam hall monitoring in `docs/02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md`.
+- Document camera height and distance limitations for exam hall monitoring in `docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md`.
 
 ---
 

@@ -231,7 +231,7 @@ pytest services/tracking/tests/test_line_crossing.py -v
 ---
 
 ## 22. Documentation Required
-- Document line vector orientation conventions (+1 vs -1) in `docs/02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md`.
+- Document line vector orientation conventions (+1 vs -1) in `docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md`.
 
 ---
 

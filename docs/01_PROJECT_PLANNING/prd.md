@@ -1,261 +1,257 @@
 # Product Requirements Document (PRD)
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `PRD.md`  
-**Status:** Complete / Approved for Technical Specification  
-**Version:** 1.0.0  
-**Target Academic Level:** B.Tech Final-Year Major Project  
-**Lead Coordinator / Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer  
-**Parent Context Reference:** [Project Context (`PROJECT_CONTEXT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/PROJECT_CONTEXT.md)  
+**Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
+**Level:** B.Tech Final-Year Major Project
+**Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
+**Parent Reference:** [project-context.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/project-context.md)
 
 ---
 
 ## 1. Project Overview
 
-The **AI-Based Surveillance Rule Violation Detection System for Educational Institutions** is an automated video analytics solution engineered to augment physical campus security and regulatory compliance. Educational campuses span expansive areas—academic buildings, laboratories, examination centers, corridors, perimeter boundaries, and parking facilities—monitored by numerous surveillance cameras.
+This system is an automated video analytics solution that helps campus security teams enforce safety rules. It monitors surveillance camera footage, detects potential rule violations, and notifies authorized administrators through a web dashboard.
 
-Current operational models rely on passive manual monitoring, which suffers from severe human vigilance fatigue, delayed reaction times, and unrecorded infractions. This project provides an automated vision intelligence layer that continuously monitors recorded and incoming video footage, evaluates observed entity interactions against institutional safety and regulatory guidelines, and surfaces structured incident packets representing **potential rule violations** to authorized campus administrators for conclusive human assessment.
+Educational campuses have many areas to monitor — buildings, labs, corridors, parking lots, and entry gates — often covered by dozens of cameras. Manual monitoring is ineffective because human attention drops significantly after 20 minutes. This system adds an AI-powered layer that continuously watches for violations and packages evidence for human review.
 
 ---
 
 ## 2. Problem Statement
 
-Modern educational campuses face significant challenges in upholding institutional safety, academic integrity, and operational discipline:
-1. **Inefficacy of Manual Surveillance:** Campus security teams cannot simultaneously watch dozens of video streams. Studies show that human operator attention degrades significantly after 20 minutes of continuous screen monitoring.
-2. **Delayed and Reactive Incident Handling:** Infractions—such as unauthorized entry into restricted research facilities, mobile phone usage in examination halls, or dangerous campus riding without protective helmets—are typically identified only after an escalation occurs or through retrospective manual log searches.
-3. **Absence of Objective Evidence Trails:** When disciplinary reviews occur, administrators frequently lack concise, verifiable visual evidence (e.g., pre-incident context, timestamps, trajectory traces), resulting in protracted disputes and subjective assessments.
-4. **Integration and Resource Barriers:** Commercial enterprise surveillance suites are prohibitively costly, proprietary, and poorly suited to the nuanced policy enforcement needed in university environments.
+1. **Manual surveillance fails at scale** — Security staff can't watch dozens of video streams at once. Attention degrades fast.
+2. **Violations are caught too late** — Smoking in prohibited areas, riding without helmets, unauthorized zone entry, or blocking emergency lanes are typically discovered only after an incident escalates or through slow manual log searches.
+3. **No objective evidence** — When disciplinary reviews happen, administrators often lack clear visual proof (timestamps, trajectory traces, context clips), leading to disputes.
+4. **Commercial solutions don't fit** — Enterprise surveillance platforms are too expensive and poorly suited to university-specific policy enforcement.
 
 ---
 
 ## 3. Motivation
 
-1. **Campus Safety Enhancement:** Rapid identification of unauthorized zone entry, crowding in egress points, or motorcycle safety violations prevents accidents and secures physical assets.
-2. **Objective Evidence Packaging:** Automating the collation of pre- and post-incident video snippets and bounding-box trajectories eliminates human bias and manual timestamp searching.
-3. **Engineering and Academic Merit:** Integrating deep learning object detectors, multi-object tracking, and stateful spatio-temporal rule reasoning into a cohesive web application provides a rigorous, end-to-end computer vision and software engineering capstone.
-4. **Responsible Technology Demonstration:** Demonstrating that automated surveillance can prioritize individual privacy (anonymous tracking without facial biometrics) and ethical human-in-the-loop governance within an institutional setting.
+1. **Campus Safety** — Quickly identify prohibited smoking, helmet violations, unauthorized zone entry, and parking obstructions to prevent accidents and enforce policies.
+2. **Objective Evidence** — Automate the collection of pre/post-incident video snippets and bounding box trajectories, eliminating manual searching and human bias.
+3. **Engineering Value** — Integrating deep learning detection, multi-object tracking, and rule reasoning into a full web application makes a strong computer vision + software engineering capstone.
+4. **Responsible Technology** — Demonstrate that automated surveillance can prioritize privacy (anonymous tracking, no facial recognition) and ethical governance (human-in-the-loop review).
 
 ---
 
 ## 4. Target Environment
 
-The system is designed for deployment across standard educational institutional spaces:
-- **Corridors & Hallways:** Monitoring high-speed movement, unauthorized after-hours occupancy, and crowd congestion near emergency exits.
-- **Examination Halls & Silent Study Areas:** Detecting prohibited mobile phone usage during designated quiet or monitored sessions.
-- **Restricted Facilities & Labs:** Enforcing zone-containment boundaries (e.g., server rooms, chemical storage, electrical substations, faculty-only premises).
-- **Perimeter Walls & Gates:** Detecting virtual line-crossing or tripwire breaches in restricted directional flows.
-- **Campus Roadways & Parking Zones:** Identifying motorcycle riders operating without protective safety helmets.
+- **Corridors, Restrooms & Academic Zones** — Detecting smoking in tobacco-free areas.
+- **Campus Roadways & Vehicular Gates** — Identifying motorcycle riders without helmets.
+- **Restricted Facilities & Labs** — Enforcing zone boundaries (server rooms, chemical storage, staff-only areas).
+- **Driveways, Fire Lanes & Entry Foyers** — Detecting unauthorized parking in no-parking zones.
 
 ---
 
 ## 5. Target Users
 
-| User Persona | Role & Description | Primary Needs & Interactions |
+| User | Role | Primary Needs |
 |---|---|---|
-| **Security Control Room Operator** | On-duty security personnel monitoring daily campus operations. | Needs real-time/playback alert feeds, highlighted bounding boxes, audible/visual notifications, and quick triage controls (Acknowledge / Dismiss). |
-| **Chief Proctor / Dean of Student Welfare** | Senior administrative authority overseeing discipline and campus safety policy. | Reviews aggregated incident packets, filters historical records by rule category/date/camera, inspects video evidence clips, and confirms or closes cases. |
-| **System Administrator (Technical)** | Institutional IT or security systems manager. | Configures camera feeds, defines virtual polygonal zones and tripwire lines, manages user accounts/RBAC, and monitors system processing throughput. |
+| **Security Operator** | On-duty security personnel | Real-time/playback alert feeds, highlighted bounding boxes, notifications, quick triage (Acknowledge/Dismiss) |
+| **Chief Proctor / Dean** | Senior administrative authority | Review incident packets, filter by rule/date/camera, inspect evidence clips, confirm or close cases |
+| **System Administrator** | IT/security systems manager | Configure cameras, define virtual zones, manage user accounts/RBAC, monitor system throughput |
 
 ---
 
 ## 6. Project Goals
 
-1. **Automate Violation Identification:** Reliably detect predefined campus safety and behavioral infractions from surveillance video without continuous human eye-to-screen monitoring.
-2. **Enforce Ethical Human-in-the-Loop Operations:** Ensure every detected event is cataloged strictly as a *potential* violation requiring explicit human review and validation.
-3. **Package Comprehensive Evidence:** Automatically generate self-contained incident evidence packets (annotated keyframes, trajectory summaries, short video clips) for rapid auditability.
-4. **Maintain High Detection Reliability:** Maximize detection sensitivity while minimizing false triggers through multi-frame temporal persistence and spatial logic.
-5. **Preserve Subject Privacy:** Enforce strict anonymity by tracking entities via ephemeral tracking IDs rather than identifying individuals through facial recognition biometrics.
+1. **Automate violation detection** — Reliably detect campus safety violations from video without continuous human monitoring.
+2. **Enforce human-in-the-loop** — Every detected event is a *potential* violation requiring explicit human review.
+3. **Package evidence** — Automatically generate incident packets (annotated keyframes, trajectory summaries, video clips) for quick auditing.
+4. **Maintain reliability** — Maximize detection sensitivity while minimizing false alarms through multi-frame temporal persistence and spatial logic.
+5. **Preserve privacy** — Track entities using anonymous IDs, never facial recognition.
 
 ---
 
 ## 7. Specific Objectives
 
-- [ ] Ingest pre-recorded educational campus video files in common video formats (`.mp4`, `.avi`).
-- [ ] Accurately localize the 4 primary target object classes: `person`, `phone`, `helmet`, and `motorcycle`.
-- [ ] Maintain consistent identity tracks across frames using persistent multi-object tracking IDs.
-- [ ] Implement spatio-temporal rule algorithms for at least 4 core campus violation categories in the final delivery.
-- [ ] Generate incident evidence packets consisting of timestamped metadata, keyframe images with bounding overlays, and playable video evidence clips.
-- [ ] Provide an intuitive, responsive web dashboard allowing operators to review incidents, filter records, and update status (`Pending Review`, `Confirmed`, `Dismissed`).
-- [ ] Deliver a complete, functioning end-to-end "walking skeleton" rule (from video file to administrative dashboard review) early in the development lifecycle.
+- [ ] Ingest pre-recorded campus video files (`.mp4`, `.avi`).
+- [ ] Detect target classes: `person`, `helmet`, `motorcycle`, `vehicle`, and smoking visual cues.
+- [ ] Maintain consistent identity tracks across frames using persistent tracking IDs.
+- [ ] Implement rules for the 4 core violations: Smoking, Helmet Violation, Restricted-Area Entry, and No-Parking.
+- [ ] Generate evidence packets: timestamped metadata, annotated keyframes, and playable video clips.
+- [ ] Provide an intuitive web dashboard for reviewing incidents, filtering records, and updating status (`Pending Review`, `Confirmed`, `Dismissed`).
+- [ ] Deliver a complete "walking skeleton" rule (video → dashboard review) early in development.
 
 ---
 
-## 8. User / Use-Case Scenarios
+## 8. Use Cases
 
-### Use Case UC-01: Restricted-Area Intrusion Review
+### UC-01: Restricted-Area Entry Review
 - **Actor:** Chief Proctor / Security Operator
-- **Pre-condition:** A virtual polygon has been configured covering the "Server Room" area.
-- **Scenario:**
-  1. A person enters the restricted server room zone outside authorized operating hours.
-  2. The system tracks the person’s trajectory and evaluates spatial containment over consecutive frames.
-  3. When temporal dwell time exceeds the defined threshold, a potential violation event is triggered.
-  4. An evidence packet containing keyframes and a 10-second video clip is stored and pushed to the dashboard.
-  5. The operator opens the incident, reviews the video clip, and marks the incident as `Confirmed Violation` with an administrative note.
+- **Setup:** A virtual polygon is configured over the "Server Room" area.
+- **Flow:**
+  1. A person enters the restricted zone outside authorized hours.
+  2. The system tracks them and checks spatial containment across frames.
+  3. When dwell time exceeds the threshold ($\ge 2.0\text{s}$), a potential violation is triggered.
+  4. An evidence packet (keyframes + video clip) is stored and pushed to the dashboard.
+  5. The operator reviews the clip and marks it as `Confirmed Violation` with a note.
 
-### Use Case UC-02: Mobile Phone Detection in Monitored Zone
-- **Actor:** Examination Hall Proctor
-- **Pre-condition:** Video recording from an examination hall is ingested with an active "Prohibited Mobile Phone" rule.
-- **Scenario:**
-  1. An individual in the monitored hall holds a mobile phone.
-  2. The system detects both the `person` and `phone` classes and correlates their spatial proximity across multiple frames.
-  3. When persistence thresholds are satisfied, a potential violation record is created.
-  4. The proctor reviews the synchronized keyframe evidence and determines if the incident was genuine or a false trigger (e.g., an allowed calculator).
+### UC-02: Smoking Violation in Prohibited Zone
+- **Actor:** Campus Security / Floor Proctor
+- **Setup:** Camera covers a designated non-smoking area.
+- **Flow:**
+  1. A person smokes in a prohibited area.
+  2. The system detects the person and smoking cues, maintaining association across frames.
+  3. When persistence is satisfied ($\ge 3.0\text{s}$), a potential violation is created.
+  4. The proctor reviews keyframe and clip to confirm genuine smoking vs. false trigger (eating, touching face).
 
-### Use Case UC-03: Campus Motorcycle Helmet Rule Enforcement
+### UC-03: Helmet Violation
 - **Actor:** Campus Security In-charge
-- **Pre-condition:** Camera footage from the main campus vehicular entrance is processed.
-- **Scenario:**
-  1. A motorcycle enters the campus carrying a rider without a protective helmet.
-  2. The system detects the `motorcycle` and `person`, associates the rider track with the vehicle, and confirms the absence of a `helmet` detection associated with the rider's upper bounding region across the trajectory.
-  3. A potential violation is logged with a high-resolution snapshot showing the unhelmeted rider and license plate area (contextual capture only; no automatic OCR required).
-  4. The security administrator reviews the evidence clip to verify the violation.
+- **Setup:** Camera covers the main vehicular entrance or internal road.
+- **Flow:**
+  1. A motorcycle rider enters campus without a helmet.
+  2. The system detects `motorcycle` and `person`, associates the rider with the vehicle, and confirms helmet absence ($\ge 1.0\text{s}$).
+  3. A potential violation is logged with a snapshot showing the unhelmeted rider.
+  4. The administrator reviews the evidence clip.
 
-### Use Case UC-04: Virtual Tripwire / Line-Crossing Detection
-- **Actor:** Night Shift Security Guard
-- **Pre-condition:** A directional virtual boundary is set along the campus perimeter wall.
-- **Scenario:**
-  1. An individual climbs or crosses over the perimeter line in the inbound direction.
-  2. The system tracks the person’s centroid vector and detects intersection with the virtual line segment in the restricted vector.
-  3. An urgent alert is highlighted on the operator dashboard.
-  4. The guard inspects the live review panel and dispatches on-ground security.
+### UC-04: No-Parking Violation
+- **Actor:** Campus Traffic / Facility In-charge
+- **Setup:** A no-parking polygon is drawn over an emergency driveway or fire exit.
+- **Flow:**
+  1. A vehicle or motorcycle enters and stays stationary in the no-parking zone.
+  2. The system tracks the vehicle, verifies it's inside the polygon, and accumulates stationary dwell time.
+  3. When dwell exceeds the threshold ($\ge 5.0\text{s}$), a potential violation is emitted.
+  4. The parking coordinator confirms the obstruction and dispatches security.
 
 ---
 
-## 9. Functional Requirements (FR)
+## 9. Functional Requirements
 
 ### Ingestion & Preprocessing
-- **FR-01 (Video Ingestion):** The system shall accept standard pre-recorded video files (`.mp4`, `.avi`, `H.264` encoded) representing campus monitoring locations.
-- **FR-02 (Playback / Ingestion Control):** The system shall allow users to select, upload, and process specific video files for analysis.
+- **FR-01:** Accept standard pre-recorded video files (`.mp4`, `.avi`, H.264).
+- **FR-02:** Allow users to select and upload specific video files for analysis.
 
 ### Detection & Tracking
-- **FR-03 (Target Detection):** The system shall detect four target object classes within video frames: `person`, `phone`, `helmet`, and `motorcycle`.
-- **FR-04 (Multi-Object Tracking):** The system shall assign unique, ephemeral numeric track IDs to all detected objects and maintain track continuity across occlusions and motion.
-- **FR-05 (Entity Association):** The system shall support relational association between detected entities (e.g., associating a `phone` with a specific `person` track; associating a `helmet` and `person` with a `motorcycle` track).
+- **FR-03:** Detect target classes within video frames: `person`, `helmet`, `motorcycle`, `vehicle`, and smoking cues.
+- **FR-04:** Assign unique, temporary track IDs to detected objects and maintain continuity across occlusions.
+- **FR-05:** Support entity association (smoking cue → person, helmet → motorcycle rider, vehicle → parking zone).
 
-### Rule Processing & Alert Triggering
-- **FR-06 (Spatial Rule Evaluation):** The system shall support operator-defined virtual zones (polygons) and virtual tripwires (line segments with directional vectors).
-- **FR-07 (Temporal Persistence):** The system shall require potential violations to be sustained across a configurable temporal window (seconds or frame counts) before generating an alert.
-- **FR-08 (Potential Violation Event Generation):** Upon rule condition fulfillment, the system shall emit a structured event packet containing timestamp, camera ID, rule type, confidence score, track ID, and spatial coordinates.
+### Rule Processing & Alerts
+- **FR-06:** Support operator-defined virtual zones (polygons for restricted areas and no-parking).
+- **FR-07:** Require temporal persistence (sustained across configurable time/frame windows) before generating alerts.
+- **FR-08:** Emit structured violation events containing timestamp, camera ID, rule type, confidence score, track ID, and spatial coordinates for the 4 core rules.
 
 ### Evidence Management
-- **FR-09 (Keyframe Capture):** The system shall automatically extract and store annotated keyframes highlighting bounding boxes and track paths at the peak of the violation.
-- **FR-10 (Evidence Video Clip Generation):** The system shall generate and persist a short video clip (pre-roll and post-roll duration around the trigger timestamp) for each incident.
+- **FR-09:** Automatically extract and store annotated keyframes showing bounding boxes and track paths at violation peak.
+- **FR-10:** Generate short video clips (pre-roll + post-roll around trigger timestamp) for each incident.
 
-### User Interface & Incident Triage
-- **FR-11 (Incident Dashboard):** The web dashboard shall display a real-time/updated tabular and card-based feed of all recorded potential violations.
-- **FR-12 (Evidence Inspection View):** The dashboard shall provide an incident detail view showing metadata, annotated keyframes, and an embedded HTML5 video player for clip playback.
-- **FR-13 (Human Review Actions):** The dashboard shall allow authorized administrators to update incident status (`Pending Review`, `Confirmed`, `Dismissed`) and input textual review notes.
-- **FR-14 (Incident Filtering & Search):** The dashboard shall enable filtering by rule type, date/time range, status, and camera location.
+### Dashboard & Triage
+- **FR-11:** Display a real-time feed of all potential violations (table + card views).
+- **FR-12:** Provide incident detail view with metadata, annotated keyframes, and embedded video player.
+- **FR-13:** Allow administrators to update status (`Pending Review`, `Confirmed`, `Dismissed`) and add review notes.
+- **FR-14:** Enable filtering by rule type, date range, status, and camera location.
 
 ---
 
-## 10. Non-Functional Requirements (NFR)
+## 10. Non-Functional Requirements
 
-### Performance & Throughput
-- **NFR-01 (Processing Frame Rate):** The offline video processing pipeline shall process 1080p recorded video at a sustained target rate of $\ge 15\text{ FPS}$ on standard workstation hardware equipped with an entry/mid-tier GPU.
-- **NFR-02 (Alert Delivery Latency):** Once a potential violation is triggered, the incident record and keyframe shall become visible on the web dashboard within $\le 3\text{ seconds}$.
-- **NFR-03 (Evidence Clip Availability):** Encoded evidence video clips shall be processed and available for playback within $\le 10\text{ seconds}$ of incident generation.
+### Performance
+- **NFR-01:** Process 1080p recorded video at ≥15 FPS on standard workstation with entry/mid-tier GPU.
+- **NFR-02:** Incident record and keyframe visible on dashboard within ≤3 seconds of trigger.
+- **NFR-03:** Evidence video clips available for playback within ≤10 seconds.
 
-### Usability & Accessibility
-- **NFR-04 (Operator UX):** The administrative dashboard shall provide a clean, modern web interface requiring zero specialized desktop software installations.
-- **NFR-05 (Visual Clarity):** Bounding boxes, zone overlays, and track IDs must use distinguishable, color-coded visual styling to prevent visual confusion during review.
+### Usability
+- **NFR-04:** Web dashboard requiring zero desktop software installation.
+- **NFR-05:** Bounding boxes, zone overlays, and track IDs must use distinguishable, color-coded styling.
 
-### Reliability & Data Integrity
-- **NFR-06 (Data Consistency):** No incident record shall be created in the database without valid associations to its corresponding evidence files (keyframe/clip).
-- **NFR-07 (Graceful Degradation):** Video decoding or frame drops shall not crash the core pipeline; the tracking engine must handle intermittent detection misses gracefully.
+### Reliability
+- **NFR-06:** No incident record created without valid evidence files (keyframe/clip).
+- **NFR-07:** Frame drops or decoding issues must not crash the pipeline; tracking handles intermittent misses gracefully.
 
 ### Security & Privacy
-- **NFR-08 (Role-Based Access):** Access to the administrative dashboard, video feeds, and evidence clips shall be protected by authenticated login credentials.
-- **NFR-09 (Anonymity):** The system shall not store facial embeddings, biometric markers, or student personal directory linkages.
+- **NFR-08:** Dashboard, video feeds, and evidence protected by authenticated login.
+- **NFR-09:** No facial embeddings, biometric markers, or student identity linkages stored.
 
 ---
 
 ## 11. Core System Capabilities
 
-1. **Multi-Class Campus Vision Analytics:** Simultaneous multi-target object detection optimized for educational campus environments.
-2. **Persistent Multi-Target Trajectory Tracking:** Continuous trajectory maintenance over time with occlusion recovery.
-3. **Stateful Rule Engine:** Composite spatio-temporal rule evaluation preventing instantaneous false alarms.
-4. **Automated Evidence Compilation:** Automated extraction of localized visual proof (keyframes and contextual video buffers).
-5. **Human-in-the-Loop Triage Portal:** Centralized administrative hub designed specifically for verifiable manual adjudication.
+1. **Multi-Class Detection** — Simultaneous multi-target detection optimized for campus environments.
+2. **Persistent Tracking** — Continuous trajectory maintenance with occlusion recovery.
+3. **Stateful Rule Engine** — Time-and-location-based rule evaluation preventing instant false alarms.
+4. **Automated Evidence** — Localized visual proof (keyframes + contextual video clips) generated automatically.
+5. **Human-in-the-Loop Triage** — Centralized review hub for manual verification of flagged incidents.
 
 ---
 
-## 12. Initial Violation / Rule Scope
+## 12. Rule Scope
 
-The system categorizes violation rules into **Core Evaluation Rules** (mandatory for project acceptance) and **Secondary / Stretch Rules** (functional extensions):
+### 12.1 Core Rules (Mandatory)
 
-### 12.1 Core Evaluation Rules (Mandatory Baseline)
-| Rule Identifier | Violation Category | Detection Requirements | Evaluation Logic | Target Deployment Space |
+| Rule | Category | Severity | Detection Needs | Trigger Logic | Target Location |
+|---|---|---|---|---|---|
+| **RULE-01** | **Smoking** | **HIGH** | `person`, smoking cues | Smoking cue associated with person track for >3.0s | Corridors, restrooms, outdoor pavilions |
+| **RULE-02** | **Helmet Violation** | **HIGH** | `person`, `motorcycle`, `helmet` | Person on motorcycle without helmet for >1.0s | Campus gates, internal roads |
+| **RULE-03** | **Restricted-Area Entry** | **MEDIUM** | `person` | Person centroid inside restricted polygon for >2.0s | Server rooms, chemical labs, rooftop access |
+| **RULE-04** | **No-Parking** | **LOW/MEDIUM** | `vehicle`, `motorcycle` | Stationary vehicle inside no-parking polygon for >5.0s | Fire lanes, entrance driveways |
+
+### 12.2 Future Extensions (Post-Core)
+
+| Rule | Category | Detection | Logic | Location |
 |---|---|---|---|---|
-| **RULE-01** | **Restricted-Area Entry** | `person` | Centroid inside defined polygon zone for $> T_{\text{dwell}}$ seconds ($2.0\text{s}$ default) | Server rooms, chemical labs, roofs |
-| **RULE-02** | **Mobile-Phone Usage** | `person`, `phone` | Spatial proximity and upper-body overlap of `phone` with `person` for $> 30$ consecutive frames | Examination halls, quiet study rooms |
-| **RULE-03** | **Helmet Violation** | `person`, `motorcycle`, `helmet` | Association of `person` on `motorcycle` without an associated `helmet` across the track trajectory | Campus main gates, internal roads |
-| **RULE-04** | **Crowd Gathering** | `person` | Simultaneous `person` tracks within a spatial zone exceeding count threshold $K \ge 5$ for $> 3.0\text{s}$ | Emergency exits, narrow corridors, foyers |
-
-### 12.2 Secondary / Stretch Rules (Completed Functional Extensions)
-| Rule Identifier | Violation Category | Detection Requirements | Evaluation Logic | Target Deployment Space |
-|---|---|---|---|---|
-| **RULE-05** | **Line Crossing / Virtual Tripwire** | `person` | Centroid path vector intersecting a designated virtual line segment in the restricted directional vector | Boundary walls, one-way exit gates |
-| **RULE-06** | **Rapid Movement / Running Hazard** | `person` | Smoothed 2D image-space centroid displacement ($\Delta \text{pixels} / \Delta t$) exceeding a qualitative threshold over a sliding window *(no physical speed claimed)* | High-traffic corridors, indoor staircases |
+| **OPT-01** | Line Crossing / Tripwire | `person` | Centroid crosses a virtual line in restricted direction | Boundary walls, one-way exits |
+| **OPT-02** | Rapid Movement | `person` | Smoothed centroid displacement exceeds threshold over sliding window | High-traffic corridors, staircases |
+| **OPT-03** | Mobile-Phone Usage | `person`, `phone` | Phone proximity + upper-body overlap in quiet zones | Exam halls, silent library rooms |
+| **OPT-04** | Crowd Gathering | `person` | Person count ≥5 in a zone for >3.0s | Emergency exits, narrow corridors |
 
 ---
 
-## 13. Minimum Viable Product (MVP) Scope
+## 13. MVP Scope
 
-To mitigate risk and enforce rapid integration, the MVP will deliver a single, complete end-to-end "walking skeleton" pipeline:
+The MVP delivers a single complete end-to-end pipeline:
 
-- **Input:** Single pre-recorded `.mp4` video file input.
-- **Rule Scope:** **RULE-01 (Restricted-Area Entry)** — detection of `person`, tracking with consistent ID, and spatial containment within a single pre-configured polygon zone.
+- **Input:** One pre-recorded `.mp4` video file.
+- **Rule:** Restricted-Area Entry — detect `person`, track with consistent ID, check containment in a pre-configured polygon.
 - **Pipeline:**
   $$\text{Video File} \longrightarrow \text{Person Detection} \longrightarrow \text{Object Tracking} \longrightarrow \text{Zone Rule Trigger} \longrightarrow \text{Evidence Keyframe Saved} \longrightarrow \text{Backend Ingest} \longrightarrow \text{DB Record} \longrightarrow \text{Dashboard Alert Card}$$
-- **User Interface:** Simple dashboard listing incidents, displaying the annotated keyframe, and providing a manual button to mark the potential violation as `Reviewed`.
+- **UI:** Simple dashboard listing incidents, showing annotated keyframes, and providing a button to mark violations as `Reviewed`.
 
 ---
 
 ## 14. Final Intended Scope
 
-Upon project completion, the system will deliver:
-1. **Multi-Rule Evaluation:** Concurrent evaluation of 4 Core Mandatory Rules (Restricted-Area Entry, Mobile-Phone Usage, Motorcycle Helmet Non-Compliance, and Overcrowding) alongside 2 Secondary Stretch Rules (Line Crossing and Rapid Movement).
-2. **Multi-Video Batch Analysis:** Ability to process multiple recorded video feeds representing different campus zones.
-3. **Comprehensive Evidence Packets:** High-resolution annotated keyframes plus automatically generated, playable short video clips ($\approx 5\text{–}10\text{ seconds}$).
-4. **Full Administrative Dashboard:**
+On completion, the system delivers:
+
+1. **4 Core Rules** running concurrently (Smoking, Helmet Violation, Restricted-Area Entry, No-Parking).
+2. **Multi-Video Processing** — Analyze multiple recorded feeds from different campus zones.
+3. **Full Evidence Packets** — Annotated keyframes + auto-generated video clips (~5–10 seconds).
+4. **Full Dashboard:**
    - Incident feed with multi-criteria filtering (rule type, severity, date, status).
-   - Synchronized evidence viewer (video playback + metadata + keyframe inspection).
-   - Human review workflow with auditable status flags and review notes.
-   - Basic campus analytics summary (incident frequency by rule type and zone).
-5. **Interactive Zone Configuration UI:** Basic interface allowing administrators to define polygonal coordinates for restricted zones and virtual tripwires.
+   - Synchronized evidence viewer (video + metadata + keyframe).
+   - Human review workflow with auditable status changes and notes.
+   - Basic analytics (incident frequency by rule type and zone).
+5. **Interactive Zone Configuration** — UI for defining restricted-area and no-parking polygon coordinates.
 
 ---
 
-## 15. Advanced & Future Features (Post-Final Scope)
+## 15. Advanced / Future Features (Post-Final Scope)
 
-The following capabilities are classified as optional, advanced, or future enhancements:
-- **Pose Estimation Integration:** Using body-keypoint estimation (skeletal tracking) to enrich behavioral classification (e.g., verifying hand-to-ear/hand-to-face phone usage or falling/slip detection).
-- **Live RTSP / CCTV Streaming:** Integration of real-time RTSP network video streams and multi-camera stream decoding.
-- **Dynamic Face Blurring:** Automated blurring applied to all faces appearing in generated evidence clips to heighten student privacy prior to administrative export.
-- **Automated Audio Alarms / Physical Relays:** Output triggers to sound control room buzzers or signal automated access doors.
-- **Multi-Camera Re-Identification (Re-ID):** Tracking the same anonymous entity across non-overlapping camera fields of view.
-
----
-
-## 16. Out-of-Scope Items
-
-To prevent scope creep, the following features are **explicitly excluded** from this project:
-- **Facial Recognition & Biometric Identification:** No student face database, no biometric identification, and no automatic matching to student enrollment numbers.
-- **Autonomous Disciplinary Actions:** No automated fine generation, grade penalties, disciplinary notices, or campus access revocation.
-- **Audio Surveillance & Eavesdropping:** No microphone ingestion, speech recognition, or audio sentiment analysis.
-- **Physical Hardware Fabrication:** No custom camera enclosure design, robotic pan-tilt-zoom (PTZ) hardware builds, or embedded PCB fabrication.
-- **Vehicle License Plate Recognition (ANPR):** OCR recognition of vehicle registration numbers is out of scope for the baseline project.
+- **Pose Estimation** — Skeletal tracking for enriching behavior classification (smoking gestures, falls).
+- **Live RTSP Streaming** — Real-time CCTV network feeds with multi-camera decoding.
+- **Dynamic Face Blurring** — Auto-blur faces in evidence clips for enhanced privacy.
+- **Physical Alarms** — Trigger control room buzzers or automated access controls.
+- **Cross-Camera Re-ID** — Track anonymous entities across non-overlapping camera views.
 
 ---
 
-## 17. Privacy & Responsible-Use Requirements
+## 16. Out-of-Scope
 
-1. **Anonymous Tracking by Default:** All multi-object tracking tracks are assigned non-persistent, ephemeral numeric identifiers (e.g., `Track #042`) valid only within the video session.
-2. **No Biometric Profiling:** The system does not construct facial geometry embeddings or biometric profiles.
-3. **Restricted Administrative Access:** Video feeds, violation records, and evidence media must only be visible to authenticated, authorized institutional personnel through secure login.
-4. **Data Retention Limits:** Evidence files and incident logs must be governed by an institutional retention schedule (e.g., automated purge after 30 days unless marked for ongoing review).
-5. **Ethical Framing in Documentation:** All reports, user interfaces, and presentations must describe the system as an *evidential assistant* and never as an autonomous judge.
+Explicitly excluded:
+- **Facial recognition / biometric ID** — No face databases or identity matching.
+- **Autonomous disciplinary actions** — No automated fines, grade penalties, or access revocation.
+- **Audio surveillance** — No microphones, speech recognition, or audio analysis.
+- **Custom hardware** — No camera enclosures, PTZ hardware, or PCB fabrication.
+- **License plate recognition** — ANPR/OCR is out of scope.
+
+---
+
+## 17. Privacy & Responsible Use
+
+1. **Anonymous tracking** — Ephemeral numeric IDs (e.g., `Track #042`) valid only within the video session.
+2. **No biometric profiling** — No facial geometry or biometric data collected.
+3. **Restricted access** — Only authenticated, authorized personnel can view video feeds, violations, and evidence.
+4. **Data retention limits** — Configurable retention schedule (e.g., auto-purge after 30 days unless flagged for ongoing review).
+5. **Ethical framing** — All documentation, UI, and presentations describe the system as an *evidential assistant*, never an autonomous judge.
 
 ---
 
@@ -279,73 +275,71 @@ To prevent scope creep, the following features are **explicitly excluded** from 
          (Forwarded to campus authorities)                   (Closed with audit record)
 ```
 
-1. **Advisory Status:** Every system output is strictly an evidentiary notification of a *potential* rule violation.
-2. **Mandatory Human Validation:** No administrative or disciplinary inquiry may be initiated without a human operator inspecting the primary evidence video clip and confirming its validity.
-3. **Accountability & Audit Logging:** The system records which administrator reviewed the incident, the timestamp of the review, the assigned status, and any accompanying justification notes.
+1. **Advisory only** — Every system output is a notification of a *potential* violation.
+2. **Mandatory human review** — No administrative action may start without a human inspecting the evidence video clip.
+3. **Audit trail** — The system records who reviewed each incident, when, the decision, and any notes.
 
 ---
 
 ## 19. Success Criteria
 
-The project will be deemed successful if it meets the following benchmarks:
-1. **End-to-End Pipeline Demonstration:** Successful, crash-free execution of the complete pipeline from video input to dashboard review for the MVP rule and subsequent core rules.
-2. **Detection Performance:** Achievement of an acceptable detection sensitivity on representative campus video datasets (target benchmark: $\ge 70\%$ mAP@50 on campus test sets).
-3. **Temporal Filtering Effectiveness:** Demonstration that multi-frame temporal persistence significantly reduces single-frame false alarm triggers (target: $> 80\%$ reduction compared to unbuffered single-frame triggers).
-4. **Operational Latency:** Near real-time evidence generation and dashboard availability ($\le 5\text{ seconds}$ from event completion to dashboard record).
-5. **Academic Presentation & Defense:** Comprehensive documentation, verifiable demonstration, clean Git repository structure, and a polished final project presentation.
+1. **End-to-End Demo** — Crash-free execution of the full pipeline from video input to dashboard review for MVP and all core rules.
+2. **Detection Performance** — ≥70% mAP@50 on campus test datasets.
+3. **Temporal Filtering** — Multi-frame persistence reduces false alarms by >80% compared to single-frame triggers.
+4. **Operational Latency** — Evidence visible on dashboard within ≤5 seconds of event completion.
+5. **Academic Presentation** — Complete documentation, working demo, clean Git repo, and polished final presentation.
 
 ---
 
-## 20. Project Constraints
+## 20. Constraints
 
 - **Team Size:** 4 student engineers with specialized module roles.
-- **Project Duration:** Academic semester / final-year major project schedule.
-- **Hardware Limitations:** Development and evaluation constrained to personal computing hardware and available university lab workstations equipped with standard consumer GPUs.
-- **Dataset Constraints:** Campus video footage must be collected or synthesized ethically within university guidelines, with appropriate consent and privacy protections.
-- **Budgetary Constraints:** No budget for proprietary enterprise video management software or paid cloud GPU clusters; reliance on open-source libraries and local execution.
+- **Duration:** Academic semester / final-year major project schedule.
+- **Hardware:** Personal computers and university lab workstations with standard consumer GPUs.
+- **Datasets:** Campus footage collected or synthesized ethically with appropriate consent.
+- **Budget:** No paid enterprise software or cloud GPU clusters — open-source tools and local execution only.
 
 ---
 
 ## 21. Assumptions
 
-1. Video footage will be captured by static, fixed-viewpoint cameras with sufficient lighting and resolution ($\ge 720\text{p}$).
-2. The primary subjects of interest (students, phones, motorcycles, helmets) will be reasonably unobstructed and visible within typical camera fields of view.
-3. Campus administrators possess standard web browsers (Chrome, Firefox, Edge) to access the administrative dashboard.
-4. Video data will be processed sequentially or buffered in manageable file lengths during the recorded video testing phase.
+1. Cameras are static, fixed-viewpoint, with sufficient lighting and resolution (≥720p).
+2. Target subjects (`person`, `helmet`, `motorcycle`, `vehicle`, smoking cues) are reasonably visible in camera views.
+3. Administrators have standard web browsers (Chrome, Firefox, Edge) for the dashboard.
+4. Video data is processed sequentially or in manageable file lengths during testing.
 
 ---
 
-## 22. Risks at the Product Level
+## 22. Product-Level Risks
 
-| Risk Description | Severity | Likelihood | Mitigation Strategy |
+| Risk | Severity | Likelihood | Mitigation |
 |---|---|---|---|
-| **High False Positive Rate** (e.g., hands held near ears mistaken for phones; shadows triggering zones). | High | High | Enforce multi-frame temporal persistence thresholds and bounding box spatial overlap logic before triggering an alert. |
-| **Tracker Identity Switching / Loss** during occlusions in crowded corridors. | Medium | High | Utilize advanced association algorithms (ByteTrack/BoT-SORT) with Kalman filter velocity predictions and generous track memory parameters. |
-| **Hardware Throughput Bottlenecks** leading to slow video processing and delayed evidence compilation. | Medium | Medium | Implement frame skipping/stride options during inference (e.g., process every $k$-th frame while interpolating tracking). |
-| **Scope Overreach** attempting to build too many rules before stabilizing the core architecture. | High | Medium | Strictly adhere to the MVP walking-skeleton principle: stabilize RULE-01 end-to-end before opening development on secondary rules. |
-| **Privacy Concerns / User Resistance** from campus community regarding surveillance ethics. | High | Low | Explicitly publish the strict no-facial-recognition architecture and transparent human-in-the-loop review policy. |
+| High false positive rate (eating mistaken for smoking, brief stops mistaken for parking violations) | High | High | Multi-frame persistence thresholds (≥3.0s smoking, ≥5.0s parking) + spatial zone containment |
+| Track ID switching/loss during occlusions in crowded areas | Medium | High | ByteTrack/BoT-SORT with Kalman filter predictions and generous track memory |
+| Hardware bottlenecks causing slow processing | Medium | Medium | Frame skipping/stride options (process every k-th frame, interpolate tracking) |
+| Scope creep from attempting too many rules before stabilizing core | High | Medium | Strictly follow MVP walking-skeleton principle: stabilize Restricted-Area Entry first |
+| Privacy concerns from campus community | High | Low | Publish the no-facial-recognition architecture and human-in-the-loop policy |
 
 ---
 
 ## 23. Acceptance Criteria
 
-The system will achieve final acceptance when:
-- [ ] A user can upload or designate a campus video file and trigger automated processing.
-- [ ] The system accurately identifies and tracks `person`, `phone`, `helmet`, and `motorcycle` objects in recorded footage.
-- [ ] At least 4 distinct campus rule categories are successfully evaluated and emit potential violation events when breached.
-- [ ] For every triggered event, an evidence packet containing an annotated keyframe and a playable video clip is stored and indexed in the database.
-- [ ] The web dashboard displays all incidents with filtering capabilities and plays back evidence clips without client-side plugins.
-- [ ] An administrator can review an incident, change its status to `Confirmed` or `Dismissed`, attach a review note, and have the decision persistently saved in the database.
-- [ ] System documentation (PRD, Technical Specs, Work Split, Test Plans) is complete, consistent, and validated against actual system behavior.
+The system achieves final acceptance when:
+
+- [ ] User can upload/designate a video file and trigger automated processing.
+- [ ] System detects and tracks `person`, `helmet`, `motorcycle`, `vehicle`, and smoking cues in recorded footage.
+- [ ] The 4 core rules (Smoking, Helmet Violation, Restricted-Area Entry, No-Parking) evaluate correctly and emit violation events when breached.
+- [ ] Every triggered event produces an evidence packet (annotated keyframe + playable video clip) stored in the database.
+- [ ] Dashboard displays all incidents with filtering and plays back evidence clips without plugins.
+- [ ] Administrator can review incidents, change status to `Confirmed` or `Dismissed`, add notes, and have decisions saved permanently.
+- [ ] Documentation is complete, consistent, and validated against actual system behavior.
 
 ---
 
-## 24. Product Baseline Decisions & Operational Specifications
+## 24. Baseline Product Decisions
 
-The foundational product decisions for the system have been formalized and established as follows:
-
-1. **Final Core Rule Scope:** Formalized as **4 Core Mandatory Rules** (`RESTRICTED_ZONE_ENTRY`, `PHONE_DISTRACTION`, `NO_HELMET_MOTORCYCLE`, `OVERCROWDING`) as the primary evaluation suite, with **2 Secondary Stretch Rules** (`LINE_CROSSING`, `RUNNING_HAZARD`) implemented as functional extensions.
-2. **Video Ingestion Delivery:** Standardized on a dual-ingestion architecture: pre-staged recorded `.mp4` video files in designated server directories as the primary, 100% reproducible viva evaluation input, alongside an HTTP multi-part web upload portal (`POST /api/v1/videos/upload`) in the dashboard.
-3. **Evidence Buffer Durations:** Standardized on canonical factory defaults: $T_{\text{pre}} = 3.0\text{ seconds}$ pre-roll and $T_{\text{post}} = 5.0\text{ seconds}$ post-roll ($8.0\text{ seconds}$ total clip duration, 240 frames at 30 FPS), configurable via system environment variables.
-4. **Operator Notification Scope:** Standardized on offline-capable, in-app WebSocket alert streams with real-time incident card updates and navbar audio alerts. External alert delivery (SMS, WhatsApp, institutional SMTP email) is formally deferred to Phase 2 roadmap extensions.
-5. **Privacy & Face Blurring Policy:** Standardized on anonymous ephemeral tracking IDs (`Track #104`) with strictly zero facial biometrics or facial recognition databases. Automated Gaussian face blurring on exported video clips is documented as an ethical Phase 2 roadmap enhancement.
+1. **Core Rule Scope:** 4 mandatory rules — `SMOKING` (HIGH), `HELMET_VIOLATION` (HIGH), `RESTRICTED_AREA_ENTRY` (MEDIUM), `NO_PARKING` (LOW/MEDIUM).
+2. **Video Ingestion:** Dual approach — pre-staged `.mp4` files in server directories (primary, reproducible for viva) + HTTP upload portal (`POST /api/v1/videos/upload`) in dashboard.
+3. **Evidence Buffer Durations:** Pre-roll $T_{\text{pre}} = 3.0\text{s}$, post-roll $T_{\text{post}} = 5.0\text{s}$ (8.0s total, 240 frames at 30 FPS). Configurable via environment variables.
+4. **Notifications:** In-app WebSocket alerts with real-time card updates and audio notifications. External delivery (SMS, email) deferred to Phase 2.
+5. **Privacy:** Anonymous ephemeral track IDs (`Track #104`) with zero facial biometrics. Automated face blurring on exported clips is a Phase 2 enhancement.

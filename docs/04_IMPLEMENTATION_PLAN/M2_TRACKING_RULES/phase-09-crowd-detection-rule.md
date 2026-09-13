@@ -1,7 +1,10 @@
-# Phase 09: Rule 04 — Unauthorized Crowd Gathering and Overcrowding
+# Phase 09: Optional Extension — Unauthorized Crowd Gathering and Overcrowding
+
+> [!NOTE]
+> **Scope Notice:** Crowd gathering / overcrowding has been decommissioned from the authoritative 4 core violations and is preserved here strictly as an optional, modular future extension. The authoritative Core Rule 4 is [Phase 09 — No-Parking Violation Rule](./phase-09-no-parking-rule.md).
 
 ## 1. Phase Title
-**Phase 09: Rule 04 Implementation — Unauthorized Crowd Gathering, Spatial Zone Occupancy, and Temporal Dwell Evaluation**
+**Phase 09 (Modular Extension): Unauthorized Crowd Gathering, Spatial Zone Occupancy, and Temporal Dwell Evaluation**
 
 ---
 
@@ -241,7 +244,7 @@ pytest services/tracking/tests/test_crowd_rule.py -v
 ---
 
 ## 22. Documentation Required
-- Document zone headcount limits and density calibration in `docs/02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md`.
+- Document zone headcount limits and density calibration in `docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md`.
 
 ---
 

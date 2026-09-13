@@ -1,45 +1,38 @@
-# System Architecture Specification
+# System Architecture
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `SYSTEM_ARCHITECTURE.md`  
-**Status:** Authoritative Architectural Baseline  
-**Version:** 1.0.0  
-**Target Academic Level:** B.Tech Final-Year Major Project  
-**Lead Coordinator / Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer  
-**Parent Context References:** [Project Context (`PROJECT_CONTEXT.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/PROJECT_CONTEXT.md), [Product Requirements Document (`PRD.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/PRD.md), [Technology Stack Specification (`TECH_STACK.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/TECH_STACK.md)  
+**Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
+**Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
+**Parent:** [project-context.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/project-context.md), [prd.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/prd.md), [tech-stack.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/tech-stack.md)
 
 ---
 
 ## 1. Architecture Goals
 
-The architecture of this system is designed to fulfill five fundamental engineering objectives:
-1. **Decoupled Module Autonomy:** Enable a 4-member engineering team to develop, test, and benchmark their respective subsystems (Detection, Tracking & Rules, Frontend, and Backend/Integration) independently using formal mock interfaces before full system convergence.
-2. **Deterministic Processing Pipeline:** Guarantee a strictly sequential and auditable data flow from raw video frames to human-reviewable evidence packets.
-3. **Temporal & Spatial Noise Rejection:** Prevent transient detector flicker from generating false alarms by embedding stateful spatio-temporal reasoning directly into the rule pipeline.
-4. **Separation of Real-Time Vision from Web Serving:** Isolate computationally intensive vision loops (GPU/CPU frame decoding, matrix tensor ops, tracking) from web request handling (FastAPI endpoints, database queries, WebSocket dispatch).
-5. **Ethical & Verifiable Triage:** Architecturally enforce that the system produces *potential violation events* paired with immutable visual evidence, ensuring conclusive authority remains solely with human administrators.
+1. **Decoupled modules** — All 4 team members can develop, test, and benchmark independently using mock interfaces before integration.
+2. **Deterministic pipeline** — Strictly sequential, auditable data flow from raw video frames to human-reviewable evidence.
+3. **Noise rejection** — Stateful spatial and temporal reasoning prevents transient detector flicker from causing false alarms.
+4. **Vision / Web separation** — Computationally heavy vision loops (GPU/CPU frame decoding, tensor ops, tracking) run separately from web request handling (FastAPI, DB, WebSockets).
+5. **Ethical triage** — The system produces *potential violation events* with immutable evidence. Final authority always rests with human administrators.
 
 ---
 
 ## 2. Architecture Principles
 
-- **Principle 1 (Human-in-the-Loop):** The pipeline outputs evidential incident packets. It possesses zero autonomous authority to levy disciplinary actions or issue penalties.
-- **Principle 2 (Contract-First Integration):** All data exchange across module boundaries must adhere strictly to statically typed, validated Pydantic schemas.
-- **Principle 3 (Single-Frame Rejection):** No single video frame may trigger an institutional violation on its own. Every violation requires verified temporal persistence and/or spatial trajectory context.
-- **Principle 4 (Anonymous Identity by Default):** Subjects are identified solely by ephemeral, numerical session track IDs (`Track #104`). No facial recognition, biometric hashing, or identity linkage is permitted.
-- **Principle 5 (Walking Skeleton Priority):** The architecture must support an end-to-end MVP slice (Recorded Video $\rightarrow$ M1 $\rightarrow$ M2 $\rightarrow$ M4 $\rightarrow$ M3) prior to multi-rule concurrency.
+- **Principle 1 (Human-in-the-Loop):** The pipeline outputs evidential incident packets. It has zero authority to issue penalties.
+- **Principle 2 (Contract-First):** All data exchange across module boundaries uses statically typed, validated Pydantic schemas.
+- **Principle 3 (No Single-Frame Triggers):** Every violation requires temporal persistence and/or spatial trajectory context.
+- **Principle 4 (Anonymous by Default):** Subjects are identified only by ephemeral numeric session track IDs (`Track #104`). No facial recognition or biometric linkage.
+- **Principle 5 (Walking Skeleton First):** The architecture supports an end-to-end MVP slice (Video → M1 → M2 → M4 → M3) before multi-rule concurrency.
 
 ---
 
-## 3. High-Level Architecture (Diagram A: Presentation & Report View)
-
-This high-level diagram represents the conceptual system topology, suitable for academic project reports, viva defense, and presentation slides:
+## 3. High-Level Architecture (Presentation View)
 
 ```mermaid
 flowchart LR
     subgraph S1["1. Ingestion & Vision Layer"]
         A["Campus Video<br/>(Recorded MP4/AVI)"] --> B["Video Ingestion &<br/>Preprocessing"]
-        B --> C["YOLO Object Detector<br/>(person, phone, helmet, motorcycle)"]
+        B --> C["YOLO Object Detector<br/>(person, helmet, motorcycle, vehicle, smoking cue)"]
     end
 
     subgraph S2["2. Tracking & Rule Analytics Layer"]
@@ -63,9 +56,7 @@ flowchart LR
 
 ---
 
-## 4. Detailed Technical Component Architecture (Diagram B: Engineering View)
-
-The following diagram defines the inter-module boundary contracts, internal queues, shared storage, and data structures:
+## 4. Detailed Technical Architecture (Engineering View)
 
 ```mermaid
 flowchart TD
@@ -79,7 +70,7 @@ flowchart TD
         DET_OUT --> TRACKER["Multi-Object Tracker: ByteTrack / BoT-SORT"]
         TRACKER -->|"ActiveTracks: TrackID, Class, BBox, State"| THIST["Track History Buffer: Centroid Trajectory, Velocity"]
         THIST --> ASSOC["Entity Association Engine: IoU / Spatial Proximity"]
-        ASSOC --> SPATIAL["Spatial Analysis Module: Point-in-Polygon & Tripwire"]
+        ASSOC --> SPATIAL["Spatial Analysis Module: Point-in-Polygon & Dwell Logic"]
         SPATIAL --> TEMPORAL["Temporal Filter & State Machine: Dwell Time Counters"]
         TEMPORAL --> RULE_ENG["Campus Rule Engine: Evaluates Active Rules"]
         RULE_ENG -->|"Trigger Criteria Satisfied"| VIOL_GEN["Violation Event Generator: Compiles ViolationPayload"]
@@ -104,186 +95,151 @@ flowchart TD
         DASH --> EV_VIEW["Evidence Inspection View: Keyframe & HTML5 Video Player"]
         EV_VIEW --> REVIEW_ACT["Human Triage Action Bar: Approve / Dismiss / Notes"]
         REVIEW_ACT -->|"PATCH /api/v1/incidents/review"| API
-        DASH --> ZONE_UI["Zone / Tripwire Drawing Tool: Canvas Polygon Editor"]
+        DASH --> ZONE_UI["Zone / Polygon Drawing Tool: Canvas Polygon Editor"]
         ZONE_UI -->|"POST /api/v1/rules/zones"| API
     end
 ```
 
 ---
 
-## 5. Detailed Component Specifications
+## 5. Component Details
 
 ### 5.1 Video Input Layer
-- **Responsibility:** Ingest video sources into memory, manage source metadata (resolution, frame rate, total duration), and provide a seekable/sequential frame stream.
-- **Input:** File system path to recorded video (`.mp4`, `.avi`).
-- **Output:** Decoded raw frame data with sequence metadata: `FramePacket(frame_index: int, timestamp_ms: float, frame_data: np.ndarray)`.
-- **Dependencies:** OpenCV (`cv2.VideoCapture`), OS filesystem.
-- **Owner Candidate:** Module 1 (Frame ingestion component).
-- **Integration Boundary:** Delivers `FramePacket` to the frame preprocessing layer via internal Python generator or thread-safe iterator.
+- **Job:** Read video files into memory and provide a sequential frame stream with metadata (resolution, FPS, duration).
+- **Input:** File path to `.mp4` / `.avi`.
+- **Output:** `FramePacket(frame_index, timestamp_ms, frame_data: np.ndarray)`.
+- **Deps:** OpenCV (`cv2.VideoCapture`).
+- **Owner:** M1. Delivers `FramePacket` to preprocessing via Python generator or thread-safe iterator.
 
 ### 5.2 Frame Processing Layer
-- **Responsibility:** Standardize video frames for optimal neural inference and tracking consistency: color space conversion (BGR to RGB), aspect-ratio preserving letterboxing, normalization, and optional frame skipping/striding.
+- **Job:** Standardize frames for inference — color conversion (BGR→RGB), letterboxing, normalization, optional frame skipping.
 - **Input:** Raw `FramePacket`.
-- **Output:** Standardized image tensor `(1, 3, 640, 640)` for YOLO and cloned original BGR frame buffer for visualization/keyframe capture.
-- **Dependencies:** NumPy, OpenCV.
-- **Owner Candidate:** Module 1.
-- **Integration Boundary:** Internal to M1; outputs preprocessed tensor directly to the YOLO model.
+- **Output:** Standardized tensor `(1, 3, 640, 640)` for YOLO + cloned BGR frame buffer for visualization/keyframes.
+- **Owner:** M1 (internal).
 
 ### 5.3 YOLO Detection Layer
-- **Responsibility:** Execute deep learning inference to identify, classify, and localize all target campus objects with bounding boxes and confidence scores.
+- **Job:** Run deep learning inference to detect, classify, and localize target objects with bounding boxes and confidence scores.
 - **Input:** Standardized image tensor `(1, 3, 640, 640)`.
-- **Output:** `DetectionPayload`: List of detections `[x1, y1, x2, y2, confidence, class_id]` where `class_id` $\in \{\text{person}, \text{phone}, \text{helmet}, \text{motorcycle}\}$.
-- **Dependencies:** PyTorch, Ultralytics YOLO framework, CUDA runtime (if GPU available) with CPU fallback.
-- **Owner Candidate:** Module 1.
-- **Integration Boundary:** **Primary Contract Boundary (M1 $\rightarrow$ M2).** Emits a validated Pydantic `DetectionBatch` containing frame metadata and normalized/pixel coordinate detections.
+- **Output:** `DetectionPayload`: List of `[x1, y1, x2, y2, confidence, class_id]` where `class_id` ∈ {person, helmet, motorcycle, vehicle, smoking_cue}.
+- **Deps:** PyTorch, Ultralytics YOLO, CUDA (GPU) with CPU fallback.
+- **Owner:** M1. **Primary contract boundary (M1 → M2):** Emits validated Pydantic `DetectionBatch`.
 
 ### 5.4 Multi-Object Tracking Layer
-- **Responsibility:** Associate detections across consecutive frames to maintain consistent identities; assign persistent numeric `track_id` values; manage track states (`New`, `Tracked`, `Lost`, `Removed`); handle temporary occlusions.
-- **Input:** `DetectionBatch` from M1 + current frame metadata.
-- **Output:** `TrackedBatch`: List of active tracks `[track_id, class_id, [x1, y1, x2, y2], velocity_vector, track_state]`.
-- **Dependencies:** ByteTrack or BoT-SORT implementation (via `ultralytics.track` or `supervision`), NumPy, SciPy (Kalman Filter).
-- **Owner Candidate:** Module 2.
-- **Integration Boundary:** Internal to M2; provides tracked bounding boxes to the Track History Buffer.
+- **Job:** Associate detections across frames to maintain consistent identities. Assign persistent `track_id` values. Manage states (New, Tracked, Lost, Removed). Handle occlusions.
+- **Input:** `DetectionBatch` from M1 + frame metadata.
+- **Output:** `TrackedBatch`: `[track_id, class_id, [x1, y1, x2, y2], velocity_vector, track_state]`.
+- **Deps:** ByteTrack/BoT-SORT, NumPy, SciPy (Kalman Filter).
+- **Owner:** M2 (internal).
 
 ### 5.5 Track History Buffer
-- **Responsibility:** Maintain a rolling temporal window (e.g., last $K = 90$ frames, representing 3 seconds at 30 FPS) of trajectory coordinates, bounding box centroid history, and bounding box scale for each active `track_id`. Automatically purges terminated tracks.
-- **Input:** `TrackedBatch` on each frame cycle.
-- **Output:** Historical trajectory arrays: `TrajectoryHistory(track_id, points=[(x, y, t_ms), ...], smoothed_velocity: float)`.
-- **Dependencies:** Python collections (`deque`), NumPy.
-- **Owner Candidate:** Module 2.
-- **Integration Boundary:** Internal to M2; exposes query functions to Spatial, Temporal, and Association modules.
+- **Job:** Maintain a rolling temporal window (last $K = 90$ frames ≈ 3 seconds at 30 FPS) of trajectory coordinates, centroid history, and bounding box scale per active track. Auto-purges terminated tracks.
+- **Input:** `TrackedBatch` each frame.
+- **Output:** `TrajectoryHistory(track_id, points=[(x, y, t_ms), ...], smoothed_velocity)`.
+- **Owner:** M2 (internal). Exposes queries to Spatial/Temporal/Association modules.
 
 ### 5.6 Object Association Module
-- **Responsibility:** Compute relational associations between distinct tracked object classes:
-  - *Person-Phone Association:* Determines whether a detected `phone` bounding box is spatially contained within or overlapping the upper torso/hand region of a specific `person` track.
-  - *Rider-Vehicle-Helmet Association:* Correlates a `person` track sitting atop a `motorcycle` track and evaluates whether an associated `helmet` bounding box exists within the head region of the person track.
-- **Input:** Active `TrackedBatch` and current spatial bounding boxes.
-- **Output:** `AssociationGraph`: Mappings of parent-child entity relations: `AssociatedEntity(parent_track_id, child_class, child_bbox, relative_offset)`.
-- **Dependencies:** Geometric intersection calculations (IoU, centroid distance).
-- **Owner Candidate:** Module 2.
-- **Integration Boundary:** Internal to M2; feeds associated composite entities into the Spatial Analysis Module.
+- **Job:** Link related tracked objects:
+  - **Person ↔ Smoking Cue:** Correlates smoking evidence with person's upper-body region across frames.
+  - **Rider ↔ Vehicle ↔ Helmet:** Correlates person on motorcycle, checks for associated helmet on head region.
+  - **Vehicle ↔ Parking Zone:** Correlates vehicle/motorcycle tracks with configured no-parking polygons.
+- **Input:** Active `TrackedBatch` and current bounding boxes.
+- **Output:** `AssociationGraph`: parent-child entity mappings.
+- **Owner:** M2 (internal). Feeds associated entities into Spatial Analysis.
 
 ### 5.7 Spatial Analysis Module
-- **Responsibility:** Evaluate geometric relationships between entity trajectories and configured campus boundaries:
-  - *Point-in-Polygon:* Tests if a track's base/centroid `(x, y)` lies within an arbitrary $N$-point polygon defining a restricted area.
-  - *Tripwire Line Intersection:* Tests if a track's historical trajectory vector intersects a defined 2D virtual line segment, and verifies the crossing vector direction against the restricted normal.
-  - *Proximity & Clustering:* Measures pairwise Euclidean distances between person tracks to compute local spatial density.
-- **Input:** `TrackHistory`, `AssociationGraph`, and active `ZoneConfiguration` (polygons/tripwires).
-- **Output:** Spatial condition flags: `SpatialState(track_id, in_zone=[zone_id, ...], crossed_lines=[line_id, ...], neighbor_count: int)`.
-- **Dependencies:** OpenCV (`pointPolygonTest`) or `Shapely`, NumPy.
-- **Owner Candidate:** Module 2.
-- **Integration Boundary:** Internal to M2; passes spatial states to the Temporal Analysis Module.
+- **Job:** Evaluate geometric relationships between tracks and campus boundaries:
+  - **Point-in-Polygon** (Restricted Area & No-Parking): Tests if track centroid is inside a configured polygon.
+  - **Vehicle Containment:** Measures bounding box overlap with no-parking zones.
+  - **Line Crossing** (extension): Tests if trajectory crosses a virtual tripwire.
+- **Input:** `TrackHistory`, `AssociationGraph`, and active `ZoneConfiguration`.
+- **Output:** `SpatialState(track_id, in_zone=[zone_id, ...], crossed_lines=[...], neighbor_count)`.
+- **Deps:** OpenCV (`pointPolygonTest`) or Shapely, NumPy.
+- **Owner:** M2 (internal).
 
 ### 5.8 Temporal Analysis Module
-- **Responsibility:** Apply temporal filtering and persistence logic to prevent instantaneous false alarms:
-  - Tracks the continuous or windowed duration ($T_{\text{dwell}}$) that an entity remains inside a restricted zone.
-  - Verifies that a rule condition is satisfied in at least $M$ of the last $N$ frames (e.g., phone detected in hand across 15 of 20 frames).
-  - Evaluates trajectory velocity over time to distinguish steady walking from sudden high-speed sprinting/running.
-- **Input:** Frame-by-frame `SpatialState` and frame timestamps.
-- **Output:** Filtered, persistent states: `TemporalEvaluation(track_id, rule_type, sustained_duration_sec, confidence_weight)`.
-- **Dependencies:** Python internal state dictionaries, sliding window queues.
-- **Owner Candidate:** Module 2.
-- **Integration Boundary:** Internal to M2; triggers rule evaluation in the Rule Engine.
+- **Job:** Apply temporal filtering to prevent instant false alarms:
+  - Restricted zone dwell ≥2.0s
+  - Smoking evidence persistence ≥3.0s
+  - Helmet absence persistence ≥1.0s
+  - No-parking stationary dwell ≥5.0s
+- **Input:** Frame-by-frame `SpatialState` and timestamps.
+- **Output:** `TemporalEvaluation(track_id, rule_type, sustained_duration_sec, confidence_weight)`.
+- **Owner:** M2 (internal). Triggers rule evaluation.
 
 ### 5.9 Behavior & Feature Analysis Module
 > [!NOTE]
-> *Concrete Behavioral Modeling:* In this architecture, "behavior analysis" is **not** an unexplained black-box AI model. It consists of explicit, verifiable feature extractors built directly from trajectory kinematics and object association graphs:
-> 1. **Kinematic Velocity Calculation:** Computes $\Delta \text{centroid} / \Delta t$ over a calibrated sliding window, smoothed via a Savitzky-Golay or moving-average filter, comparing current velocity against normal walking speed distributions to flag anomalous high-speed running.
-> 2. **Contextual Association State Machine:** Evaluates composite states: a `phone` object maintained continuously in the upper bounding-box third of a seated or moving `person` track for $>2.0\text{ seconds}$ constitutes a behavioral phone-usage state.
-> 3. **Persistent Crowd Density Accumulation:** Aggregates track centroids within bounded convex hulls; if the number of simultaneous active person tracks within a $10\text{m}^2$ area exceeds $K=5$ for $>10\text{ seconds}$, a crowd-formation state is triggered.
+> "Behavior analysis" here is **not** a black-box AI model. It consists of explicit, verifiable feature extractors built from trajectory kinematics, spatial containment, and object association:
+> 1. **Smoking State Machine:** Smoking evidence associated with person track for ≥3.0s → potential smoking violation.
+> 2. **Helmet Evaluator:** Person on motorcycle without helmet for ≥1.0s → potential helmet violation.
+> 3. **Parking Dwell Accumulator:** Vehicle in no-parking polygon with near-zero displacement for ≥5.0s → potential no-parking violation.
+> 4. **Zone Trespass Accumulator:** Person centroid inside restricted polygon for >2.0s → potential zone violation.
 
-- **Responsibility:** Formulate explicit, auditable behavioral metrics from kinematic and associative data.
-- **Input:** `TemporalEvaluation`, `AssociationGraph`, and calibrated camera scale parameters.
-- **Output:** Structured behavior states: `BehaviorFeature(track_id, metric_name, computed_value, threshold, is_anomalous: bool)`.
-- **Dependencies:** NumPy, SciPy.
-- **Owner Candidate:** Module 2.
-- **Integration Boundary:** Internal to M2; feeds the Rule Engine.
+- **Input:** `TemporalEvaluation`, `AssociationGraph`, camera scale parameters.
+- **Output:** `BehaviorFeature(track_id, metric_name, computed_value, threshold, is_anomalous)`.
+- **Owner:** M2 (internal). Feeds the Rule Engine.
 
 ### 5.10 Rule Engine
-- **Responsibility:** The centralized decision-making engine that matches incoming `BehaviorFeature` and `TemporalEvaluation` payloads against loaded institutional rule definitions. Maintains rule cooldown timers to prevent duplicate alerts for the same track within a specified timeframe.
-- **Input:** Evaluated behavioral features, spatial states, active rule configuration parameters.
-- **Output:** Actionable signal to trigger a violation: `RuleMatchSignal(rule_id, rule_type, primary_track_id, camera_id, timestamp)`.
-- **Dependencies:** Internal rule registry and state machines.
-- **Owner Candidate:** Module 2.
-- **Integration Boundary:** Internal to M2; triggers the Potential Violation Event Generator.
+- **Job:** Match incoming `BehaviorFeature` and `TemporalEvaluation` payloads against loaded rule definitions. Maintains cooldown timers to prevent duplicate alerts for the same track.
+- **Input:** Behavioral features, spatial states, active rule config.
+- **Output:** `RuleMatchSignal(rule_id, rule_type, primary_track_id, camera_id, timestamp)`.
+- **Owner:** M2 (internal). Triggers Violation Event Generator.
 
 ### 5.11 Potential Violation Event Generation
-- **Responsibility:** Assemble the complete metadata packet describing the detected incident: assigns a unique UUID, attaches the camera ID, rule category, involved track IDs, bounding boxes, spatial coordinates, detection confidence, and exact trigger timestamp.
-- **Input:** `RuleMatchSignal` + contextual bounding boxes and trajectory history from M2.
+- **Job:** Assemble the complete incident metadata packet — unique UUID, camera ID, rule category, track IDs, bounding boxes, spatial coordinates, confidence, and trigger timestamp.
+- **Input:** `RuleMatchSignal` + contextual data from M2.
 - **Output:** Validated `PotentialViolationPayload` (Pydantic schema).
-- **Dependencies:** Pydantic v2, Python `uuid`, `datetime`.
-- **Owner Candidate:** Module 2.
-- **Integration Boundary:** **Primary Contract Boundary (M2 $\rightarrow$ M4).** Dispatched to Module 4 via an asynchronous thread-safe queue (`asyncio.Queue` / `queue.Queue`).
+- **Owner:** M2. **Primary contract boundary (M2 → M4):** Dispatched via thread-safe `asyncio.Queue`.
 
 ### 5.12 Evidence Generation Subsystem
-- **Responsibility:** Compile verifiable visual proof corresponding to a `PotentialViolationPayload`:
-  - *Keyframe Capture:* Extracts the exact frame at peak violation, renders clean bounding boxes, track vectors, and zone overlays onto a visual copy, and saves it as an image (`.jpg`).
-  - *Contextual Video Clip Capture:* Extracts a rolling buffer of frames spanning $T_{\text{pre}}$ seconds prior to the incident to $T_{\text{post}}$ seconds after the incident (default: 3s pre + 5s post = 8s clip).
-  - *Web-Compatible Encoding:* Transcodes the extracted video clip using `FFmpeg` with the `H.264 (libx264)` codec to ensure native, plugin-free playback in HTML5 browser `<video>` elements.
-- **Input:** `PotentialViolationPayload` and raw frame buffer history.
-- **Output:** File artifacts written to disk: `storage/keyframes/KEY_<event_id>.jpg` and `storage/clips/CLIP_<event_id>.mp4`, returning media URI paths.
-- **Dependencies:** OpenCV (`cv2.imwrite`), FFmpeg CLI or `ffmpeg-python`, OS filesystem.
-- **Owner Candidate:** Module 4 (with M2 coordination on frame buffer access).
-- **Integration Boundary:** Writes physical files to storage; passes URI paths to the Backend Database Service.
+- **Job:** Compile visual proof for each violation:
+  - **Keyframe:** Extract trigger frame, render bounding boxes and zone overlays, save as `.jpg`.
+  - **Video Clip:** Extract rolling frame buffer (default: 3s pre + 5s post = 8s clip).
+  - **Encoding:** Transcode via FFmpeg with H.264 for native HTML5 `<video>` playback.
+- **Input:** `PotentialViolationPayload` + raw frame buffer.
+- **Output:** `storage/keyframes/KEY_<id>.jpg` and `storage/clips/CLIP_<id>.mp4` + URI paths.
+- **Deps:** OpenCV (`cv2.imwrite`), FFmpeg.
+- **Owner:** M4 (with M2 coordination on frame buffer access).
 
 ### 5.13 Backend / API Service
-- **Responsibility:** Expose a secure, robust RESTful API and WebSocket broadcast hub. Manages data validation, database persistence, static media delivery, and user authentication.
-- **Input:** HTTP client requests from M3, internal event payloads from M2/Evidence Generator.
-- **Output:** JSON REST responses, binary static image/video streams, and WebSocket JSON broadcasts.
-- **Dependencies:** FastAPI, Uvicorn, Pydantic, Starlette.
-- **Owner Candidate:** Module 4.
-- **Integration Boundary:** **Primary Contract Boundary (M4 $\rightarrow$ M3).** Interfaces with the Web Dashboard.
+- **Job:** RESTful API and WebSocket broadcast hub. Handles data validation, database persistence, static media delivery, and authentication.
+- **Input:** HTTP requests from M3, internal event payloads from M2/Evidence.
+- **Output:** JSON REST responses, binary media streams, WebSocket JSON broadcasts.
+- **Deps:** FastAPI, Uvicorn, Pydantic, Starlette.
+- **Owner:** M4. **Primary contract boundary (M4 → M3).**
 
 ### 5.14 Database Service
-- **Responsibility:** Manage persistent, ACID-compliant storage of structured system entities: user accounts, cameras, virtual zones, active rules, potential violation incident records, evidence file references, and administrator review audit logs.
-- **Input:** ORM entity instances from FastAPI routes and internal event listeners.
-- **Output:** Query result sets, persisted records, relational joins.
-- **Dependencies:** SQLAlchemy ORM, SQLite driver (development/prototype baseline) with zero-code PostgreSQL migration capability via connection string.
-- **Owner Candidate:** Module 4.
-- **Integration Boundary:** Internal to M4; encapsulated behind repository/service classes.
+- **Job:** ACID-compliant storage for users, cameras, zones, rules, violations, evidence references, and review audit logs.
+- **Strategy:** SQLAlchemy ORM + SQLite WAL (dev) with zero-code PostgreSQL migration via connection string.
+- **Owner:** M4 (internal). Encapsulated behind repository/service classes.
 
-### 5.15 Alert Service & WebSocket Manager
-- **Responsibility:** Maintain active client WebSocket connections with connected web browsers; broadcast incoming `PotentialViolationPayload` events instantly when an incident is written to the database; manage connection heartbeats and reconnection events.
-- **Input:** Database-persisted incident records.
-- **Output:** Outbound WebSocket frames: `{"event": "NEW_VIOLATION", "data": {...}}`.
-- **Dependencies:** FastAPI WebSockets (`starlette.websockets`).
-- **Owner Candidate:** Module 4.
-- **Integration Boundary:** Network boundary to M3 Web Dashboard.
+### 5.15 WebSocket Alert Manager
+- **Job:** Maintain active WebSocket connections with browsers. Broadcast `NEW_VIOLATION` events instantly when incidents are written. Handle heartbeats and reconnections.
+- **Output:** `{"event": "NEW_VIOLATION", "data": {...}}`.
+- **Owner:** M4.
 
-### 5.16 Frontend Dashboard Application
-- **Responsibility:** Provide an administrative single-page application (SPA):
-  - Surfaces real-time incident notifications and badge counters without requiring page refreshes.
-  - Presents a searchable, filterable incident history table.
-  - Displays interactive camera status cards.
-- **Input:** REST API JSON payloads, WebSocket event push stream.
-- **Output:** Rendered interactive DOM components, user action dispatches.
-- **Dependencies:** Web standards (HTML5, CSS3, JS/TS), UI framework (React + Vite recommended).
-- **Owner Candidate:** Module 3.
-- **Integration Boundary:** Client-side interface for campus personnel; consumes M4 endpoints.
+### 5.16 Frontend Dashboard
+- **Job:** Administrative SPA showing real-time notifications, searchable/filterable incident history, and camera status cards.
+- **Deps:** React + Vite, HTML5, CSS3, TypeScript.
+- **Owner:** M3. Consumes M4 endpoints.
 
-### 5.17 Administrator Review & Evidence Viewer
-- **Responsibility:** Specialized interface module within the frontend dedicated to human-in-the-loop review:
-  - Side-by-side synchronized display of annotated keyframe and embedded HTML5 video player for evidence clip playback.
-  - Details incident telemetry: Camera location, timestamp, violation rule category, confidence metric, and track ID.
-  - Human review action form: Buttons to update status (`Confirmed Violation`, `Dismissed / False Positive`, `Under Investigation`) and a text area for mandatory/optional administrative review notes.
-- **Input:** Selected incident details and media URIs.
-- **Output:** Review update requests sent via `PATCH /api/v1/incidents/{incident_id}/review`.
-- **Dependencies:** HTML5 `<video>`, UI components.
-- **Owner Candidate:** Module 3.
-- **Integration Boundary:** Consumes and updates M4 database records.
+### 5.17 Admin Review & Evidence Viewer
+- **Job:** Human-in-the-loop review interface:
+  - Side-by-side keyframe + embedded HTML5 video player.
+  - Incident details: camera, timestamp, rule type, confidence, track ID.
+  - Review actions: update status (Confirmed / Dismissed / Under Investigation) + review notes.
+- **Output:** `PATCH /api/v1/incidents/{id}/review`.
+- **Owner:** M3.
 
 ---
 
-## 6. Configuration Subsystems
+## 6. Configuration System
 
-### 6.1 Configuration System Architecture
-The configuration architecture is centralized and divided into three distinct scopes:
-1. **System Environment Config:** Stored in `.env` (database path, storage directory paths, secret keys for JWT, debug flags).
-2. **Camera Configuration:** Stored in the database and loaded at pipeline initialization (camera ID, location name, video source path, calibrated FPS, resolution).
-3. **Rule & Zone Configuration:** Stored in the database and serialized as JSON schemas defining spatial polygons, tripwires, and threshold constants.
+### 6.1 Three Configuration Scopes
+1. **System Environment** (`.env`) — DB path, storage directories, JWT secret, debug flags.
+2. **Camera Config** (database) — Loaded at pipeline start: camera ID, location, source path, FPS, resolution.
+3. **Rule & Zone Config** (database) — JSON schemas defining spatial polygons, tripwires, and threshold constants.
 
-### 6.2 Camera Configuration Schema
-Each monitored location is represented by a camera record:
+### 6.2 Camera Configuration Example
 ```json
 {
   "camera_id": "CAM_CORRIDOR_01",
@@ -296,8 +252,7 @@ Each monitored location is represented by a camera record:
 }
 ```
 
-### 6.3 Rule & Zone Configuration Schema
-Rules are bound to specific cameras and zone geometries:
+### 6.3 Rule & Zone Configuration Example
 ```json
 {
   "rule_config_id": "RC_RESTRICTED_SERVER_01",
@@ -318,9 +273,9 @@ Rules are bound to specific cameras and zone geometries:
 
 ---
 
-## 7. End-to-End Data & Event Flows
+## 7. End-to-End Data Flow
 
-### 7.1 Video-to-Violation Data Flow (Sequential Steps)
+### 7.1 Video-to-Violation Sequence
 
 ```mermaid
 sequenceDiagram
@@ -351,29 +306,27 @@ sequenceDiagram
 ```
 
 ### 7.2 Configuration Flow
-1. Administrator uses the M3 frontend to draw a polygon over a reference frame of a camera.
-2. M3 submits `POST /api/v1/cameras/{id}/zones` with polygon coordinate vertices.
-3. M4 validates vertex bounds, saves the record to the database, and publishes a configuration reload event.
-4. M2 reloads the active zone registry into its Spatial Analysis module without restarting the application.
+1. Admin draws a polygon over a camera reference frame in the M3 frontend.
+2. M3 sends `POST /api/v1/cameras/{id}/zones` with polygon vertices.
+3. M4 validates vertex bounds, saves to DB, and publishes a config reload event.
+4. M2 reloads the zone registry into its Spatial Analysis module without restarting.
 
 ---
 
-## 8. Error Handling & Failure Paths
+## 8. Error Handling
 
-| Failure Scenario | Affected Layer | Detection & Containment Strategy | System Recovery Action |
+| Failure | Layer | Detection | Recovery |
 |---|---|---|---|
-| **Corrupted Video Frame / File EOF** | Video Input (M1) | `cv2.VideoCapture.read()` returns `False` or raises decoding exception. | Log end of stream; flush rolling frame buffers; mark processing run as completed; do not crash pipeline. |
-| **Detector Drop / Missed Detection** | Detection (M1) | Single-frame detection loss for an ongoing track. | M2 Tracker uses Kalman filter motion prediction to extrapolate bounding box across up to $K_{\text{lost}} = 30$ frames before terminating track. |
-| **Tracking ID Switch** | Tracking (M2) | Occlusion causes entity ID swap. | Rule engine evaluates spatial zone status rather than strict track ID alone where possible; temporary track loss requires temporal re-verification before firing alert. |
-| **FFmpeg Encoding Failure** | Evidence Gen (M4) | External FFmpeg process non-zero exit code or codec missing. | Fallback to saving raw keyframe image with bounding box; log error; create incident record with clip URI marked as `NULL` so dashboard can still display keyframe. |
-| **WebSocket Client Disconnect** | Alert Service (M4) | Client closes browser or network drops. | FastAPI WebSocket manager silently unregisters dead socket; incoming alerts remain persisted in database; client retrieves missed alerts upon HTTP reconnect. |
-| **Database Lock / Timeout** | Database (M4) | Concurrent write collision during batch ingestion. | SQLite configured with Write-Ahead Logging (`PRAGMA journal_mode=WAL;`) and exponential retry backoff in SQLAlchemy session handler. |
+| Corrupted frame / EOF | Video (M1) | `cv2.VideoCapture.read()` returns `False` | Log end of stream; flush buffers; mark run complete; don't crash |
+| Missed detection | Detection (M1) | Single-frame loss for ongoing track | M2 Kalman filter extrapolates up to $K_{\text{lost}} = 30$ frames |
+| Track ID switch | Tracking (M2) | Occlusion causes ID swap | Rule engine uses spatial zone status + temporal re-verification |
+| FFmpeg failure | Evidence (M4) | Non-zero exit code | Fall back to keyframe-only; set clip URI to `NULL`; log error |
+| WebSocket disconnect | Alerts (M4) | Client closes browser / network drop | Unregister dead socket; alerts stay in DB; client catches up on reconnect |
+| Database lock | Database (M4) | Concurrent write collision | SQLite WAL mode + exponential retry backoff in SQLAlchemy session |
 
 ---
 
-## 9. System Boundaries & Team Work Allocations
-
-The architecture is divided into four distinct modules designed for concurrent development:
+## 9. System Boundaries & Module Ownership
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -388,8 +341,8 @@ The architecture is divided into four distinct modules designed for concurrent d
 │            Module 2: Tracking & Rule Engine               │
 │  - Multi-Object Tracking (ByteTrack/BoT-SORT)            │
 │  - Track History & Kinematics                            │
-│  - Spatial Polygon & Tripwire Testing                    │
-│  - Entity Association (Person-Phone, Rider-Helmet)       │
+│  - Spatial Polygon & Dwell Zone Testing                  │
+│  - Entity Association (Person-Smoking, Rider-Helmet)     │
 │  - Rule Engine & Potential Violation Event Generation    │
 └────────────────────────────┬─────────────────────────────┘
                              │ PotentialViolationPayload
@@ -409,7 +362,7 @@ The architecture is divided into four distinct modules designed for concurrent d
 │  - Web Application Architecture (React + Vite)           │
 │  - Real-Time Alert Notification Feed                     │
 │  - Incident Triage & Evidence Playback Viewer            │
-│  - Zone/Tripwire Interactive Drawing Canvas              │
+│  - Zone/Polygon Interactive Drawing Canvas               │
 │  - Administrative Review Action Submission               │
 └──────────────────────────────────────────────────────────┘
 ```
@@ -418,61 +371,58 @@ The architecture is divided into four distinct modules designed for concurrent d
 
 ## 10. Privacy & Security Architecture
 
-1. **Ephemeral Anonymous Identifier Architecture:** Multi-object tracking IDs are integers generated per video session (reset upon new video ingestion). They are never linked to student identity directories.
-2. **Exclusion of Facial Biometrics:** No facial landmark detection, facial alignment, or biometric embeddings are computed or stored in any layer of the architecture.
-3. **Evidence Access Control:** Static video evidence files stored in `storage/` are not publicly browsable. They are served via authenticated FastAPI routes verifying valid administrative session credentials.
-4. **Immutable Human Audit Trail:** Every status change on a potential violation creates an immutable `ReviewAuditLog` record storing `admin_id`, `previous_status`, `new_status`, `review_timestamp`, and `notes`.
+1. **Ephemeral IDs:** Tracking IDs are integers generated per video session, never linked to student identity.
+2. **No Facial Biometrics:** No facial landmark detection, alignment, or embeddings computed or stored.
+3. **Evidence Access Control:** Media files in `storage/` are served via authenticated FastAPI routes only.
+4. **Immutable Audit Trail:** Every status change creates a `ReviewAuditLog` record with `admin_id`, `previous_status`, `new_status`, `review_timestamp`, and `notes`.
 
 ---
 
-## 11. Scalability Considerations for Academic Scope
+## 11. Scalability (Academic Scope)
 
-To maintain high engineering standards without unnecessary enterprise complexity:
-- **Frame Processing Stride:** Configurable frame skipping (e.g., process every 2nd or 3rd frame for YOLO detection while interpolating tracker state) ensures real-time playback speed on consumer GPUs.
-- **In-Memory Frame Buffer:** A fixed-size rolling circular buffer (`collections.deque(maxlen=300)`) holds recent raw frames for instant evidence clip extraction without constant disk thrashing.
-- **Zero-Broker Concurrency:** Asynchronous execution within Python's native `asyncio` and `threading` libraries provides sufficient throughput for recorded multi-video feeds, entirely avoiding external broker (RabbitMQ/Redis) overhead.
+- **Frame Processing Stride:** Configurable frame skipping (e.g., every 2nd or 3rd frame for YOLO while interpolating tracker state) for real-time speed on consumer GPUs.
+- **In-Memory Frame Buffer:** Fixed-size circular buffer (`collections.deque(maxlen=300)`) holds recent frames for instant evidence clip extraction without disk thrashing.
+- **Zero-Broker Concurrency:** Python's native `asyncio` + `threading` provides sufficient throughput for recorded multi-video feeds without external broker (RabbitMQ/Redis) overhead.
 
 ---
 
 ## 12. MVP Architecture ("Walking Skeleton")
 
-The MVP architecture implements the smallest possible subset that touches every layer of the system:
-- **Video Source:** Single recorded video file (`corridor_restricted_test.mp4`).
-- **Detection (M1):** Single class: `person`.
-- **Tracking (M2):** ByteTrack assigning persistent track IDs.
-- **Rule (M2):** **RULE-01 (Restricted Area Entry)** — single pre-configured polygon zone with a 2-second dwell threshold.
-- **Violation (M2):** Emits event with keyframe snapshot.
-- **Backend (M4):** FastAPI receiving event, writing record to SQLite database, saving keyframe image to local folder.
-- **Frontend (M3):** Basic dashboard displaying the incident card with the keyframe image, and a button to mark status as `Reviewed`.
+The MVP touches every layer with the smallest possible subset:
 
-*Significance:* Validates all three inter-module interfaces (`M1 $\rightarrow$ M2`, `M2 $\rightarrow$ M4`, `M4 $\rightarrow$ M3`) within the first milestone before complex rules are added.
+- **Video:** Single recorded file (`corridor_restricted_test.mp4`)
+- **Detection (M1):** Single class: `person`
+- **Tracking (M2):** ByteTrack with persistent track IDs
+- **Rule (M2):** Restricted-Area Entry — one polygon, 2-second dwell threshold
+- **Violation (M2):** Emits event with keyframe snapshot
+- **Backend (M4):** FastAPI receives event, writes to SQLite, saves keyframe
+- **Frontend (M3):** Basic dashboard showing incident card + keyframe + "Reviewed" button
 
----
-
-## 13. Advanced Architecture Extensions (Optional / Future)
-
-The following architectural hooks are preserved for future expansion:
-- **Pose Estimation Keypoint Tap:** A modular plug-in between M1 and M2 that injects 17 COCO body keypoints into the `DetectionBatch` for enriched posture validation (e.g., distinguishing phone-to-ear holding from waving).
-- **RTSP Ingestion Stream Worker:** Replacing the file reader with an OpenCV/GStreamer RTSP background thread with automatic reconnection logic.
-- **Dynamic Face-Blurring Filter:** An OpenCV pre-pass applied during evidence video clip generation that blurs detected face regions on non-flagged individuals prior to saving to disk.
+This validates all three contract boundaries (M1→M2, M2→M4, M4→M3) in the first milestone before complex rules are added.
 
 ---
 
-## 14. Baseline Architectural Decisions & Concurrency Model
+## 13. Future Architecture Extensions (Optional)
 
-The architectural baseline decisions have been formalized as follows:
+- **Pose Estimation Tap:** Plugin between M1 and M2 injecting 17 COCO body keypoints for posture validation.
+- **RTSP Stream Worker:** Replace file reader with OpenCV/GStreamer RTSP thread with auto-reconnection.
+- **Dynamic Face Blurring:** OpenCV pre-pass during evidence clip generation that blurs non-flagged face regions.
 
-1. **Pipeline Execution & Concurrency Model:**  
-   - *Baseline Decision:* **Single-Process Architecture with Threaded Pipeline Runner.**  
-   - *Implementation:* M4's `PipelineRunner` coordinates the OpenCV video ingestion, M1 YOLOv8 inference, and M2 ByteTrack/Rule evaluation within a dedicated background thread, dispatching `PotentialViolationPayload` events via thread-safe `asyncio.Queue` directly into FastAPI.  
-   - *Rationale:* Zero network serialization overhead, shared memory frame access for keyframe/clip extraction, and zero external daemon (Redis) requirements on local laptops.
+---
 
-2. **Evidence Clip Encoding Engine:**  
-   - *Baseline Decision:* **Dual-Fallback FFmpeg Transcoding Strategy.**  
-   - *Implementation:* The evidence service checks for the system `ffmpeg` binary in `PATH` via `shutil.which('ffmpeg')` and automatically falls back to Python's bundled `imageio-ffmpeg` binary if a host binary is not detected.  
-   - *Rationale:* Eliminates environment configuration failures across Windows development laptops while ensuring standards-compliant H.264 MP4 video encoding for native HTML5 browser playback.
+## 14. Baseline Architectural Decisions
 
-3. **Spatial Coordinate Normalization Standard:**  
-   - *Baseline Decision:* **Hybrid Normalization Architecture.**  
-   - *Implementation:* M1 outputs raw pixel coordinates `[x1, y1, x2, y2]` based on native frame resolution (simplifying native detector metrics and bounding box drawing). M2's Input Adapter immediately converts these into normalized floating-point coordinates $[0.0, 1.0]$ ($x_{\text{norm}} = x / W, y_{\text{norm}} = y / H$). All virtual zone polygons, tripwires, and downstream incident metadata transmitted to M4 and M3 operate strictly in normalized $[0.0, 1.0]$ space.  
-   - *Rationale:* Decouples zone geometry and UI drawing from camera sensor resolution changes and canvas display scaling.
+1. **Pipeline Execution Model:**
+   - *Decision:* Single-process architecture with threaded pipeline runner.
+   - *How:* M4's `PipelineRunner` coordinates OpenCV ingestion, M1 YOLO inference, and M2 tracking/rules in a background thread. Events dispatched via thread-safe `asyncio.Queue` to FastAPI.
+   - *Why:* Zero network serialization overhead, shared memory frame access for evidence, no external daemon (Redis) needed on laptops.
+
+2. **Evidence Clip Encoding:**
+   - *Decision:* Dual-fallback FFmpeg transcoding.
+   - *How:* Checks for system `ffmpeg` via `shutil.which('ffmpeg')`; falls back to Python's bundled `imageio-ffmpeg`.
+   - *Why:* Eliminates FFmpeg install failures across Windows dev laptops while ensuring H.264 MP4 for HTML5 playback.
+
+3. **Coordinate Normalization:**
+   - *Decision:* Hybrid normalization architecture.
+   - *How:* M1 outputs raw pixel coordinates (simplifies detector metrics and bounding box drawing). M2's Input Adapter converts to normalized $[0.0, 1.0]$ space ($x_{\text{norm}} = x / W$). All zone polygons, tripwires, and downstream metadata operate in normalized space.
+   - *Why:* Decouples zone geometry and UI drawing from camera resolution changes and display scaling.

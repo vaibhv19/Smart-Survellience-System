@@ -237,7 +237,7 @@ pytest services/tracking/tests/test_movement_rule.py -v
 ---
 
 ## 22. Documentation Required
-- Document perspective foreshortening and velocity normalization in `docs/02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md`.
+- Document perspective foreshortening and velocity normalization in `docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md`.
 
 ---
 

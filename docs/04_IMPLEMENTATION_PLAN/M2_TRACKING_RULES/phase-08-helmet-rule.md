@@ -1,7 +1,10 @@
-# Phase 08: Rule 03 — Campus Two-Wheeler No-Helmet Violation
+# Phase 08: Rule 03 (Alternative Numbering) — Campus Two-Wheeler No-Helmet Violation
+
+> [!NOTE]
+> **Scope Notice:** In the authoritative 4 core violations scope, Helmet Violation is implemented under [Phase 07 — Helmet Violation Rule](./phase-07-helmet-rule.md), and Phase 08 is [Phase 08 — Smoking Violation Rule](./phase-08-smoking-rule.md).
 
 ## 1. Phase Title
-**Phase 08: Rule 03 Implementation — Campus Entrance Two-Wheeler No-Helmet Detection, Relational Association, and Absence Reasoning**
+**Phase 08: Helmet Violation Implementation — Campus Entrance Two-Wheeler No-Helmet Detection**
 
 ---
 
@@ -280,7 +283,7 @@ pytest services/tracking/tests/test_helmet_rule.py -v
 ---
 
 ## 22. Documentation Required
-- Document camera perspective and elevation constraints in `docs/02_TECHNICAL_SPECIFICATIONS/AI_TRACKING_RULES_SPEC.md`.
+- Document camera perspective and elevation constraints in `docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md`.
 
 ---
 
