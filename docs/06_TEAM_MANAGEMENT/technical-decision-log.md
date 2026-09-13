@@ -1,192 +1,170 @@
 # Architectural Decision Records (ADR Log)
 
-**Project Title:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
-**Document ID:** `TECHNICAL_DECISION_LOG.md`  
-**Status:** Authoritative Architecture & Technical Decision Record  
-**Version:** 2.0.0  
-**Target Horizon:** 12-Week Academic Semester Major Project  
-**Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer  
-**Parent Specifications & References:**
-- [System Architecture Specification (`SYSTEM_ARCHITECTURE.md`)](../01_PROJECT_PLANNING/SYSTEM_ARCHITECTURE.md)
-- [Technology Stack Specification (`TECH_STACK.md`)](../01_PROJECT_PLANNING/TECH_STACK.md)
-- [Module Interface Contract (`MODULE_INTERFACE_CONTRACT.md`)](../02_TECHNICAL_SPECIFICATIONS/MODULE_INTERFACE_CONTRACT.md)
-- [Collaboration Workflow (`COLLABORATION_WORKFLOW.md`)](COLLABORATION_WORKFLOW.md)
+**Integration Lead:** Vaibhav — M4
 
 ---
 
-## 1. Purpose & Decision-Making Governance
-
-Architecture Decision Records (ADRs) document significant structural, technological, and design choices made across the project lifecycle. They explain not only **what** choice was made, but **why** it was selected over available alternatives, its operational trade-offs, and its impact across the four engineering tracks.
-
-### 1.1 The 7-Step Team Decision-Making Protocol
-Major technical choices are never decided casually in private chats or imposed unilaterally:
+## Decision Process
 
 ```
-[1. Identify Need] ──▶ [2. Identify Stakeholders] ──▶ [3. Research Alternatives]
-                                                              │
-[7. Implement] ◀── [6. Update Contracts/Docs] ◀── [5. Record ADR] ◀── [4. Consensus Sync]
+Identify Need → Identify Stakeholders → Research Alternatives → Consensus Sync → Record ADR → Update Docs → Implement
 ```
-
-1. **Identify the Need:** A technical hurdle, performance bottleneck, or interface ambiguity arises requiring an architectural choice.
-2. **Identify Affected Members:** Determine which subsystems and team members are impacted.
-3. **Research Alternatives:** The proposing member prepares 2 or 3 viable options with pros, cons, and performance trade-offs.
-4. **Consensus Discussion:** Discussed at the weekly Saturday sync. If opinions diverge, the team runs an objective benchmark script measuring FPS, memory, or latency.
-5. **Record the Decision:** Document the agreed outcome in this ADR log.
-6. **Update Dependent Specifications:** Synchronize `TECH_STACK.md`, `MODULE_INTERFACE_CONTRACT.md`, or relevant phase documents.
-7. **Implement:** Execute the decision in code via peer-reviewed Pull Requests.
 
 > [!IMPORTANT]
-> **Shared Decision Authority:** Vaibhav (M4) coordinates architecture alignment, but **does not possess unilateral veto power** over technological choices. Module owners (M1, M2, M3) hold primary authority over tools and algorithms internal to their domains.
+> Vaibhav coordinates architecture alignment but does **not** have unilateral veto power. Module owners hold primary authority over tools and algorithms internal to their domains.
 
 ---
 
-## 2. Standard ADR Structure
+## ADR-001: YOLOv8 as Primary Detection Architecture
 
-Every record in this log follows the standard 9-part template:
-- **Decision ID:** Unique sequential identifier (e.g. `ADR-001`).
-- **Date:** Date of team consensus.
-- **Topic:** High-level subject area.
-- **Status:** `Accepted` | `Superseded` | `Deprecated`.
-- **Affected Members:** Modules impacted (M1, M2, M3, M4).
-- **Context & Problem Statement:** What technical challenge prompted this decision?
-- **Decision:** The chosen framework, library, format, or policy.
-- **Alternatives Considered:** What other options were evaluated and why were they rejected?
-- **Consequences & Trade-Offs:** Positive benefits and negative technical costs accepted.
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | M1 (owner), M2, M4 |
+| **Decision** | Ultralytics YOLOv8 (`yolov8n` baseline, `yolov8s` fine-tuned) |
 
----
+**Why:** Real-time multi-class detection needed on student laptops.
 
-## 3. Authoritative Project Decision Records
+| Alternative | Rejection Reason |
+|---|---|
+| Faster R-CNN | >90ms/frame, impossible for real-time |
+| YOLOv5 | Lacks anchor-free split-head improvements |
+| SSD-MobileNet | Poor small-object recall on smoking/helmet |
 
-### Record ADR-001: Selection of YOLOv8 as Primary Detection Architecture
-- **Date:** Semester Week 1 Baseline
-- **Topic:** Deep Learning Perception Model
-- **Status:** **Accepted**
-- **Affected Members:** M1 (Owner), M2, M4 (Vaibhav)
-- **Context:** The system requires real-time multi-class object detection (`person`, `phone`, `motorcycle`, `helmet`, `no_helmet`) on campus footage under limited student laptop GPU resources.
-- **Decision:** Standardize on Ultralytics YOLOv8 (specifically `yolov8n` baseline and `yolov8s` fine-tuned).
-- **Alternatives Considered:**
-  - *Faster R-CNN (ResNet-50):* Higher theoretical accuracy for small objects, but severely high inference latency ($> 90\text{ms}$ per frame), making real-time multi-camera processing impossible on consumer laptops.
-  - *YOLOv5:* Mature and stable, but lacks the anchor-free split-head architecture and improved mAP characteristics of YOLOv8.
-  - *SSD-MobileNet:* Very fast, but exhibited poor small-object recall on mobile phones and helmet instances during initial smoke testing.
-- **Consequences & Impact:** Achieves $\le 25\text{ms}$ inference latency on NVIDIA RTX laptops; native PyTorch export to ONNX supported; seamlessly unblocks M1 Phase 03 baseline benchmarks.
+**Impact:** ≤25ms inference on RTX laptops; native ONNX export.
 
 ---
 
-### Record ADR-002: Selection of ByteTrack over DeepSORT for Multi-Object Tracking
-- **Date:** Semester Week 1 Baseline
-- **Topic:** Multi-Object Tracking Engine
-- **Status:** **Accepted**
-- **Affected Members:** M2 (Owner), M1, M4 (Vaibhav)
-- **Context:** The system must maintain persistent numeric identity assignments (`track_id`) across temporary occlusions and motion blur without dropping frames.
-- **Decision:** Adopt ByteTrack utilizing 8-state Kalman filtering and dual-threshold spatial IoU matching.
-- **Alternatives Considered:**
-  - *DeepSORT:* Industry standard, but requires a secondary deep Re-ID appearance extraction neural network running per bounding box. This added $> 15\text{ms}$ latency and $1.5\text{ GB}$ VRAM overhead, choking low-end GPUs.
-  - *Simple Centroid Tracker (Euclidean):* Very fast, but fails catastrophically when students cross paths or walk closely side-by-side.
-  - *BoT-SORT:* Highly accurate with camera motion compensation, but unnecessary for fixed static CCTV cameras and heavier than ByteTrack.
-- **Consequences & Impact:** ByteTrack associates both high- and low-confidence detections using motion prediction alone; runs at $> 60\text{ FPS}$ on CPU; eliminates GPU memory contention between M1 and M2.
+## ADR-002: ByteTrack over DeepSORT
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | M2 (owner), M1, M4 |
+| **Decision** | ByteTrack with 8-state Kalman + dual-threshold IoU matching |
+
+| Alternative | Rejection Reason |
+|---|---|
+| DeepSORT | Requires Re-ID network: +15ms latency, +1.5GB VRAM |
+| Centroid Tracker | Fails when students cross paths |
+| BoT-SORT | Camera motion compensation unnecessary for fixed CCTV |
+
+**Impact:** >60 FPS on CPU; no GPU memory contention with M1.
 
 ---
 
-### Record ADR-003: SQLite WAL Mode for Local Zero-Configuration Persistence
-- **Date:** Semester Week 1 Baseline
-- **Topic:** Database Persistence & Deployment Simplicity
-- **Status:** **Accepted**
-- **Affected Members:** M4 (Owner — Vaibhav), M3
-- **Context:** The database must support zero-friction local development and offline evaluator grading while sustaining concurrent read/write transactions from the pipeline runner and REST API.
-- **Decision:** Utilize SQLite configured with Write-Ahead Logging (`PRAGMA journal_mode=WAL`) managed via SQLAlchemy 2.0 ORM and Alembic migrations.
-- **Alternatives Considered:**
-  - *PostgreSQL (Dedicated Docker Container):* Industry standard for production concurrency, but introduces severe setup friction for non-technical evaluators, professors, and teammates lacking Docker.
-  - *MongoDB (NoSQL):* Flexible schema, but lacks ACID transactional guarantees and relational foreign key constraints required for violation audit trails.
-- **Consequences & Impact:** Zero setup required (single `.db` file); WAL mode permits unlimited concurrent readers while an asynchronous worker thread writes new violations; SQLAlchemy 2.0 models maintain 100% code compatibility with PostgreSQL via `DATABASE_URL` switch if production hosting is required.
+## ADR-003: SQLite WAL Mode
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | M4 (owner), M3 |
+| **Decision** | SQLite + WAL mode + SQLAlchemy 2.0 ORM |
+
+| Alternative | Rejection Reason |
+|---|---|
+| PostgreSQL | Setup friction for evaluators lacking Docker |
+| MongoDB | No ACID transactions or FK constraints for audit trails |
+
+**Impact:** Zero-setup single `.db` file; unlimited concurrent readers; 100% PostgreSQL compatible via `DATABASE_URL` switch.
 
 ---
 
-### Record ADR-004: Two-Phase Asynchronous Evidence Delivery Strategy
-- **Date:** Semester Week 1 Baseline
-- **Topic:** Real-Time Alert Dispatch & Media Storage
-- **Status:** **Accepted**
-- **Affected Members:** M4 (Owner — Vaibhav), M3
-- **Context:** Encoding a 10-second H.264 MP4 video clip via FFmpeg on student hardware requires 2.0 to 5.0 seconds. Awaiting video generation before firing alerts would severely violate the sub-second situational awareness requirement.
-- **Decision:** Implement a **Two-Phase Evidence Strategy**:
-  1. *Phase 1 (Instant Keyframe):* Ingestion worker captures and persists high-resolution JPEG keyframe immediately ($\le 150\text{ms}$) and broadcasts `NEW_INCIDENT` over WebSockets with `keyframe_url`.
-  2. *Phase 2 (Asynchronous Clip):* FFmpeg clipping job runs in background worker; upon completion, updates database record and dispatches `CLIP_READY` notification.
-- **Alternatives Considered:**
-  - *Synchronous Video Encoding:* Wait for FFmpeg to finish before emitting the WebSocket alert. Rejected because alerts arrived 5 seconds after the physical violation occurred.
-  - *Pure Live Stream Scrubbing (HLS/WebRTC Buffer):* Complex NVR infrastructure required; impractical for a student semester project.
-- **Consequences & Impact:** Guarantees sub-second dashboard situational awareness; HTML5 video player gracefully displays a skeleton loader until `CLIP_READY` is received, then enables smooth byte-range scrubbing.
+## ADR-004: Two-Phase Evidence Delivery
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | M4 (owner), M3 |
+| **Decision** | Phase 1: Instant JPEG keyframe (≤150ms) + WS alert. Phase 2: Async FFmpeg H.264 clip → `CLIP_READY`. |
+
+| Alternative | Rejection Reason |
+|---|---|
+| Synchronous encoding | 5s delay before alert — violates sub-second requirement |
+| HLS/WebRTC | Complex NVR infrastructure, impractical for student project |
+
+**Impact:** Sub-second dashboard awareness; graceful skeleton loader until clip ready.
 
 ---
 
-### Record ADR-005: Non-Punitive Educational Framing & Ethical Terminology
-- **Date:** Semester Week 1 Baseline
-- **Topic:** Institutional Ethics, AI Bias & UI Terminology
-- **Status:** **Accepted**
-- **Affected Members:** All Members (M1, M2, M3, M4)
-- **Context:** AI models exhibit probabilistic error rates (false positives). Applying automated punitive labels (*"Guilty"*, *"Offender"*, *"Violation Confirmed"*) in an educational institution violates ethics and student privacy.
-- **Decision:** Mandate non-punitive terminology across all code, database columns, UI labels, and presentations:
-  - Events are strictly designated as **`"Potential Violations / Requires Review"`**.
-  - Initial database status is always **`"PENDING_REVIEW"`**.
-  - Authorized human proctors are the sole arbiters capable of marking an incident **`"CONFIRMED"`** or **`"DISMISSED"`**.
-  - Facial recognition is strictly excluded.
-- **Alternatives Considered:**
-  - *Automated Disciplinary Flagging:* Rejected as ethically indefensible and legally non-compliant for educational institutions.
-- **Consequences & Impact:** Protects students against algorithmic false accusations; creates an auditable human-in-the-loop review workflow praised by institutional evaluation committees.
+## ADR-005: Non-Punitive Educational Framing
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | All (M1, M2, M3, M4) |
+| **Decision** | Events are "Potential Violations" with `PENDING_REVIEW`. Human proctors confirm/dismiss. No facial recognition. |
+
+**Impact:** Protects students from algorithmic false accusations; creates auditable human-in-the-loop workflow.
 
 ---
 
-### Record ADR-006: React 18 + Vite + TailwindCSS for Single-Page Application
-- **Date:** Semester Week 1 Baseline
-- **Topic:** Frontend Web Architecture
-- **Status:** **Accepted**
-- **Affected Members:** M3 (Owner), M4 (Vaibhav)
-- **Context:** The administrative dashboard requires sub-second reactive updates, real-time WebSocket toast alerts, interactive HTML5 canvas drawing, and high performance across multiple browser resolutions.
-- **Decision:** Build a Single-Page Application (SPA) utilizing React 18, TypeScript, Vite, TailwindCSS, and Lucide React icons.
-- **Alternatives Considered:**
-  - *Next.js (SSR):* Powerful, but Server-Side Rendering introduces unnecessary architectural complexity and server runtime dependencies for an internal control-room dashboard.
-  - *Streamlit / Gradio:* Rapid prototyping tools, but lack the fine-grained DOM control required for interactive canvas polygon drawing, complex CSS layouts, and native HTML5 video player frame stepping.
-  - *Plain HTML/JS (Vanilla):* High maintenance burden; lacks component modularity and reactive state management for WebSocket streams.
-- **Consequences & Impact:** Vite delivers lightning-fast HMR and optimized production static bundles (`dist/`); TailwindCSS enforces consistent design tokens without CSS specificity conflicts; fully decoupled from backend via `mockApi.ts`.
+## ADR-006: React 18 + Vite + TailwindCSS
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | M3 (owner), M4 |
+| **Decision** | SPA with React 18, TypeScript, Vite, TailwindCSS |
+
+| Alternative | Rejection Reason |
+|---|---|
+| Next.js SSR | Unnecessary complexity for internal dashboard |
+| Streamlit/Gradio | No fine-grained DOM control for canvas/video |
+| Vanilla JS | High maintenance, no reactive state management |
 
 ---
 
-### Record ADR-007: Image-Space Pixel Velocity for Movement Detection
-- **Date:** Semester Week 2 Integration Sync
-- **Topic:** Rule 06 (Rapid Movement / Running) Algorithm
-- **Status:** **Accepted**
-- **Affected Members:** M2 (Owner), M1, M4 (Vaibhav)
-- **Context:** Rule 06 aims to flag individuals running down sensitive academic corridors. However, standard monocular CCTV cameras lack 3D depth sensors or calibrated radar.
-- **Decision:** Measure rapid movement strictly via **smoothed 2D pixel-centroid displacement over time** ($\Delta \text{pixels} / \Delta t$) exceeding a camera-specific threshold. Prohibit claims of physical real-world metric speed (e.g. km/h).
-- **Alternatives Considered:**
-  - *Homography-Based Metric Speed Calculation:* Requires manual ground-plane calibration markers (e.g. measuring floor tiles) for every camera installation; prone to severe distortion on non-planar surfaces.
-  - *Optical Flow (Farneback):* Extremely heavy CPU/GPU computation ($> 40\text{ms}$ per frame); impractical alongside YOLO and ByteTrack.
-- **Consequences & Impact:** Computationally trivial ($\le 0.5\text{ms}$ vector arithmetic); provides a reliable qualitative indicator of rapid movement; maintains 100% academic defensibility during viva examination by avoiding unverified physical speed claims.
+## ADR-007: Image-Space Pixel Velocity
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | M2 (owner), M1, M4 |
+| **Decision** | Measure movement via smoothed 2D pixel-centroid displacement over time. No claims of real-world metric speed. |
+
+| Alternative | Rejection Reason |
+|---|---|
+| Homography-based | Requires manual ground-plane calibration per camera |
+| Optical Flow | >40ms/frame, impractical alongside YOLO+ByteTrack |
 
 ---
 
-### Record ADR-008: Strict Normalized Coordinate System $[0.0, 1.0]$
-- **Date:** Semester Week 1 Baseline
-- **Topic:** Coordinate System Uniformity Across Perception, Rules, and UI
-- **Status:** **Accepted**
-- **Affected Members:** All Members (M1, M2, M3, M4)
-- **Context:** Cameras stream in various native resolutions ($1920 \times 1080$, $1280 \times 720$, $640 \times 480$). Transmitting raw absolute pixel coordinates across module boundaries caused severe scaling bugs when viewing streams on different browser displays.
-- **Decision:** Enforce normalized floating-point coordinates in the range $[0.0, 1.0]$ across all bounding boxes, polygon zone vertices, and tripwire lines.
-  - Conversion: $x_{norm} = x_{pixel} / W_{frame}$, $y_{norm} = y_{pixel} / H_{frame}$.
-- **Alternatives Considered:**
-  - *Native Pixel Coordinates:* Rejected due to fragile coupling to specific video sensor dimensions.
-- **Consequences & Impact:** Polygons drawn on an $800 \times 450$ canvas preview apply seamlessly to a $1920 \times 1080$ camera stream without recalculation; eliminated an entire class of coordinate transposition bugs.
+## ADR-008: Normalized Coordinates [0.0, 1.0]
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | All (M1, M2, M3, M4) |
+| **Decision** | All bounding boxes, polygon vertices, and tripwires use normalized [0.0, 1.0] coordinates. $x_{\text{norm}} = x_{\text{px}} / W_{\text{frame}}$ |
+
+**Impact:** Polygons drawn on 800×450 preview apply to 1920×1080 streams without recalculation.
 
 ---
 
-### Record ADR-009: Decoupled Typed Mock Harness for Independent Track Development
-- **Date:** Semester Week 1 Baseline
-- **Topic:** Development Parallelization & Velocity
-- **Status:** **Accepted**
-- **Affected Members:** All Members (M1, M2, M3, M4)
-- **Context:** In a 4-person student team, serial waterfall development (M2 waiting for M1; M4 waiting for M2; M3 waiting for M4) would cause catastrophic project delivery delays.
-- **Decision:** Mandate that each upstream provider build and commit a typed mock generator during Week 1:
-  - M1 provides `mock_detection_generator()` and precomputed JSON streams for M2.
-  - M2 provides `generate_mock_violation()` for M4.
-  - M4 provides typed OpenAPI schemas and M3 builds `mockApi.ts` mirroring all REST and WebSocket contracts.
-- **Alternatives Considered:**
-  - *Sequential Waterfall Development:* Build perception first, then tracking, then backend, then UI. Rejected as impossible within a 12-week semester.
-- **Consequences & Impact:** All 4 team members begin active coding simultaneously on Day 1; eliminates idle waiting; allows frontend and backend to achieve high polish weeks before final ML weights are trained.
+## ADR-009: Typed Mock Harness for Parallel Development
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | All (M1, M2, M3, M4) |
+| **Decision** | Each upstream module provides typed mock generators from Day 1: M1→`mock_detection_generator()`, M2→`generate_mock_violation()`, M4→`mockApi.ts`. |
+
+**Impact:** All 4 tracks develop simultaneously from Day 1; eliminates waterfall blocking.
+
+---
+
+## ADR-010: Four Core Violations Scope
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted |
+| **Affected** | All (M1, M2, M3, M4) |
+| **Decision** | Core scope frozen to exactly 4 violations: Smoking (HIGH), Helmet Violation (HIGH), Restricted-Area Entry (MEDIUM), No-Parking (LOW/MEDIUM). Phone usage and crowd gathering decommissioned to optional extensions. |
+
+---
+
+## References
+- [System Architecture](../01_PROJECT_PLANNING/system-architecture.md)
+- [Tech Stack](../01_PROJECT_PLANNING/tech-stack.md)
+- [Module Interface Contract](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
