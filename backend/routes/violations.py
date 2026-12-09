@@ -207,6 +207,7 @@ def review_violation(
     row.updated_at = now
     db.add(audit_row)
     db.commit()
+    db.expire(row)
 
     refreshed = _load_violation_or_404(db, violation_id)
     return _build_detail(refreshed)
