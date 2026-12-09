@@ -50,8 +50,9 @@
 - **React 18 + Vite + TypeScript + TailwindCSS** with strictly **4 views**:
   1. **Login** (`/login`)
   2. **Dashboard / Live Alert Feed** (`/dashboard`) — summary KPIs + live WebSocket alert feed/toasts
-  3. **Violations List with Filters** (`/incidents`) — paginated list filterable by `rule_type`, `review_status`, `severity`, `camera_id`
-  4. **Violation Detail & Evidence Viewer** (`/incidents/:id`) — annotated keyframe, HTML5 H.264 video player, metadata, and human review actions (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`) with mandatory review notes
+  3. **Violations List with Filters** (`/violations`) — paginated list filterable by `rule_type`, `review_status`, `severity`, `camera_id`
+  4. **Violation Detail & Evidence Viewer** (`/violations/:id`) — annotated keyframe, HTML5 H.264 video player, metadata, and human review actions (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`) with mandatory review notes
+- **Authenticated Media Delivery:** Because HTML5 `<img>` and `<video>` elements cannot attach custom `Authorization` headers, the frontend appends `?token=<jwt>` to evidence URLs (validated by `get_media_user` in `backend/auth.py`) rather than pre-fetching full videos as memory `Blob` objects—preserving native HTTP `206 Partial Content` byte-range scrubbing.
 - **Zone Configuration:** Zones and rule parameters are defined statically in `config/rules.yaml` (not drawn in the UI). Use the CLI helper `python scripts/pick_zone.py --video data/videos/<clip>.mp4` to click polygon vertices on frame 0 in an OpenCV window and press `Enter` to print normalized YAML vertices ready to paste into `config/rules.yaml`.
 
 ### 1.8 Single-Process Runtime Architecture
