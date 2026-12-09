@@ -1,72 +1,50 @@
 # AI-Based Surveillance Rule Violation Detection System (Solo Demo)
 
-An academic B.Tech final-year **solo demo build** that processes pre-recorded surveillance video (`.mp4`) to detect **Potential Violations** and package visual evidence for **mandatory human review**.
+An academic B.Tech final-year **working demo build** that processes pre-recorded surveillance video (`.mp4`) offline on an Intel laptop to detect **Potential Violations** and package annotated visual evidence for **mandatory human review**.
 
 > [!IMPORTANT]
-> **Non-Punitive Design:** The system flags **Potential Violations** (`review_status = "PENDING_REVIEW"`) as decision-support briefs for authorized staff. It never declares guilt or issues automated penalties.
+> **Human-in-the-Loop Principle:** Every flagged event is strictly recorded as an unconfirmed **"Potential Rule Violation"** (`review_status = "PENDING_REVIEW"`) requiring human inspection and review notes. Every review action (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`) appends an immutable row to `review_audit_logs`. The system never determines guilt or issues automated penalties.
 
-**Top-Level Authority:** [docs/DEMO_SCOPE.md](docs/DEMO_SCOPE.md)  
-**Implementation Roadmap:** [docs/04_IMPLEMENTATION_PLAN/solo-demo-plan.md](docs/04_IMPLEMENTATION_PLAN/solo-demo-plan.md)  
-**Documentation Index:** [docs/readme.md](docs/readme.md)
-
----
-
-## Demo Scope Overview
-
-| Layer | Demo Specification |
-|---|---|
-| **Input** | Pre-recorded `.mp4` files only (`data/videos/`), no live RTSP |
-| **Detection** | Pretrained YOLOv8 (COCO) mapping `person`, `motorcycle`, and `car`/`bus`/`truck` → `vehicle` (no custom training) |
-| **Tracking** | Ultralytics built-in ByteTrack (`model.track(..., tracker="bytetrack.yaml")`) |
-| **Rules** | `RESTRICTED_AREA` (foot-point in polygon, dwell `>= 2.0s`), `NO_PARKING` (stationary vehicle in polygon, dwell `>= 5.0s`), and optional `HELMET_VIOLATION` (only if external helmet `.pt` weights are supplied manually) |
-| **Evidence** | Two-phase: annotated JPEG keyframe immediately + async `8s` H.264 MP4 clip (`3s` pre-roll + `5s` post-roll) |
-| **Backend** | FastAPI + SQLAlchemy 2.0 + SQLite (WAL mode via `create_all()`, no Alembic), single seeded `ADMIN` JWT login, REST + WebSocket `/ws/alerts`, HTTP `206` clip streaming, review `PATCH` with immutable `review_audit_logs` |
-| **Frontend** | React 18 + Vite + TypeScript + TailwindCSS with **4 views**: Login, Dashboard / Live Alert Feed, Violations List with filters, Violation Detail + Evidence Viewer + Review actions (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`) |
-| **Configuration** | Normalized polygons and thresholds defined statically in `config/rules.yaml` and `config/cameras.yaml` |
-| **Runtime** | Single Python process (vision/rules run in a background thread and push events to FastAPI via a queue) |
-
-Deferred full-scope items (`SMOKING`, custom YOLO training, UI zone canvas editor, analytics page, camera management UI, `AUDITOR` role, Docker, ONNX/TensorRT, Alembic, live RTSP, face blurring, multi-camera, soak tests, 80% coverage gate) are documented in [docs/DEMO_SCOPE.md](docs/DEMO_SCOPE.md).
+**Top-Level Scope Authority:** [docs/DEMO_SCOPE.md](docs/DEMO_SCOPE.md)  
+**Live Presentation Script:** [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md)  
+**Implementation Plan:** [docs/04_IMPLEMENTATION_PLAN/solo-demo-plan.md](docs/04_IMPLEMENTATION_PLAN/solo-demo-plan.md)
 
 ---
 
-## Current Repository Status
+## System Architecture
 
-- **Milestone D0 (Complete):** Monorepo scaffold, YAML configs, packaging (`pyproject.toml`, `requirements.txt`, `.env.example`), Pydantic v2 interface contracts (`contracts/`), mock generators (`contracts/mocks.py`), and contract unit tests (`contracts/tests/`).
-- **Milestones D1–D6 (Pending):** `vision/`, `rules/`, `backend/`, and `frontend/` are currently package stubs ready for implementation per [solo-demo-plan.md](docs/04_IMPLEMENTATION_PLAN/solo-demo-plan.md).
-
----
-
-## Repository Layout
-
-```text
-.
-├── config/
-│   ├── cameras.yaml          # Recorded .mp4 camera definitions
-│   └── rules.yaml            # Normalized polygon zones, dwell thresholds, cooldowns
-├── contracts/                # Pydantic v2 contracts (Contracts 1–3, 5–9) + mocks + tests
-├── vision/                   # [Stub — D1] Pretrained YOLOv8 + Ultralytics ByteTrack
-├── rules/                    # [Stub — D2/D5] Spatial/temporal rule evaluators
-├── backend/                  # [Stub — D3] FastAPI, SQLite WAL, evidence worker, pipeline thread
-├── frontend/                 # [Stub — D4] React 18 + Vite + TS + Tailwind (4 demo views)
-├── data/videos/              # Local pre-recorded .mp4 demo clips (gitignored)
-├── storage/
-│   ├── keyframes/            # Annotated JPEG keyframes (gitignored)
-│   └── clips/                # 8s H.264 MP4 evidence clips (gitignored)
-├── scripts/
-│   ├── check_links.py        # Verifies relative Markdown links under docs/
-│   └── run_tests.ps1         # PowerShell test runner
-├── docs/                     # Specs, DEMO_SCOPE.md, solo-demo-plan.md, archived team plans
-├── .env.example
-├── Makefile
-├── pyproject.toml
-└── requirements.txt
+```mermaid
+flowchart LR
+    MP4["Pre-recorded .mp4<br/>(data/videos/)"] --> VS["vision/video_source.py<br/>Deterministic video PTS"]
+    VS --> DT["vision/detector_tracker.py<br/>YOLOv8n + ByteTrack"]
+    DT --> RE["rules/engine.py<br/>RESTRICTED_AREA / NO_PARKING"]
+    RE -->|"PotentialViolationEvent<br/>+ trigger frame"| Q["backend/ingest.py<br/>Queue + 30s cooldown"]
+    Q --> DB["SQLite WAL<br/>violations / evidence / audit_logs"]
+    Q --> KF["Phase 1: Annotated JPEG<br/>storage/keyframes/"]
+    Q --> FF["Phase 2: FFmpeg H.264 Worker<br/>storage/clips/ (-3s..+5s)"]
+    Q -->|"NEW_INCIDENT"| WS["/ws/alerts WebSocket"]
+    FF -->|"CLIP_READY"| WS
+    DB --> API["FastAPI REST API<br/>HTTP 206 Clips + Review Audit"]
+    WS --> UI["React 18 + Vite UI<br/>(4 Views)"]
+    API --> UI
 ```
 
+### Runtime Highlights
+- **Hardware Target:** Developed and tested on an **Intel Core Ultra 5 125H** laptop (no NVIDIA/CUDA; uses CPU PyTorch by default, with optional OpenVINO export via [scripts/export_openvino.py](scripts/export_openvino.py) and [config/inference.yaml](config/inference.yaml)).
+- **PTS-Based Timing:** Dwell timers (`>= 2.0s` for `RESTRICTED_AREA`, `>= 5.0s` for `NO_PARKING`) and cooldowns (`30s`/`60s`) use deterministic video presentation timestamps (`pts_ms = (frame_index / native_fps) * 1000.0`), so CPU processing speed never alters rule correctness.
+- **Direct-Cut FFmpeg Clips:** No rolling frame buffer is held in memory. Phase 1 saves `KEY_<violation_id>.jpg` immediately from the trigger frame; Phase 2 cuts an `8s` H.264 `yuv420p` (`-movflags +faststart`) clip directly from the source `.mp4` across `[trigger_pts_ms - 3000, trigger_pts_ms + 5000]` in a background thread.
+- **Strictly 4 UI Views:** `/login`, `/dashboard`, `/violations`, and `/violations/:id`. Authenticated media uses `?token=<jwt>` so HTML5 `<video>` preserves native **HTTP 206 Partial Content** byte-range scrubbing.
+
 ---
 
-## Quick Start (Current Environment)
+## Prerequisites & Setup
 
-### 1. Environment & Dependencies
+### 1. System Tools
+- **Python 3.10+** (verified with Python 3.14.2)
+- **Node.js & npm** (verified with Node v26.13.0 / npm 11.20.0)
+- **FFmpeg** (automatically provided via `imageio-ffmpeg` in Python dependencies, or system `ffmpeg` on `PATH`)
+
+### 2. Backend & Vision Installation
 
 ```bash
 python -m venv .venv
@@ -76,31 +54,100 @@ python -m venv .venv
 # source .venv/bin/activate
 
 python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
 cp .env.example .env
 ```
 
-*(Optional `HELMET_VIOLATION` rule:)* COCO pretrained YOLOv8 does not include a `helmet` class. To enable `HELMET_VIOLATION` later in D5, manually place a verified pretrained helmet `.pt` weight file locally, set `HELMET_MODEL_WEIGHTS` in `.env`, and set `is_enabled: true` for `RC_HELMET_GATE_01` in `config/rules.yaml`.
+*(Note: `requirements.txt` uses the CPU build of PyTorch plus `openvino` and `lap>=0.5.12` for Ultralytics ByteTrack.)*
 
-### 2. Run Existing Checks & Tests
+### 3. Frontend Installation
 
 ```bash
-# Run Pydantic contract & YAML config tests
-python -m pytest
-
-# Verify documentation link integrity
-python scripts/check_links.py
+cd frontend
+npm install
+cd ..
 ```
 
-Or on Windows PowerShell:
-
-```powershell
-.\scripts\run_tests.ps1
-.\scripts\run_tests.ps1 -Target links
-```
+### 4. Place Pre-Recorded Demo Videos
+Place local `.mp4` test clips under `data/videos/` matching [config/cameras.yaml](config/cameras.yaml) (`corridor_test_01.mp4` and `driveway_parking_01.mp4`) and ensure zone polygons in [config/rules.yaml](config/rules.yaml) align with the footage (you can pick polygon coordinates interactively with `python scripts/pick_zone.py --video data/videos/corridor_test_01.mp4`).
 
 ---
 
-## Documentation & Limitations
+## Running the Demo
 
-- **Authoritative Interface Contracts:** [docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md](docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
-- **Known Demo Limitations & Future Work:** See [docs/DEMO_SCOPE.md](docs/DEMO_SCOPE.md#4-limitations-and-future-work) (no custom training/`SMOKING` rule, pre-recorded `.mp4` only, 2D image-space geometry, static YAML zones, single-process SQLite).
+### 1. Reset State Before a Clean Run (Optional)
+
+```bash
+python scripts/reset_demo.py
+```
+
+### 2. Start Backend + Video Pipeline Loop (Terminal 1)
+
+```bash
+python scripts/run_demo.py
+# Or using Make:
+# make demo
+```
+
+This initializes SQLite WAL (`Base.metadata.create_all()`), seeds the admin user (`admin` / `Admin@123` from `.env` defaults), cameras, and rules, and automatically starts looping configured `.mp4` cameras through YOLOv8 + ByteTrack + the rule engine. API documentation is served at `http://127.0.0.1:8000/docs`.
+
+### 3. Start Frontend Dev Server (Terminal 2)
+
+```bash
+cd frontend
+npm run dev
+```
+
+Open **`http://127.0.0.1:5173/login`** in Chrome (Vite proxies `/api` and `/ws` directly to `http://127.0.0.1:8000`).
+
+---
+
+## Demo Walkthrough
+
+1. **Sign In (`/login`):** Log in as `admin` / `Admin@123`. You are redirected to `/dashboard`.
+2. **Monitor Live Feed (`/dashboard`):** Confirm the header displays **`WS Live`**. Within seconds of `corridor_test_01.mp4` starting, a `RESTRICTED_AREA` dwell (`>= 2.0s`) triggers a **`NEW_INCIDENT`** WebSocket push and displays toast **`"Potential Violation Detected, Requires Review"`**.
+3. **Filter Queue (`/violations`):** Open **Violations** in the header to filter incidents by **Rule Type**, **Review Status**, or **Camera**, inspect keyframe thumbnails, and paginate results.
+4. **Inspect Evidence & Submit Human Review (`/violations/:id`):**
+   - View the **Evidence Video Clip** (`8.0s` H.264 served via HTTP `206`, scrubbed with the timeline control) or toggle to the **Annotated Keyframe**.
+   - Check telemetry (Camera, Rule ID, Detection Confidence %, Track ID `#`, Dwell Time seconds, Video Trigger PTS ms).
+   - Enter mandatory **Review Notes** and click **Confirm**, **Dismiss**, or **Investigate** to persist the transition and append an immutable entry in **Immutable Audit History**.
+
+---
+
+## Verification & Measured Benchmarks
+
+### Running Tests
+
+```bash
+# Backend, contracts, vision, and rule engine unit/integration tests
+python -m pytest
+
+# Frontend TypeScript build + Vitest tests
+cd frontend && npm run build && npm test
+
+# Documentation link integrity check
+python scripts/check_links.py
+```
+
+### Observed Demo Metrics (Intel Core Ultra 5 125H, `corridor_test_01.mp4` 768x432)
+- **Measured Offline Processing FPS (`pytorch/cpu`, `yolov8n.pt`, `imgsz=640`, `frame_stride=2`):**
+  - `corridor_test_01.mp4` (596 frames): **`27.44 FPS`** (`21.72s`) via [scripts/run_vision_demo.py](scripts/run_vision_demo.py)
+  - `driveway_parking_01.mp4` (377 frames): **`19.37 FPS`** (`19.47s`)
+  - Benchmark sweep ([scripts/benchmark_fps.py](scripts/benchmark_fps.py), 596 frames on `corridor_test_01.mp4`, `imgsz=640`, `frame_stride=2`): `pytorch/cpu = 36.02 FPS`, `openvino/intel:gpu = 111.12 FPS`, `openvino/intel:npu = 83.45 FPS`.
+- **Measured Alert Dispatch Latency (Trigger Ingest → WebSocket Client `NEW_INCIDENT`):** **`26.44 ms`** (`< 3.0s` target).
+
+---
+
+## Known Limitations & Future Work
+
+### Current Demo Limitations
+- **`SMOKING` Rule Omitted:** Pretrained COCO YOLOv8 has no `smoking_cue`/`cigarette` class; excluded from the demo.
+- **`HELMET_VIOLATION` Skipped:** Requires a manually supplied pretrained helmet `.pt` weight file (`RC_HELMET_GATE_01` stays `is_enabled: false` in [config/rules.yaml](config/rules.yaml)).
+- **`NO_PARKING` Footage Dependency:** `NO_PARKING` unit tests pass with synthetic stationary vehicles, while `data/videos/driveway_parking_01.mp4` contains only brief moving vehicles (`0.08s–2.16s` tracked durations) and produces `0` false-positive triggers. Supply a `.mp4` showing a stationary vehicle in the zone for `>= 5.0s` to trigger `NO_PARKING` live.
+- **2D Image-Space Geometry & Static YAML Zones:** Polygons are evaluated in normalized 2D image coordinates (`config/rules.yaml`) rather than calibrated 3D homography or an in-browser drawing canvas.
+- **Single-Process Offline File Input:** Only local `.mp4` files are supported; no live RTSP/multi-camera concurrency, Alembic migrations, Docker, or face blurring.
+
+### Future Work
+1. Curate annotated campus datasets and fine-tune custom detectors for `smoking_cue` (`SMOKING` rule) and `helmet` (`HELMET_VIOLATION`).
+2. Add live RTSP/ONVIF stream ingestion with reconnect backoff and multi-camera worker scheduling.
+3. Re-enable interactive HTML5 Canvas zone drawing UI, analytics trends, camera management CRUD, Alembic migrations, and automated face blurring on evidence exports.
