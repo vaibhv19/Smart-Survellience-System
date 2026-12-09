@@ -1,7 +1,10 @@
 # Documentation System & Master Index
 
+> [!IMPORTANT]
+> **Start Here (Top-Level Authority):** [DEMO_SCOPE.md](DEMO_SCOPE.md) — Defines the frozen **Solo Demo Build** scope and supersedes multi-team/full-scope specifications wherever they conflict.
+
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
-**Team:** 4-member B.Tech final-year project team (Integration coordinated by Vaibhav — M4)
+**Team:** Solo B.Tech final-year demo build (originally documented for a 4-member team M1–M4)
 
 ---
 
