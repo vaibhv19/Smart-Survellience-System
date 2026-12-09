@@ -18,6 +18,8 @@ from contracts import (
     DetectionBatch,
     Resolution,
     TrackedBatch,
+    TrackedFrame,
+    TrackedObject,
     TrackState,
 )
 
@@ -46,6 +48,7 @@ class InferenceConfig(BaseModel):
     models_dir: str = Field(default="models", min_length=1)
     confidence_threshold: float = Field(default=0.25, ge=0.0, le=1.0)
     tracker: str = Field(default="bytetrack.yaml", min_length=1)
+    classes: Optional[list[int]] = Field(default_factory=lambda: sorted(COCO_TO_DEMO_CLASS.keys()))
 
     @model_validator(mode="after")
     def validate_backend_device_pair(self) -> "InferenceConfig":
@@ -126,10 +129,11 @@ def _default_yolo_loader(model_source: str, task: Optional[str] = None) -> Any:
 
 @dataclass(frozen=True)
 class FrameResult:
-    """Combined Contract 1 and Contract 2 outputs for a processed video frame."""
+    """Combined Contract 1, Contract 2, and TrackedFrame outputs for a processed video frame."""
 
     detection_batch: DetectionBatch
     tracked_batch: TrackedBatch
+    tracked_frame: TrackedFrame
     inference_ran: bool
 
 
@@ -194,22 +198,33 @@ class DetectorTracker:
                     pts_timestamp_ms=pts_ms,
                     active_tracks=[],
                 ),
+                tracked_frame=TrackedFrame(
+                    camera_id=camera_id,
+                    frame_index=idx,
+                    pts_timestamp_ms=pts_ms,
+                    native_resolution=resolution,
+                    inference_ran=False,
+                    tracked_objects=[],
+                ),
                 inference_ran=False,
             )
 
         model = self._ensure_model()
-        results = model.track(
-            frame,
-            persist=True,
-            tracker=self.config.tracker,
-            imgsz=self.config.imgsz,
-            conf=self.config.confidence_threshold,
-            device=self.config.device,
-            verbose=False,
-        )
+        track_kwargs: dict[str, Any] = {
+            "persist": True,
+            "tracker": self.config.tracker,
+            "imgsz": self.config.imgsz,
+            "conf": self.config.confidence_threshold,
+            "device": self.config.device,
+            "verbose": False,
+        }
+        if self.config.classes is not None:
+            track_kwargs["classes"] = self.config.classes
+        results = model.track(frame, **track_kwargs)
 
         detections: list[Detection] = []
         active_tracks: list[ActiveTrack] = []
+        tracked_objects: list[TrackedObject] = []
         result = results[0] if results else None
         boxes = getattr(result, "boxes", None) if result is not None else None
         names_map = getattr(result, "names", None) if result is not None else None
@@ -256,6 +271,17 @@ class DetectorTracker:
                             velocity_norm_per_sec=vel,
                         )
                     )
+                    tracked_objects.append(
+                        TrackedObject(
+                            track_id=track_id,
+                            class_name=class_name,
+                            confidence=conf,
+                            bbox_normalized=bbox,
+                            foot_point_normalized=(cx, cy),
+                            track_state=TrackState.TRACKED,
+                            velocity_norm_per_sec=vel,
+                        )
+                    )
 
         return FrameResult(
             detection_batch=DetectionBatch(
@@ -270,6 +296,14 @@ class DetectorTracker:
                 frame_index=idx,
                 pts_timestamp_ms=pts_ms,
                 active_tracks=active_tracks,
+            ),
+            tracked_frame=TrackedFrame(
+                camera_id=camera_id,
+                frame_index=idx,
+                pts_timestamp_ms=pts_ms,
+                native_resolution=resolution,
+                inference_ran=True,
+                tracked_objects=tracked_objects,
             ),
             inference_ran=True,
         )
