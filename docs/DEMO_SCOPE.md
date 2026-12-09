@@ -88,3 +88,20 @@ The following items from the full-team design are **excluded** from the solo dem
 
 - **Prerequisite:** COCO pretrained YOLOv8 does **not** include a `helmet` class.
 - **Manual Input Needed:** To enable `HELMET_VIOLATION` in the demo, the developer must manually provide a verified pretrained helmet detection `.pt` weight file (and sample `.mp4` test clip with riders with/without helmets). Without that manual weight file, the demo runs with the two COCO-backed rules (`RESTRICTED_AREA` and `NO_PARKING`).
+
+---
+
+## 4. Limitations and Future Work
+
+### 4.1 Current Demo Limitations (Honest Scope)
+1. **No Custom Model Training (`SMOKING` & `HELMET_VIOLATION`):** Pretrained COCO YOLOv8 detects `person`, `motorcycle`, `car`, `bus`, and `truck`, but does not detect `smoking_cue` or `helmet`. Therefore, `SMOKING` is omitted from the demo, and `HELMET_VIOLATION` only runs if external pretrained helmet weights are manually supplied.
+2. **Pre-Recorded `.mp4` Input Only (No Live RTSP):** The demo ingests local `.mp4` files sequentially in a single process. Live RTSP/CCTV stream ingestion, network reconnection backoff, and multi-camera concurrency are not included.
+3. **2D Monocular Image-Space Geometry:** `RESTRICTED_AREA` and `NO_PARKING` evaluate normalized `[0.0, 1.0]` bounding box coordinates and bottom-center foot-points without 3D depth or camera homography calibration, so steep perspective foreshortening can affect apparent velocity (`velocity_norm_per_sec`) and edge containment.
+4. **Static YAML Configuration & Minimal UI:** Virtual zones are configured in `config/rules.yaml` rather than drawn in a browser canvas editor. Analytics charts, camera CRUD UI, and the `AUDITOR` role are excluded to keep the solo demo focused on the core alert-to-review loop.
+5. **Development Packaging & Persistence:** Uses SQLite WAL via `create_all()` (no Alembic migrations), a single seeded admin account, and local Python + Vite execution without Docker, ONNX/TensorRT export, automated face blurring, 60-minute soak testing, or an 80% automated coverage gate.
+
+### 4.2 Future Work (Post-Demo Roadmap)
+- **Custom Fine-Tuned Detector & `SMOKING` Rule:** Curate and annotate campus CCTV footage for `smoking_cue` and `helmet`, fine-tune `yolov8s`, and evaluate per-class mAP@50 (`>= 70%`) across unseen scenes.
+- **Live RTSP & Multi-Camera Ingestion:** Add threaded/worker-based RTSP ingestion with reconnect backoff and multi-feed orchestration.
+- **Full Dashboard & Governance:** Add interactive HTML5 Canvas zone drawing, analytics views, camera management CRUD, and Alembic migrations.
+- **Privacy & Acceleration:** Add automated face blurring during clip export and ONNX/TensorRT optimization for higher FPS on edge GPUs.
