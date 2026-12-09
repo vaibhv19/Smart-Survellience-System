@@ -149,9 +149,9 @@ Educational campuses have many areas to monitor — buildings, labs, corridors, 
 ## 10. Non-Functional Requirements
 
 ### Performance
-- **NFR-01:** Process 1080p recorded video at ≥15 FPS on standard workstation with entry/mid-tier GPU.
-- **NFR-02:** Incident record and keyframe visible on dashboard within ≤3 seconds of trigger.
-- **NFR-03:** Evidence video clips available for playback within ≤10 seconds.
+- **NFR-01:** Processes recorded video offline on CPU; all timing uses video PTS so processing speed does not affect rule correctness. Report measured processing FPS in the README.
+- **NFR-02:** Incident record and keyframe visible on dashboard within `<= 3.0` seconds measured from event trigger to dashboard display (not from video time).
+- **NFR-03:** Evidence video clips available for playback within ≤10 seconds of trigger.
 
 ### Usability
 - **NFR-04:** Web dashboard requiring zero desktop software installation.
@@ -287,7 +287,7 @@ Explicitly excluded:
 ## 19. Success Criteria
 
 1. **End-to-End Crash-Free Demo** — Full pipeline runs end-to-end on pre-recorded `.mp4` inputs without crashes.
-2. **Alert Latency** — Potential violation record, keyframe, and WebSocket alert reach the dashboard within `<= 3.0s` of trigger.
+2. **Alert Latency** — Potential violation record, keyframe, and WebSocket alert reach the dashboard within `<= 3.0s` measured from event trigger to dashboard display (not from video time). Processes recorded video offline on CPU using video PTS; measured processing FPS reported in README.
 3. **Playable Evidence Clip** — `8s` H.264 MP4 evidence clip streams and plays cleanly in the browser (HTTP 206).
 4. **Review Audit Log** — Human review actions (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`) persist and create immutable audit log entries.
 5. **Detection Performance (`>= 70% mAP@50`) & Formal False-Alarm Reduction (`> 80%`)** `[DEFERRED]` — Deferred with custom training; demo relies on pretrained COCO YOLOv8 + temporal dwell persistence.

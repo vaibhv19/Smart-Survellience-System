@@ -17,55 +17,54 @@ This specification defines what happens after the rule engine identifies a poten
 
 ## 2. Two-Phase Event Lifecycle
 
-Post-roll video frames ($T_{\text{post}}$) haven't been decoded yet when a violation triggers, so an asynchronous **two-phase lifecycle** is used:
+To keep alerts fast without maintaining an in-memory rolling frame buffer, an asynchronous **two-phase lifecycle** is used:
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant Rule as M2 Rule Engine
-    participant Pipe as Master Pipeline Buffer
+    participant Src as Source Video File
     participant Evid as M4 Evidence Service
     participant DB as SQLite Database
     participant WS as WebSocket Hub
     participant UI as M3 Web Dashboard
 
-    Note over Rule: Persistence Threshold Satisfied (Frame F)
-    Rule->>Evid: Phase 1: Emit PotentialViolationEvent
-    Evid->>Evid: Extract Frame F, Render Annotated Keyframe (JPEG)
-    Evid->>DB: Insert Incident (status='PENDING_REVIEW', clip_status='PENDING')
+    Note over Rule: Persistence Threshold Satisfied (trigger_pts_ms)
+    Rule->>Evid: Phase 1: Emit PotentialViolationEvent + Trigger Frame
+    Evid->>Evid: Render Annotated Keyframe (JPEG) from Trigger Frame
+    Evid->>DB: Insert Incident (review_status='PENDING_REVIEW', clip_status='PENDING')
     DB->>WS: Broadcast NEW_INCIDENT (Includes Keyframe URL)
     WS->>UI: UI Rings Alert & Displays Keyframe Snapshot Immediately
     
-    Note over Pipe: Pipeline Continues Ingesting Next 150 Frames (5.0s Post-Roll)
-    Pipe->>Evid: Phase 2: Post-Roll Frames Accumulated
-    Evid->>Evid: Slice Buffer (F-90 to F+150), Transcode via FFmpeg (H.264)
+    Note over Src,Evid: Phase 2: Async Direct FFmpeg Cut from Source Video
+    Src->>Evid: Cut [max(0, trigger_pts_ms-3000), min(dur, trigger_pts_ms+5000)]
+    Evid->>Evid: Re-encode via FFmpeg (H.264, yuv420p, +faststart)
     Evid->>DB: Update Evidence (clip_status='READY', clip_path='...')
     DB->>WS: Broadcast CLIP_READY (Includes Video Clip URL)
     WS->>UI: UI Auto-Mounts HTML5 Video Player with Scrubbing Controls
 ```
 
 ### 2.1 Phase 1: Immediate Alert & Keyframe ($t = 0$s)
-1. M2 detects persistence thresholds reached at frame $F$.
-2. Exact raw frame $F$ retrieved from pipeline buffer.
+1. Rule engine detects persistence thresholds reached at `trigger_frame_index` / `trigger_pts_ms`.
+2. Trigger frame provided directly by the pipeline when the event fires.
 3. Bounding boxes, track IDs, and polygon outlines rendered onto a copy using OpenCV.
 4. Saved to `storage/keyframes/KEY_<violation_id>.jpg`.
 5. DB record created with `clip_status = "PENDING"`.
 6. WebSocket broadcasts `NEW_INCIDENT` with keyframe URL.
-7. **Latency target:** Dashboard displays alert within ≤1.0 second of trigger.
+7. **Latency target:** Dashboard displays alert within `<= 3.0` seconds measured from event trigger to dashboard display.
 
-### 2.2 Phase 2: Asynchronous Video Clip ($t = +T_{\text{post}}$)
-1. Vision pipeline continues processing until post-roll window completes.
-2. **Buffer slice:**
-   - Pre-roll: 3.0s (90 frames at 30 FPS) before trigger frame $F$.
-   - Post-roll: 5.0s (150 frames at 30 FPS) after trigger frame $F$.
-   - Total clip: **8.0 seconds** (240 frames).
-3. **Transcoding** via FFmpeg (`imageio-ffmpeg`):
+### 2.2 Phase 2: Asynchronous Video Clip
+1. Background FFmpeg worker cuts the **8.0s** clip directly from the source `.mp4` video file (no rolling frame buffer required):
+   - Start timestamp: $\max(0, \text{trigger\_pts\_ms} - 3000)$ ms (3.0s pre-roll)
+   - End timestamp: $\min(\text{video\_duration\_ms}, \text{trigger\_pts\_ms} + 5000)$ ms (5.0s post-roll)
+   - Clamped to source video bounds.
+2. **Transcoding** via FFmpeg (`imageio-ffmpeg`):
    - Codec: `H.264 (libx264)`
    - Pixel format: `yuv420p` (universal browser standard)
    - FastStart: `-movflags +faststart` (instant web streaming)
-4. Saved to `storage/clips/CLIP_<violation_id>.mp4`.
-5. DB updated to `clip_status = "READY"`.
-6. WebSocket broadcasts `CLIP_READY` → dashboard enables video playback.
+3. Saved to `storage/clips/CLIP_<violation_id>.mp4`.
+4. DB updated to `clip_status = "READY"`.
+5. WebSocket broadcasts `CLIP_READY` → dashboard enables video playback.
 
 ---
 
@@ -160,6 +159,6 @@ stateDiagram-v2
 
 ## 7. Open Decisions
 
-1. **[Configurable] Pre/Post Roll:** Default $T_{\text{pre}} = 3.0$s, $T_{\text{post}} = 5.0$s (8.0s total), configurable in `.env`.
+1. **[Configurable] Pre/Post Roll:** Default $T_{\text{pre}} = 3.0$s, $T_{\text{post}} = 5.0$s (8.0s total, cut directly from source video), configurable in `.env`.
 2. **[Phase 2] Automated Face Blurring:** Blur non-flagged faces during clip transcoding (optional/recommended).
 3. **[Configurable] Storage Ceiling:** Max 20 GB evidence cache with FIFO rotation for unconfirmed clips.

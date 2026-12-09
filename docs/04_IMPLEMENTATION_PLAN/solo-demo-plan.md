@@ -26,7 +26,7 @@
 - [ ] Create project directory layout (`backend/`, `vision/`, `frontend/`, `config/`, `data/videos/`, `storage/keyframes/`, `storage/clips/`).
 - [ ] Initialize Python 3.10+ virtual environment with pinned core dependencies (`ultralytics`, `opencv-python-headless`, `fastapi`, `uvicorn`, `sqlalchemy`, `pydantic`, `pyyaml`, `imageio-ffmpeg`, `passlib[bcrypt]`, `python-jose`).
 - [ ] Initialize React 18 + Vite + TypeScript + TailwindCSS under `frontend/`.
-- [ ] Create `config/rules.yaml` defining sample cameras, `RESTRICTED_AREA` polygon, and `NO_PARKING` polygon in normalized `[0.0, 1.0]` coordinates.
+- [ ] Create `config/rules.yaml`, `config/cameras.yaml`, and `config/inference.yaml` (`backend: pytorch`, `device: cpu`, `model: yolov8n.pt`, `imgsz: 640`, `frame_stride: 2`; optional OpenVINO support, no CUDA dependencies).
 - [ ] Implement Pydantic v2 schemas for Contract 1 (`DetectionBatch`), Contract 2 (`TrackedBatch` / active tracks), and Contract 5 (`PotentialViolationEvent`).
 - [ ] Add `mock_detection_generator()` and `generate_mock_violation()` smoke tests.
 
@@ -41,7 +41,9 @@
 
 ### Checklist
 - [ ] Implement `.mp4` reader yielding `(frame_bgr, frame_index, pts_timestamp_ms)` using deterministic PTS formula `(frame_index / native_fps) * 1000`.
-- [ ] Load pretrained COCO YOLOv8 (`yolov8n.pt` / `yolov8s.pt`) and map COCO classes: `0 -> person`, `3 -> motorcycle`, `2/5/7 -> vehicle`.
+- [ ] Implement `vision/detector_tracker.py` reading `config/inference.yaml` (`backend: pytorch | openvino`, `device: cpu | intel:cpu | intel:gpu | intel:npu`, `imgsz`, `frame_stride`, `model`). No CUDA code paths.
+- [ ] Load pretrained COCO YOLOv8 (`yolov8n.pt`, or OpenVINO export in `models/` when `backend: openvino`) and map COCO classes: `0 -> person`, `3 -> motorcycle`, `2/5/7 -> vehicle`.
+- [ ] When `frame_stride > 1`, skip detection/tracking inference on intermediate frames while advancing `frame_index` and `pts_timestamp_ms` monotonically.
 - [ ] Run Ultralytics built-in ByteTrack via `model.track(..., persist=True, tracker="bytetrack.yaml")` (do **not** implement custom Kalman/ByteTrack).
 - [ ] Convert tracked boxes to normalized `[x1, y1, x2, y2]` in `[0.0, 1.0]`, compute bottom-center `centroid_normalized = [(x1 + x2) / 2, y2]`, and maintain a short rolling position window for normalized velocity (`velocity_norm_per_sec`).
 
@@ -76,13 +78,13 @@
 - [ ] Implement JWT login (`POST /api/v1/auth/login`, `GET /api/v1/auth/me`) and RBAC dependencies (`ADMIN`, `OPERATOR` constants preserved).
 - [ ] Implement REST endpoints: `GET /api/v1/violations` (filters: `camera_id`, `rule_type`, `review_status`, `severity`, pagination), `GET /api/v1/violations/{id}`, `PATCH /api/v1/violations/{id}/review` (writes immutable `review_audit_logs` row), `GET /api/v1/statistics/overview`, `GET /api/v1/cameras`.
 - [ ] Implement two-phase evidence worker:
-  - Phase 1: burn bounding boxes/zone overlay into JPEG keyframe (`storage/keyframes/KEY_<violation_id>.jpg`), persist DB record (`clip_status="PENDING"`), broadcast `NEW_INCIDENT` on `/ws/alerts`.
-  - Phase 2: slice rolling frame buffer (`3.0s` pre + `5.0s` post = `8.0s`, ~240 frames at 30 FPS), encode H.264 MP4 (`storage/clips/CLIP_<violation_id>.mp4`) via FFmpeg/`imageio-ffmpeg`, update `clip_status="READY"`, broadcast `CLIP_READY`.
+  - Phase 1: burn bounding boxes/zone overlay into the trigger frame JPEG keyframe (`storage/keyframes/KEY_<violation_id>.jpg`), persist DB record (`clip_status="PENDING"`), broadcast `NEW_INCIDENT` on `/ws/alerts`.
+  - Phase 2: cut `8.0s` clip directly from the source `.mp4` video file via `ffmpeg` from `max(0, trigger_pts_ms - 3000)` to `min(video_duration_ms, trigger_pts_ms + 5000)`, re-encoded to H.264 `yuv420p` with `-movflags +faststart` (`storage/clips/CLIP_<violation_id>.mp4`), update `clip_status="READY"`, broadcast `CLIP_READY` (no rolling frame buffer required).
 - [ ] Implement `/api/v1/evidence/keyframes/{file}` and `/api/v1/evidence/clips/{file}` with HTTP `206 Partial Content` byte-range streaming.
 - [ ] Wire single-process background pipeline thread pushing `PotentialViolationEvent` into FastAPI's event queue.
 
 ### Acceptance Criteria
-- [ ] Single-process server starts, runs video pipeline thread, persists violation + keyframe within `<= 3.0s` of trigger, and broadcasts `NEW_INCIDENT` over `/ws/alerts`.
+- [ ] Single-process server starts, runs offline CPU video pipeline thread using video PTS, persists violation + keyframe within `<= 3.0s` from event trigger to dashboard display, and broadcasts `NEW_INCIDENT` over `/ws/alerts`.
 - [ ] `CLIP_READY` fires once `8s` H.264 MP4 clip finishes encoding; HTTP `206` range requests return valid partial bytes.
 - [ ] `PATCH /api/v1/violations/{id}/review` updates `review_status` and appends an immutable `review_audit_logs` record.
 
@@ -100,7 +102,7 @@
 
 ### Acceptance Criteria
 - [ ] All 4 views build cleanly (`npm run build`) with zero TypeScript errors.
-- [ ] New alerts from backend appear live on Dashboard without page refresh within `<= 3.0s`.
+- [ ] New alerts from backend appear live on Dashboard without page refresh within `<= 3.0s` of event trigger.
 - [ ] `8s` MP4 evidence clip plays and scrubs smoothly in the browser.
 - [ ] Submitting review triage persists decision and displays updated audit history.
 
@@ -123,9 +125,9 @@
 
 ### Checklist
 - [ ] Prepare deterministic demo `.mp4` clips in `data/videos/` and matching `config/rules.yaml` presets.
-- [ ] Add one-command startup instructions and demo walkthrough in root `README.md` (including manual helmet weight instructions if used).
-- [ ] Rehearse full end-to-end demo: start single-process backend + frontend, run recorded `.mp4`, observe WebSocket alert (`<= 3.0s`), play `8s` clip, submit review decision, verify audit log.
+- [ ] Add one-command startup instructions, measured processing FPS, and demo walkthrough in root `README.md` (including manual helmet weight instructions if used).
+- [ ] Rehearse full end-to-end demo: start single-process backend + frontend, run recorded `.mp4`, observe WebSocket alert (`<= 3.0s` from trigger to display), play `8s` clip, submit review decision, verify audit log.
 
 ### Acceptance Criteria
-- [ ] End-to-end demo completes crash-free on local machine from clean startup.
-- [ ] Alert latency `<= 3.0s`, `8s` clip playable/scrubbable, and review audit log verified in UI and SQLite DB.
+- [ ] End-to-end demo completes crash-free on Intel Core Ultra 5 125H laptop from clean startup.
+- [ ] Alert latency `<= 3.0s` from trigger to dashboard display, `8s` clip playable/scrubbable, and review audit log verified in UI and SQLite DB.

@@ -5,6 +5,7 @@
 
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions  
 **Mode:** Solo Developer — Working Demo Build  
+**Target Hardware:** Developed and demonstrated on an Intel Core Ultra 5 125H laptop (no discrete GPU). Processing is offline on recorded video, and rule timing uses video PTS, so results do not depend on processing speed.  
 **Framing Principle:** Every flagged incident is strictly a **"Potential Violation"** (`review_status = "PENDING_REVIEW"`) for human review—never a determination of guilt or automated penalty.
 
 ---
@@ -16,12 +17,12 @@
 - **No live RTSP/CCTV streams** in the demo build.
 
 ### 1.2 Object Detection
-- **Pretrained YOLOv8 (COCO weights, e.g., `yolov8n.pt` / `yolov8s.pt`)** only—**no custom model training**.
+- **Pretrained YOLOv8 (COCO weights, e.g., `yolov8n.pt`)** only—**no custom model training** and **no CUDA dependencies or CUDA-specific code paths** (uses CPU PyTorch by default, with optional OpenVINO export via `scripts/export_openvino.py` configured in `config/inference.yaml`).
 - Supported demo classes mapped from COCO:
   - `person` (COCO class `0`)
   - `motorcycle` (COCO class `3`)
   - `vehicle` (COCO classes `2` `car`, `5` `bus`, `7` `truck` mapped to `"vehicle"`)
-- Emits Contract 1 `DetectionBatch` payloads with `[x1, y1, x2, y2]` coordinates normalized to `[0.0, 1.0]` and `pts_timestamp_ms`.
+- Emits Contract 1 `DetectionBatch` payloads with `[x1, y1, x2, y2]` coordinates normalized to `[0.0, 1.0]` and `pts_timestamp_ms`. When `frame_stride > 1`, intermediate frames skip inference while `frame_index` and `pts_timestamp_ms` still advance monotonically.
 
 ### 1.3 Multi-Object Tracking
 - **Ultralytics built-in ByteTrack** (`model.track(..., tracker="bytetrack.yaml")`).
@@ -33,8 +34,8 @@
 3. **`HELMET_VIOLATION` (Optional Third Rule):** Enabled **only** if a compatible pretrained helmet detection weight file is provided manually (see Section 3). If unavailable, `HELMET_VIOLATION` is omitted from the running demo.
 
 ### 1.5 Evidence Generation (Two-Phase)
-- **Phase 1 (Immediate):** Annotated JPEG keyframe saved to `storage/keyframes/KEY_<violation_id>.jpg` (with burned-in bounding boxes/zone overlay) and persisted immediately with `clip_status = "PENDING"`, followed by WebSocket `NEW_INCIDENT` broadcast.
-- **Phase 2 (Asynchronous):** `8s` H.264 MP4 clip (`3.0s` pre-roll + `5.0s` post-roll, ~240 frames at 30 FPS) saved to `storage/clips/CLIP_<violation_id>.mp4` via FFmpeg / `imageio-ffmpeg`, updating `clip_status = "READY"` and broadcasting `CLIP_READY`.
+- **Phase 1 (Immediate):** Annotated JPEG keyframe saved directly by the pipeline to `storage/keyframes/KEY_<violation_id>.jpg` (with burned-in bounding boxes/zone overlay) and persisted immediately with `clip_status = "PENDING"`, followed by WebSocket `NEW_INCIDENT` broadcast.
+- **Phase 2 (Asynchronous):** `8s` H.264 MP4 clip (`3.0s` pre-roll + `5.0s` post-roll) cut directly from the source `.mp4` video file with `ffmpeg` from `trigger_pts_ms - 3000` to `trigger_pts_ms + 5000` (clamped to video bounds), re-encoded to H.264 `yuv420p` with `-movflags +faststart`, saved to `storage/clips/CLIP_<violation_id>.mp4`, updating `clip_status = "READY"` and broadcasting `CLIP_READY` (no rolling frame buffer required).
 
 ### 1.6 Backend & Persistence
 - **FastAPI** + **SQLAlchemy 2.0** + **SQLite (WAL mode)**.
@@ -57,8 +58,9 @@
 - **Single Python process:** The video ingestion, Ultralytics YOLO+ByteTrack, and rule evaluation pipeline runs in a background thread inside the FastAPI process and pushes `PotentialViolationEvent` objects to FastAPI via a thread-safe queue.
 
 ### 1.9 Demo Acceptance Criteria
+- Processes recorded video offline on CPU; all timing uses video PTS so processing speed does not affect rule correctness. Report measured processing FPS in the README.
 - End-to-end recorded `.mp4` demo runs from video ingestion to dashboard review without crashes.
-- Real-time alert latency `<= 3.0s` from dwell threshold breach to dashboard WebSocket notification.
+- Real-time alert latency `<= 3.0s` measured from event trigger emission to dashboard WebSocket display (not from video time).
 - `8s` H.264 evidence clip is playable and scrubbable in the browser (HTTP `206`).
 - Human review action (`CONFIRMED` / `DISMISSED` / `UNDER_INVESTIGATION`) updates status and persists an immutable audit log record.
 
@@ -98,7 +100,7 @@ The following items from the full-team design are **excluded** from the solo dem
 2. **Pre-Recorded `.mp4` Input Only (No Live RTSP):** The demo ingests local `.mp4` files sequentially in a single process. Live RTSP/CCTV stream ingestion, network reconnection backoff, and multi-camera concurrency are not included.
 3. **2D Monocular Image-Space Geometry:** `RESTRICTED_AREA` and `NO_PARKING` evaluate normalized `[0.0, 1.0]` bounding box coordinates and bottom-center foot-points without 3D depth or camera homography calibration, so steep perspective foreshortening can affect apparent velocity (`velocity_norm_per_sec`) and edge containment.
 4. **Static YAML Configuration & Minimal UI:** Virtual zones are configured in `config/rules.yaml` rather than drawn in a browser canvas editor. Analytics charts, camera CRUD UI, and the `AUDITOR` role are excluded to keep the solo demo focused on the core alert-to-review loop.
-5. **Development Packaging & Persistence:** Uses SQLite WAL via `create_all()` (no Alembic migrations), a single seeded admin account, and local Python + Vite execution without Docker, ONNX/TensorRT export, automated face blurring, 60-minute soak testing, or an 80% automated coverage gate.
+5. **Development Packaging & Persistence:** Uses CPU-only PyTorch (plus optional OpenVINO export), SQLite WAL via `create_all()` (no Alembic migrations), a single seeded admin account, and local Python + Vite execution without Docker, ONNX/TensorRT export, automated face blurring, 60-minute soak testing, or an 80% automated coverage gate.
 
 ### 4.2 Future Work (Post-Demo Roadmap)
 - **Custom Fine-Tuned Detector & `SMOKING` Rule:** Curate and annotate campus CCTV footage for `smoking_cue` and `helmet`, fine-tune `yolov8s`, and evaluate per-class mAP@50 (`>= 70%`) across unseen scenes.
