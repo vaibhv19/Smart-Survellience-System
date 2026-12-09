@@ -6,6 +6,7 @@ import logging
 import pathlib
 import queue
 import threading
+import time
 import uuid
 from concurrent.futures import Future
 from dataclasses import dataclass
@@ -89,6 +90,7 @@ class ViolationIngestor:
         dispatch_clip_job: bool = True,
     ) -> tuple[Optional[Violation], Optional[Future]]:
         """Process one violation event synchronously for persistence/Phase-1 and enqueue Phase-2 clip."""
+        started = time.perf_counter()
         event = item.event
         if self._should_suppress_cooldown(event):
             logger.debug(
@@ -187,6 +189,14 @@ class ViolationIngestor:
             ),
         )
         self.ws_manager.broadcast_sync(ws_msg.model_dump(mode="json"))
+        latency_ms = (time.perf_counter() - started) * 1000.0
+        logger.info(
+            "Violation %s (%s track=%s) persisted + broadcast NEW_INCIDENT in %.1fms",
+            event.violation_id,
+            event.rule_type.value,
+            event.primary_track_id,
+            latency_ms,
+        )
 
         clip_future: Optional[Future] = None
         if dispatch_clip_job:
