@@ -37,6 +37,38 @@ flowchart LR
 
 ---
 
+## Current Project Status (Milestones D0–D6)
+
+| Milestone | Status | Implemented Modules & Notes |
+|---|---|---|
+| **D0** — Scaffold & Contracts | Complete | Pydantic v2 contracts ([contracts/](contracts)), mock helpers ([mocks.py](contracts/mocks.py)), YAML configs ([config/](config)), packaging ([pyproject.toml](pyproject.toml), [requirements.txt](requirements.txt)) |
+| **D1** — Vision Detect & Track | Complete | [vision/](vision) (`video_source.py`, `detector_tracker.py`, `debug_draw.py`), [pick_zone.py](scripts/pick_zone.py), [run_vision_demo.py](scripts/run_vision_demo.py), OpenVINO export/benchmark scripts |
+| **D2** — `RESTRICTED_AREA` Rule | Complete | [rules/](rules) (`geometry.py`, `base.py`, `dwell.py`, `restricted_area.py`, `engine.py`); live-verified on `data/videos/corridor_test_01.mp4` |
+| **D3** — Backend, Evidence & WS | Complete | [backend/](backend) (FastAPI REST routes, SQLite WAL ORM + seeder, bcrypt/JWT auth, `/ws/alerts`, direct FFmpeg clip worker, HTTP `206` range streaming, `pipeline_runner.py`) |
+| **D4** — Frontend Console (4 Views) | Complete | [frontend/](frontend) (React 18 + Vite + TS + Tailwind: `/login`, `/dashboard`, `/violations`, `/violations/:id`, Vitest tests) |
+| **D5** — `NO_PARKING` Rule | Partial (Footage) | [no_parking.py](rules/no_parking.py) implemented & unit-tested; `driveway_parking_01.mp4` only contains moving cars (`0.08s–2.16s`), so a parked-vehicle `.mp4` (`>= 5.0s` stationary) is still needed to trigger `NO_PARKING` live; `HELMET_VIOLATION` skipped cleanly (no manual helmet `.pt` supplied) |
+| **D6** — Integration & Docs | Complete | [run_demo.py](scripts/run_demo.py), [reset_demo.py](scripts/reset_demo.py), [DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md), end-to-end verified on `corridor_test_01.mp4` |
+
+## Repository Layout
+
+```text
+.
+├── config/          # cameras.yaml, inference.yaml, rules.yaml
+├── contracts/       # Pydantic v2 contracts, mock helpers, tests/ (23 pytest)
+├── vision/          # YOLOv8 + ByteTrack + OpenCV MP4 reader + debug draw, tests/ (10 pytest)
+├── rules/           # Pure-Python geometry, PTS dwell tracker, RESTRICTED_AREA, NO_PARKING, tests/ (10 pytest)
+├── backend/         # FastAPI app, SQLite WAL models, auth, FFmpeg evidence, WS, tests/ (5 pytest)
+├── frontend/        # React 18 + Vite + TS + Tailwind (4 views), src/tests/ (7 vitest)
+├── scripts/         # run_demo.py, reset_demo.py, run_vision_demo.py, pick_zone.py, export_openvino.py, benchmark_fps.py, check_links.py
+├── data/videos/     # Local pre-recorded .mp4 test clips (gitignored)
+├── models/          # Downloaded/exported YOLO & OpenVINO models (gitignored)
+├── outputs/         # Annotated demo .mp4 videos from run_vision_demo.py (gitignored)
+├── storage/         # surveillance.db, keyframes/, clips/ (gitignored)
+└── docs/            # DEMO_SCOPE.md, DEMO_RUNBOOK.md, solo-demo-plan.md, specs, _archive/
+```
+
+---
+
 ## Prerequisites & Setup
 
 ### 1. System Tools

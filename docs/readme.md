@@ -3,8 +3,8 @@
 > [!IMPORTANT]
 > **Start Here (Top-Level Authority):** [DEMO_SCOPE.md](DEMO_SCOPE.md) — Defines the frozen **Solo Demo Build** scope and supersedes multi-team/full-scope specifications wherever they conflict.
 >
-> Solo demo build, see [DEMO_SCOPE.md](DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
-> Active Solo Roadmap: [solo-demo-plan.md](04_IMPLEMENTATION_PLAN/solo-demo-plan.md).
+> Solo demo build, see [DEMO_SCOPE.md](DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].  
+> Active Solo Roadmap: [solo-demo-plan.md](04_IMPLEMENTATION_PLAN/solo-demo-plan.md) · Live Demo Runbook: [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) · Project Overview: [Root README](../README.md).
 
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Team:** Solo B.Tech final-year demo build (originally documented for a 4-member team M1–M4)
@@ -28,6 +28,7 @@ This documentation suite:
 ```
 docs/
 ├── DEMO_SCOPE.md                             # Top-level authority — solo demo scope
+├── DEMO_RUNBOOK.md                           # Step-by-step live demo script & fallback plan
 ├── readme.md                                 # This file — master index
 ├── project-context.md                        # Project baseline and source of truth
 ├── final-project-audit.md                    # System readiness audit
