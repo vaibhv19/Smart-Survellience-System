@@ -3,7 +3,7 @@
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Level:** B.Tech Final-Year Major Project
 **Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
-**Parent Reference:** [project-context.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/project-context.md)
+**Parent Reference:** [project-context.md](../project-context.md)
 
 ---
 

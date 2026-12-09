@@ -25,7 +25,7 @@ The purpose of this phase is to construct the behavioral rule for **Unauthorized
 ## 4. Prerequisites
 - Phase 03 completed (`ObjectAssociationEngine` available).
 - Phase 04 completed (`DwellTimeTracker` and `CooldownManager` operational).
-- Review of [AI Tracking Rules Specification (`ai-tracking-rules-spec.md`)](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md).
+- Review of [AI Tracking Rules Specification (`ai-tracking-rules-spec.md`)](../../02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md).
 
 ---
 

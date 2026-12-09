@@ -2,7 +2,7 @@
 
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Owner:** Vaibhav — M4: Integration / Backend / System Engineer
-**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
+**Parent:** [module-interface-contract.md](module-interface-contract.md)
 
 ---
 
@@ -236,7 +236,7 @@ Two options for connecting M2's rule engine output to M4's backend:
 2. **Local HTTP Endpoint (Decoupled Mode):**
    - **Endpoint:** `POST /api/v1/internal/events`
    - **Auth:** `X-Internal-Token: <SECRET_KEY>` header
-   - **Body:** Conforms to Contract 5 from [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
+   - **Body:** Conforms to Contract 5 from [module-interface-contract.md](module-interface-contract.md)
    - **Response (202):** `{"status": "QUEUED", "violation_id": "viol_b8c73d9e"}`
 
 ---

@@ -2,7 +2,7 @@
 
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
-**Parent:** [project-context.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/project-context.md)
+**Parent:** [project-context.md](../project-context.md)
 
 ---
 

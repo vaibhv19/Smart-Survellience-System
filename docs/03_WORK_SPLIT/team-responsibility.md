@@ -2,7 +2,7 @@
 
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Audience:** All team members (M1, M2, M3, M4)
-**Parent:** [system-architecture.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/system-architecture.md), [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
+**Parent:** [system-architecture.md](../01_PROJECT_PLANNING/system-architecture.md), [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
 
 ---
 
@@ -262,9 +262,9 @@ If a member is unavailable or delayed:
 ## 11. Documentation Governance
 
 Each member authors and maintains their module's documentation:
-- **M1:** [dataset-and-data-plan.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md), [m1-ai-detection.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/m1-ai-detection.md)
-- **M2:** [ai-tracking-rules-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md), [m2-tracking-rules.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/m2-tracking-rules.md)
-- **M3:** [frontend-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/frontend-spec.md), [m3-frontend.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/m3-frontend.md)
-- **M4:** [database-schema.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/database-schema.md), [backend-api-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md), [evidence-alerting-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md), [m4-integration-backend.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/m4-integration-backend.md)
+- **M1:** [dataset-and-data-plan.md](../02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md), [m1-ai-detection.md](m1-ai-detection.md)
+- **M2:** [ai-tracking-rules-spec.md](../02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md), [m2-tracking-rules.md](m2-tracking-rules.md)
+- **M3:** [frontend-spec.md](../02_TECHNICAL_SPECIFICATIONS/frontend-spec.md), [m3-frontend.md](m3-frontend.md)
+- **M4:** [database-schema.md](../02_TECHNICAL_SPECIFICATIONS/database-schema.md), [backend-api-spec.md](../02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md), [evidence-alerting-spec.md](../02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md), [m4-integration-backend.md](m4-integration-backend.md)
 
 No single individual is the "designated documenter." Technical docs are authored by the engineer who designs and implements the code.

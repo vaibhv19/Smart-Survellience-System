@@ -2,7 +2,7 @@
 
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Audience:** All team members (M1, M2, M3, M4)
-**Parent:** [system-architecture.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/01_PROJECT_PLANNING/system-architecture.md)
+**Parent:** [system-architecture.md](../01_PROJECT_PLANNING/system-architecture.md)
 
 ---
 

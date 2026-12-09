@@ -2,7 +2,7 @@
 
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Owner:** Vaibhav — M4: Integration / Backend / System Engineer
-**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
+**Parent:** [module-interface-contract.md](module-interface-contract.md)
 
 ---
 

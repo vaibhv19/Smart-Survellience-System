@@ -1,7 +1,7 @@
 # M4 — Integration / Backend / System Engineer (Vaibhav): Scope
 
 **Role:** Vaibhav — M4: Integration / Backend / System Engineer
-**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [database-schema.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/database-schema.md), [backend-api-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md), [evidence-alerting-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md), [team-responsibility.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/team-responsibility.md)
+**Parent:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [database-schema.md](../02_TECHNICAL_SPECIFICATIONS/database-schema.md), [backend-api-spec.md](../02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md), [evidence-alerting-spec.md](../02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md), [team-responsibility.md](team-responsibility.md)
 
 ---
 
@@ -28,7 +28,7 @@ M4 (Vaibhav) owns end-to-end:
 
 ### 3.1 Backend & API
 - FastAPI with clean route separation (`/auth`, `/cameras`, `/violations`, `/rules`, `/evidence`, `/statistics`).
-- Pydantic v2 request/response validation per [backend-api-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md).
+- Pydantic v2 request/response validation per [backend-api-spec.md](../02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md).
 - Static media with **HTTP 206 Partial Content** for HTML5 video scrubbing.
 
 ### 3.2 Database
@@ -134,9 +134,9 @@ M4 (Vaibhav) owns end-to-end:
 ## 9. Documentation Ownership
 
 M4 authors and maintains:
-- [database-schema.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/database-schema.md)
-- [backend-api-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md)
-- [evidence-alerting-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md)
+- [database-schema.md](../02_TECHNICAL_SPECIFICATIONS/database-schema.md)
+- [backend-api-spec.md](../02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md)
+- [evidence-alerting-spec.md](../02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md)
 - Backend setup runbooks (`requirements.txt`, `.env`, DB initialization).
 - Git contribution guides and PR templates.
 

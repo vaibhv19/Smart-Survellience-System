@@ -1,7 +1,7 @@
 # M1 — AI / Detection Engineer: Scope
 
 **Role:** Module 1 Engineer (AI / Detection)
-**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [dataset-and-data-plan.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md), [team-responsibility.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/team-responsibility.md)
+**Parent:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [dataset-and-data-plan.md](../02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md), [team-responsibility.md](team-responsibility.md)
 
 ---
 
@@ -127,7 +127,7 @@ All annotations in normalized YOLO format: `[class_id, x_center, y_center, width
 ## 9. Documentation Ownership
 
 M1 authors and maintains:
-- [dataset-and-data-plan.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md)
+- [dataset-and-data-plan.md](../02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md)
 - Training logs, loss curves, PR graphs, confusion matrices for the project report.
 - Dataset formatting and model download runbooks.
 

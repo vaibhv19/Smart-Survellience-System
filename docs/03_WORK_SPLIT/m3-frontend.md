@@ -1,7 +1,7 @@
 # M3 — Frontend / Dashboard Engineer: Scope
 
 **Role:** Module 3 Engineer (Frontend / Dashboard)
-**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [frontend-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/frontend-spec.md), [team-responsibility.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/team-responsibility.md)
+**Parent:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [frontend-spec.md](../02_TECHNICAL_SPECIFICATIONS/frontend-spec.md), [team-responsibility.md](team-responsibility.md)
 
 ---
 
@@ -109,7 +109,7 @@ M3 owns end-to-end:
 
 ## 7. Interface with M4 (Backend — Vaibhav)
 
-- **Contract 7** from [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md).
+- **Contract 7** from [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md).
 - **Consumes:** `GET /violations`, `GET /violations/{id}`, `GET /evidence/*`, `GET /cameras/{id}/snapshot`, `ws://*/ws/alerts`.
 - **Produces:** `PATCH /violations/{id}/review`, `POST /rules/zones`.
 - **Mock:** Can develop all pages using lightweight mock REST server / JSON fixtures.
@@ -128,7 +128,7 @@ M3 owns end-to-end:
 ## 9. Documentation Ownership
 
 M3 authors and maintains:
-- [frontend-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/frontend-spec.md)
+- [frontend-spec.md](../02_TECHNICAL_SPECIFICATIONS/frontend-spec.md)
 - UI wireframes, component hierarchy, user journey flowcharts for the project report.
 - Frontend setup instructions (`npm install`, `npm run dev`).
 

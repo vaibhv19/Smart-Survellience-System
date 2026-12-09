@@ -1,7 +1,7 @@
 # M2 — Tracking / Behavior / Rule Engine Engineer: Scope
 
 **Role:** Module 2 Engineer (Tracking / Behavior / Rule Engine)
-**Parent:** [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [ai-tracking-rules-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md), [team-responsibility.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/03_WORK_SPLIT/team-responsibility.md)
+**Parent:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [ai-tracking-rules-spec.md](../02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md), [team-responsibility.md](team-responsibility.md)
 
 ---
 
@@ -152,7 +152,7 @@ The rule engine supports extensible plug-ins (line crossing, crowd density, loit
 ## 10. Documentation Ownership
 
 M2 authors and maintains:
-- [ai-tracking-rules-spec.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md)
+- [ai-tracking-rules-spec.md](../02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md)
 - Algorithmic flowcharts, kinematic formulas, state-machine diagrams for the project report.
 - Tracker parameter tuning guides.
 
