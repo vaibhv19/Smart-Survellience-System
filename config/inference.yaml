@@ -1,0 +1,10 @@
+# Inference & Tracking configuration for Intel Core Ultra 5 125H (no CUDA)
+# Valid backends: pytorch | openvino
+# Valid devices:  cpu (pytorch) | intel:cpu | intel:gpu | intel:npu (openvino)
+backend: pytorch
+device: cpu
+model: yolov8n.pt
+imgsz: 640
+frame_stride: 2
+models_dir: models
+confidence_threshold: 0.25
