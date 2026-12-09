@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Database & Local Media / Weights (preserve .gitkeep)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+data/videos/*
+!data/videos/.gitkeep
+
+storage/keyframes/*
+!storage/keyframes/.gitkeep
+storage/clips/*
+!storage/clips/.gitkeep
+
+models/*
+!models/.gitkeep
+*.pt
+*.onnx
+*.engine
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

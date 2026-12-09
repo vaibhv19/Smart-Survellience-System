@@ -1,0 +1,53 @@
+rules:
+  - schema_version: "1.0.0"
+    rule_id: "RC_RESTRICTED_SERVER_01"
+    camera_id: "CAM_CORRIDOR_01"
+    rule_type: "RESTRICTED_AREA"
+    is_enabled: true
+    geometry:
+      geometry_type: "POLYGON"
+      vertices_normalized:
+        - [0.25, 0.30]
+        - [0.45, 0.30]
+        - [0.45, 0.75]
+        - [0.25, 0.75]
+    parameters:
+      dwell_time_seconds: 2.0
+      cooldown_seconds: 30.0
+      severity: "MEDIUM"
+
+  - schema_version: "1.0.0"
+    rule_id: "RC_PARKING_FIRE_LANE_01"
+    camera_id: "CAM_DRIVEWAY_01"
+    rule_type: "NO_PARKING"
+    is_enabled: true
+    geometry:
+      geometry_type: "POLYGON"
+      vertices_normalized:
+        - [0.10, 0.40]
+        - [0.40, 0.40]
+        - [0.40, 0.80]
+        - [0.10, 0.80]
+    parameters:
+      dwell_time_seconds: 5.0
+      cooldown_seconds: 60.0
+      severity: "LOW"
+      stationary_velocity_threshold: 0.05
+
+  # Optional third rule: enable only if HELMET_MODEL_WEIGHTS is configured
+  - schema_version: "1.0.0"
+    rule_id: "RC_HELMET_GATE_01"
+    camera_id: "CAM_DRIVEWAY_01"
+    rule_type: "HELMET_VIOLATION"
+    is_enabled: false
+    geometry:
+      geometry_type: "POLYGON"
+      vertices_normalized:
+        - [0.05, 0.25]
+        - [0.95, 0.25]
+        - [0.95, 0.95]
+        - [0.05, 0.95]
+    parameters:
+      dwell_time_seconds: 1.0
+      cooldown_seconds: 30.0
+      severity: "HIGH"

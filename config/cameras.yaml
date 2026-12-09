@@ -1,0 +1,22 @@
+cameras:
+  - schema_version: "1.0.0"
+    camera_id: "CAM_CORRIDOR_01"
+    display_name: "Academic Block A - Floor 2 Corridor"
+    source_type: "RECORDED_FILE"
+    source_uri: "data/videos/corridor_test_01.mp4"
+    native_fps: 30.0
+    resolution:
+      width: 1920
+      height: 1080
+    is_active: true
+
+  - schema_version: "1.0.0"
+    camera_id: "CAM_DRIVEWAY_01"
+    display_name: "Main Fire Lane & Driveway"
+    source_type: "RECORDED_FILE"
+    source_uri: "data/videos/driveway_parking_01.mp4"
+    native_fps: 30.0
+    resolution:
+      width: 1920
+      height: 1080
+    is_active: true

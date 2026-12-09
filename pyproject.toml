@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-surveillance-demo"
+version = "0.1.0"
+description = "AI-Based Surveillance Rule Violation Detection System (Solo Demo Build)"
+requires-python = ">=3.10"
+dependencies = [
+    "ultralytics>=8.2.0",
+    "opencv-python>=4.9.0",
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "sqlalchemy>=2.0.0",
+    "pydantic>=2.0.0",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "imageio-ffmpeg>=0.5.1",
+    "pyyaml>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+geometry = [
+    "shapely>=2.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["contracts*", "vision*", "rules*", "backend*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["contracts/tests", "vision/tests", "rules/tests", "backend/tests"]
+addopts = "-v"
