@@ -1,5 +1,8 @@
 # System Architecture
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](../DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
 **Parent:** [project-context.md](../project-context.md), [prd.md](prd.md), [tech-stack.md](tech-stack.md)
@@ -169,8 +172,8 @@ flowchart TD
 ### 5.9 Behavior & Feature Analysis Module
 > [!NOTE]
 > "Behavior analysis" here is **not** a black-box AI model. It consists of explicit, verifiable feature extractors built from trajectory kinematics, spatial containment, and object association:
-> 1. **Smoking State Machine:** Smoking evidence associated with person track for ≥3.0s → potential smoking violation.
-> 2. **Helmet Evaluator:** Person on motorcycle without helmet for ≥1.0s → potential helmet violation.
+> 1. **Smoking State Machine** `[DEFERRED]`**:** Smoking evidence associated with person track for ≥3.0s → potential smoking violation.
+> 2. **Helmet Evaluator** `[DEFERRED / OPTIONAL]`**:** Person on motorcycle without helmet for ≥1.0s → potential helmet violation.
 > 3. **Parking Dwell Accumulator:** Vehicle in no-parking polygon with near-zero displacement for ≥5.0s → potential no-parking violation.
 > 4. **Zone Trespass Accumulator:** Person centroid inside restricted polygon for >2.0s → potential zone violation.
 
@@ -209,7 +212,7 @@ flowchart TD
 
 ### 5.14 Database Service
 - **Job:** ACID-compliant storage for users, cameras, zones, rules, violations, evidence references, and review audit logs.
-- **Strategy:** SQLAlchemy ORM + SQLite WAL (dev) with zero-code PostgreSQL migration via connection string.
+- **Strategy:** SQLAlchemy ORM + SQLite WAL (demo default) with PostgreSQL migration `[DEFERRED]` via connection string.
 - **Owner:** M4 (internal). Encapsulated behind repository/service classes.
 
 ### 5.15 WebSocket Alert Manager
@@ -305,7 +308,7 @@ sequenceDiagram
     DB-->>UI: 200 OK (Audit Log Saved)
 ```
 
-### 7.2 Configuration Flow
+### 7.2 Configuration Flow `[DEFERRED — Demo uses config/rules.yaml]`
 1. Admin draws a polygon over a camera reference frame in the M3 frontend.
 2. M3 sends `POST /api/v1/rules/zones` with polygon vertices.
 3. M4 validates vertex bounds, saves to DB, and publishes a config reload event.
@@ -402,7 +405,7 @@ This validates all three contract boundaries (M1→M2, M2→M4, M4→M3) in the 
 
 ---
 
-## 13. Future Architecture Extensions (Optional)
+## 13. Future Architecture Extensions (Optional) `[DEFERRED]`
 
 - **Pose Estimation Tap:** Plugin between M1 and M2 injecting 17 COCO body keypoints for posture validation.
 - **RTSP Stream Worker:** Replace file reader with OpenCV/GStreamer RTSP thread with auto-reconnection.

@@ -1,5 +1,8 @@
 # Team Technical Responsibilities & Collaboration Framework
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](../DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Audience:** All team members (M1, M2, M3, M4)
 **Parent:** [system-architecture.md](../01_PROJECT_PLANNING/system-architecture.md), [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
@@ -31,11 +34,11 @@ Four technical members working as collaborative peers:
 Build the ML vision foundation — sourcing, annotating, and curating datasets; training/fine-tuning YOLO detectors; evaluating metrics; and exporting standardized detection adapters.
 
 ### Responsibilities
-- **Data Engineering:** Campus video collection, public benchmark curation (COCO, Open Images, Roboflow), quality scans.
-- **Annotations:** Ground-truth bounding boxes in YOLO format for: `person`, `helmet`, `motorcycle`, `vehicle`, `smoking_cue`.
-- **Training:** Fine-tune YOLOv8s/YOLOv11s; tune hyperparameters; evaluate quantization (FP16/INT8).
-- **Evaluation:** Generate mAP@50, mAP@50-95, PR curves, confusion matrices, and inference latency benchmarks.
-- **Inference Adapter:** Package `detect_frame(frame) → DetectionBatch` conforming to Contract 1.
+- **Data Engineering** `[DEFERRED]`**:** Campus video collection, public benchmark curation (COCO, Open Images, Roboflow), quality scans.
+- **Annotations** `[DEFERRED]`**:** Ground-truth bounding boxes in YOLO format for: `person`, `helmet`, `motorcycle`, `vehicle`, `smoking_cue`.
+- **Training** `[DEFERRED]`**:** Fine-tune YOLOv8s/YOLOv11s; tune hyperparameters; evaluate quantization (FP16/INT8).
+- **Evaluation** `[DEFERRED]`**:** Generate mAP@50, mAP@50-95, PR curves, confusion matrices, and inference latency benchmarks.
+- **Inference Adapter:** Package `detect_frame(frame) → DetectionBatch` conforming to Contract 1 (pretrained COCO YOLOv8 in demo).
 - **Mock Provider:** Maintain `mock_detection_generator()` so M2 can develop immediately.
 
 ### Does NOT Own
@@ -57,14 +60,14 @@ Build the ML vision foundation — sourcing, annotating, and curating datasets; 
 Transform single-frame detections into continuous spatial-temporal tracks, analyze multi-object relationships, and execute stateful campus safety rules to emit verified potential violation events.
 
 ### Responsibilities
-- **Tracking:** ByteTrack/BoT-SORT with consistent `track_id` across occlusions and dropouts.
+- **Tracking:** Ultralytics built-in ByteTrack (`bytetrack.yaml`) in demo; custom Kalman/BoT-SORT `[DEFERRED]`.
 - **Track History:** Rolling trajectory queues ($K \approx 90$ frames) with centroid history and smoothed velocities.
-- **Association:** Person↔Smoking Cue (upper 60%, IoU ≥ 0.30), Rider↔Motorcycle↔Helmet (IoU ≥ 0.35, head region top 25%), Vehicle↔Parking Zone.
-- **Spatial Analysis:** Point-in-Polygon containment and tripwire crossing in normalized [0.0, 1.0] space.
+- **Association:** Person↔Smoking Cue (upper 60%, IoU ≥ 0.30) `[DEFERRED]`, Rider↔Motorcycle↔Helmet `[DEFERRED / OPTIONAL]`, Vehicle↔Parking Zone.
+- **Spatial Analysis:** Point-in-Polygon containment in normalized [0.0, 1.0] space (tripwire line crossing `[DEFERRED]`).
 - **Temporal Persistence:** Dwell timers and $M$-of-$N$ sliding window filters using Video PTS.
-- **4 Core Rules:**
-  1. `SMOKING` — HIGH
-  2. `HELMET_VIOLATION` — HIGH
+- **Core Rules:**
+  1. `SMOKING` — HIGH `[DEFERRED]`
+  2. `HELMET_VIOLATION` — HIGH `[DEFERRED / OPTIONAL]`
   3. `RESTRICTED_AREA` — MEDIUM
   4. `NO_PARKING` — LOW/MEDIUM
 - **Violation Formulation:** Emit validated `PotentialViolationEvent` (Contract 5).
@@ -90,7 +93,8 @@ Design and deliver a modern, responsive admin web dashboard enabling real-time m
 
 ### Responsibilities
 - **Architecture:** React 18+ SPA via Vite, with modular components, custom hooks, and state management.
-- **8 Core Views:** Login, Dashboard, Live Monitoring, Violation History, Evidence Viewer, Analytics, Rule Config, Camera Management.
+- **Core Demo Views (4):** Login, Dashboard/Live Alert Feed, Violation History (with filters), Violation Detail & Evidence Viewer.
+- **Deferred Views `[DEFERRED]`:** Live Monitoring grid, Analytics page, Interactive Zone Canvas Editor, Camera Management UI (zones are defined in `config/rules.yaml` in demo).
 - **WebSocket Client:** Resilient subscriber to `/ws/alerts` handling `NEW_INCIDENT` and `CLIP_READY` events.
 - **Evidence Viewer:** Side-by-side keyframe + HTML5 video player with scrubbing, seeking, and frame-stepping.
 - **Zone Drawing:** Interactive Canvas/SVG polygon editor over camera snapshot JPEGs, auto-normalizing coordinates.
@@ -213,9 +217,9 @@ Architect the central backend, database persistence, evidence compilation, inter
 
 ## 8. Shared Responsibilities (All Members)
 
-1. **Unit Tests:** Minimum 80% coverage on core logic.
-2. **Git Discipline:** Conventional commits (`feat:`, `fix:`, `test:`, `docs:`), feature branches (`feature/mX-...`), PRs with test evidence.
-3. **Code Reviews:** Review other members' PRs within 24 hours.
+1. **Unit Tests:** Minimum 80% coverage on core logic `[DEFERRED]`. Demo focuses on core smoke and integration checks.
+2. **Git Discipline:** Conventional commits (`feat:`, `fix:`, `test:`, `docs:`), feature branches (`feature/...`) off `develop`.
+3. **Code Reviews:** `[DEFERRED — Solo Demo]` Review other members' PRs within 24 hours.
 4. **Blocker Escalation:** Immediately notify the team if a contract can't be met.
 5. **System Fluency:** Every member must understand the full architecture enough to explain and defend it during viva.
 6. **Viva Prep:** Help collate diagrams, training charts, screenshots, and evaluation tables.

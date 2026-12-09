@@ -1,5 +1,8 @@
 # M3 — Frontend / Dashboard Engineer: Scope
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](../DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Role:** Module 3 Engineer (Frontend / Dashboard)
 **Parent:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [frontend-spec.md](../02_TECHNICAL_SPECIFICATIONS/frontend-spec.md), [team-responsibility.md](team-responsibility.md)
 
@@ -14,8 +17,9 @@ Design and deliver a modern, responsive admin web dashboard for campus security 
 ## 2. Ownership
 
 M3 owns end-to-end:
-- Client-side architecture (React 18+ SPA via Vite).
-- All 8 core views: Login, Dashboard, Live Monitoring, Incident History, Evidence Viewer, Analytics, Rule Configuration, Camera Management.
+- Client-side architecture (React 18+ SPA via Vite + TypeScript + TailwindCSS).
+- **Demo views (4):** Login, Dashboard / Live Alert Feed, Incident History (with filters), Evidence Viewer + Human Review workflow.
+- **Deferred views `[DEFERRED]`:** Live Monitoring grid, Analytics, Rule Configuration canvas editor, Camera Management UI (zones configured via `config/rules.yaml`).
 - Real-time WebSocket alert ingestion, badge counters, and toast notifications.
 - Evidence Viewer with keyframe + custom HTML5 video player (seeking, scrubbing, frame-stepping).
 - Interactive Canvas/SVG polygon zone drawing tool.
@@ -38,15 +42,15 @@ M3 owns end-to-end:
 
 1. **Login (`/login`):** Form handling, JWT storage, redirect routing.
 2. **Dashboard (`/dashboard`):** KPI cards (Total, Pending, Active Cameras) + live alert feed via WebSocket.
-3. **Live Monitoring (`/live`):** Camera grid with toggleable overlays (boxes, zones, tripwires).
-4. **Incident History (`/incidents`):** Searchable, filterable, paginated table (Rule Type, Status, Camera, Date).
+3. **Live Monitoring (`/live`):** `[DEFERRED]` Camera grid with toggleable overlays (boxes, zones, tripwires).
+4. **Incident History (`/incidents`):** Searchable, filterable, paginated table (Rule Type, Status, Camera, Severity).
 5. **Evidence Viewer (`/incidents/:id`):**
-   - Side-by-side keyframe + HTML5 video player with scrubbing and ±1 frame stepping.
+   - Side-by-side / tabbed keyframe + HTML5 video player with scrubbing and ±1 frame stepping.
    - Dynamic buffer banner when `clip_status === "PENDING"`, auto-mounts player on `CLIP_READY`.
    - Telemetry panel: Rule, Camera, Confidence, Track ID, Dwell Time.
-6. **Analytics (`/analytics`):** Charts — incident breakdown, false alarm ratio, hourly distribution.
-7. **Rule Config (`/rules`):** Canvas polygon editor over camera snapshot; auto-normalizes coords to [0.0, 1.0].
-8. **Camera Management (`/cameras`):** Source overview, resolution, FPS, health status.
+6. **Analytics (`/analytics`):** `[DEFERRED]` Charts — incident breakdown, false alarm ratio, hourly distribution.
+7. **Rule Config (`/rules`):** `[DEFERRED]` Canvas polygon editor over camera snapshot (demo uses `config/rules.yaml`).
+8. **Camera Management (`/cameras`):** `[DEFERRED]` Source overview, resolution, FPS, health status.
 
 ### Triage Workflow
 - `Confirm Violation` / `Dismiss as False Alarm` buttons + mandatory review notes textarea.
@@ -136,11 +140,11 @@ M3 authors and maintains:
 
 ## 10. Success Criteria
 
-1. Web app runs locally with zero build/console errors.
-2. Real-time alerts trigger animated UI updates within ≤1.0s of backend dispatch.
-3. Evidence Viewer plays H.264 clips with functional scrubbing and frame-stepping.
-4. Admin can submit review actions that persist to DB and audit history.
-5. Canvas allows drawing and saving normalized polygon coordinates onto camera snapshots.
+1. Web app (4 demo views) runs locally with zero build/console errors.
+2. Real-time alerts render via WebSocket within `<= 3.0s` of trigger.
+3. Evidence Viewer plays `8s` H.264 clips cleanly in browser with functional scrubbing.
+4. Admin user can submit review actions (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`) that persist to DB and audit history.
+5. Interactive Canvas zone editor `[DEFERRED]` (demo reads zones from `config/rules.yaml`).
 
 ---
 

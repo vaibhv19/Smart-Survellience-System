@@ -1,5 +1,8 @@
 # Product Requirements Document (PRD)
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](../DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Level:** B.Tech Final-Year Major Project
 **Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
@@ -180,12 +183,12 @@ Educational campuses have many areas to monitor — buildings, labs, corridors, 
 
 | Rule | Category | Severity | Detection Needs | Trigger Logic | Target Location |
 |---|---|---|---|---|---|
-| **RULE-01** | **Smoking** | **HIGH** | `person`, smoking cues | Smoking cue associated with person track for >3.0s | Corridors, restrooms, outdoor pavilions |
-| **RULE-02** | **Helmet Violation** | **HIGH** | `person`, `motorcycle`, `helmet` | Person on motorcycle without helmet for >1.0s | Campus gates, internal roads |
+| **RULE-01** | **Smoking** `[DEFERRED]` | **HIGH** | `person`, smoking cues `[DEFERRED]` | Smoking cue associated with person track for >3.0s | Corridors, restrooms, outdoor pavilions |
+| **RULE-02** | **Helmet Violation** `[DEFERRED / OPTIONAL]` | **HIGH** | `person`, `motorcycle`, `helmet` | Person on motorcycle without helmet for >1.0s (requires manual weights) | Campus gates, internal roads |
 | **RULE-03** | **Restricted-Area Entry** | **MEDIUM** | `person` | Person centroid inside restricted polygon for >2.0s | Server rooms, chemical labs, rooftop access |
 | **RULE-04** | **No-Parking** | **LOW/MEDIUM** | `vehicle`, `motorcycle` | Stationary vehicle inside no-parking polygon for >5.0s | Fire lanes, entrance driveways |
 
-### 12.2 Future Extensions (Post-Core)
+### 12.2 Future Extensions (Post-Core) `[DEFERRED]`
 
 | Rule | Category | Detection | Logic | Location |
 |---|---|---|---|---|
@@ -212,15 +215,15 @@ The MVP delivers a single complete end-to-end pipeline:
 
 On completion, the system delivers:
 
-1. **4 Core Rules** running concurrently (Smoking, Helmet Violation, Restricted-Area Entry, No-Parking).
-2. **Multi-Video Processing** — Analyze multiple recorded feeds from different campus zones.
+1. **Core Rules:** Demo delivers `RESTRICTED_AREA` and `NO_PARKING` (`HELMET_VIOLATION` optional if weights supplied; Smoking `[DEFERRED]`).
+2. **Multi-Video Processing** `[DEFERRED]` — Demo processes pre-recorded `.mp4` files sequentially in single-process mode.
 3. **Full Evidence Packets** — Annotated keyframes + auto-generated video clips (8 seconds: 3s pre-roll + 5s post-roll).
-4. **Full Dashboard:**
-   - Incident feed with multi-criteria filtering (rule type, severity, date, status).
-   - Synchronized evidence viewer (video + metadata + keyframe).
+4. **Dashboard (4 Demo Views):**
+   - Live alert feed and summary dashboard.
+   - Incident list with filters (rule type, severity, status, camera) and synchronized evidence viewer (video + metadata + keyframe).
    - Human review workflow with auditable status changes and notes.
-   - Basic analytics (incident frequency by rule type and zone).
-5. **Interactive Zone Configuration** — UI for defining restricted-area and no-parking polygon coordinates.
+   - Basic analytics (incident frequency by rule type and zone) `[DEFERRED]`.
+5. **Interactive Zone Configuration** `[DEFERRED]` — Demo loads zones from `config/rules.yaml`; UI canvas editor is deferred.
 
 ---
 
@@ -283,11 +286,11 @@ Explicitly excluded:
 
 ## 19. Success Criteria
 
-1. **End-to-End Demo** — Crash-free execution of the full pipeline from video input to dashboard review for MVP and all core rules.
-2. **Detection Performance** — ≥70% mAP@50 on campus test datasets.
-3. **Temporal Filtering** — Multi-frame persistence reduces false alarms by >80% compared to single-frame triggers.
-4. **Operational Latency** — Evidence visible on dashboard within ≤5 seconds of event completion.
-5. **Academic Presentation** — Complete documentation, working demo, clean Git repo, and polished final presentation.
+1. **End-to-End Crash-Free Demo** — Full pipeline runs end-to-end on pre-recorded `.mp4` inputs without crashes.
+2. **Alert Latency** — Potential violation record, keyframe, and WebSocket alert reach the dashboard within `<= 3.0s` of trigger.
+3. **Playable Evidence Clip** — `8s` H.264 MP4 evidence clip streams and plays cleanly in the browser (HTTP 206).
+4. **Review Audit Log** — Human review actions (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`) persist and create immutable audit log entries.
+5. **Detection Performance (`>= 70% mAP@50`) & Formal False-Alarm Reduction (`> 80%`)** `[DEFERRED]` — Deferred with custom training; demo relies on pretrained COCO YOLOv8 + temporal dwell persistence.
 
 ---
 
@@ -326,13 +329,13 @@ Explicitly excluded:
 
 The system achieves final acceptance when:
 
-- [ ] User can upload/designate a video file and trigger automated processing.
-- [ ] System detects and tracks `person`, `helmet`, `motorcycle`, `vehicle`, and smoking cues in recorded footage.
-- [ ] The 4 core rules (Smoking, Helmet Violation, Restricted-Area Entry, No-Parking) evaluate correctly and emit violation events when breached.
-- [ ] Every triggered event produces an evidence packet (annotated keyframe + playable video clip) stored in the database.
-- [ ] Dashboard displays all incidents with filtering and plays back evidence clips without plugins.
-- [ ] Administrator can review incidents, change status to `Confirmed` or `Dismissed`, add notes, and have decisions saved permanently.
-- [ ] Documentation is complete, consistent, and validated against actual system behavior.
+- [ ] Pipeline processes pre-recorded `.mp4` files from `data/videos/` crash-free (HTTP upload portal `[DEFERRED]`).
+- [ ] System detects and tracks `person`, `motorcycle`, and `vehicle` via pretrained COCO YOLOv8 + Ultralytics ByteTrack (`smoking_cue` `[DEFERRED]`; `helmet` `[DEFERRED / OPTIONAL]`).
+- [ ] Demo rules (`RESTRICTED_AREA`, `NO_PARKING`, and optional `HELMET_VIOLATION` if weights provided) evaluate correctly and emit `PotentialViolationEvent` payloads (`SMOKING` `[DEFERRED]`).
+- [ ] Every triggered event produces an evidence packet (annotated keyframe + playable `8s` H.264 clip) stored in SQLite/filesystem within `<= 3.0s` alert latency.
+- [ ] Dashboard (4 demo views) displays alerts, filters incidents, and plays back `8s` evidence clips in browser without plugins.
+- [ ] Admin user can review incidents, change status to `CONFIRMED`, `DISMISSED`, or `UNDER_INVESTIGATION`, add notes, and have immutable audit log records saved permanently.
+- [ ] Documentation is complete, consistent with `DEMO_SCOPE.md`, and verified against actual system behavior.
 
 ---
 

@@ -1,5 +1,8 @@
 # M4 — Integration / Backend / System Engineer (Vaibhav): Scope
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](../DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Role:** Vaibhav — M4: Integration / Backend / System Engineer
 **Parent:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [database-schema.md](../02_TECHNICAL_SPECIFICATIONS/database-schema.md), [backend-api-spec.md](../02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md), [evidence-alerting-spec.md](../02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md), [team-responsibility.md](team-responsibility.md)
 
@@ -32,9 +35,9 @@ M4 (Vaibhav) owns end-to-end:
 - Static media with **HTTP 206 Partial Content** for HTML5 video scrubbing.
 
 ### 3.2 Database
-- SQLAlchemy 2.0 ORM for 6 entities: `users`, `cameras`, `rule_configurations`, `violations`, `evidence`, `review_audit_logs`.
+- SQLAlchemy 2.0 ORM for 6 entities: `users`, `cameras`, `rule_configurations`, `violations`, `evidence`, `review_audit_logs` (initialized with `create_all()` in demo; Alembic `[DEFERRED]`).
 - SQLite pragmas: `PRAGMA journal_mode=WAL;`, `PRAGMA busy_timeout=15000;`.
-- 100% PostgreSQL compatibility via `DATABASE_URL` env var.
+- PostgreSQL compatibility via `DATABASE_URL` env var `[DEFERRED]`.
 
 ### 3.3 Evidence Compilation (Two-Phase Lifecycle)
 - **Phase 1 ($t=0$s):** Extract trigger frame from buffer → render bounding boxes via OpenCV → save `KEY_<id>.jpg` → insert DB record → broadcast `NEW_INCIDENT` via WebSocket.
@@ -97,7 +100,7 @@ M4 (Vaibhav) owns end-to-end:
 ## 6. Technologies
 
 - **Backend:** Python 3.10+, FastAPI, Uvicorn, Starlette, Pydantic v2
-- **Database:** SQLAlchemy 2.0+, SQLite (WAL) / PostgreSQL, Alembic
+- **Database:** SQLAlchemy 2.0+, SQLite (WAL) (PostgreSQL & Alembic `[DEFERRED]`)
 - **Media:** FFmpeg (`imageio-ffmpeg`), OpenCV (`cv2.imwrite`)
 - **Security:** `python-jose` (JWT), `passlib[bcrypt]`
 - **Testing:** `pytest`, `httpx` (TestClient), Git/GitHub
@@ -144,11 +147,11 @@ M4 authors and maintains:
 
 ## 10. Success Criteria
 
-1. FastAPI serves all REST endpoints and WebSockets with zero crashes.
-2. SQLite WAL mode handles concurrent writes and audit logging without lock contention.
-3. Evidence Subsystem generates annotated JPEGs and H.264 clips that scrub smoothly in browsers.
-4. `pipeline_runner.py` connects M1, M2, M4 into an integrated "walking skeleton" processing loop.
-5. Repo workflow and integration tests allow M1, M2, M3 to merge features safely.
+1. FastAPI serves demo REST endpoints and `/ws/alerts` WebSocket with zero crashes in single-process mode.
+2. SQLite WAL mode (`create_all()`) handles concurrent reads/writes and immutable audit logging without lock contention.
+3. Evidence Subsystem generates annotated JPEGs and playable `8s` H.264 clips via HTTP 206 streaming.
+4. Background pipeline thread connects YOLOv8 + ByteTrack + rules → event queue → DB → WebSocket within `<= 3.0s` alert latency.
+5. End-to-end demo runs crash-free on pre-recorded `.mp4` inputs.
 
 ---
 

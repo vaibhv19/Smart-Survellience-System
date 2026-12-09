@@ -1,5 +1,8 @@
 # Technology Stack
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](../DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
 **Parent:** [project-context.md](../project-context.md)
@@ -51,13 +54,13 @@ Every technology choice falls into one of two categories:
 
 - **What:** Real-time object detection for `person`, `helmet`, `motorcycle`, `vehicle`, and `smoking_cue` / `cigarette`.
 - **Deployment:**
-  - `yolov8n` (nano, 3.2M params) — lightweight baseline for CPU testing and CI.
-  - `yolov8s` (small, 11.2M params) — fine-tuned on custom datasets for small objects and subtle cues.
+  - `yolov8n` (nano, 3.2M params) — pretrained COCO baseline used in demo (`person`, `motorcycle`, `vehicle`).
+  - `yolov8s` (small, 11.2M params) — fine-tuned on custom datasets for small objects and subtle cues `[DEFERRED]`.
 - **Why:** Best balance of mAP and FPS on consumer GPUs. Anchor-free architecture with excellent multi-scale detection.
 - **Detection Notes:**
-  - COCO pretrained weights provide `person`, `motorcycle`, and `car`/`vehicle` out-of-the-box.
-  - `helmet` compliance requires fine-tuning to detect helmet presence/absence near the rider's upper body.
-  - `smoking` requires visual evidence (cigarette/smoke cues) associated with the person track over time — not generic person detection alone.
+  - COCO pretrained weights provide `person`, `motorcycle`, and `car`/`bus`/`truck` (mapped to `vehicle`) out-of-the-box.
+  - `helmet` compliance requires external/fine-tuned helmet weights (`[DEFERRED / OPTIONAL]` for demo).
+  - `smoking` requires visual evidence (`smoking_cue`) associated with the person track over time `[DEFERRED]`.
   - `no-parking` uses vehicle/motorcycle boxes correlated with spatial polygon zones and stationary dwell accumulators.
 - **Alternatives:** Faster R-CNN (high precision but too slow for target FPS), SSD/MobileNet (fast but lower accuracy on subtle objects), RT-DETR (strong but needs more training data and memory).
 - **Impact:** M1 trains and exports the model; M2 receives standardized `[x1, y1, x2, y2, confidence, class_id]` tuples.
@@ -93,7 +96,7 @@ Every technology choice falls into one of two categories:
 - **What:** Stores camera metadata, zone definitions, violation records, evidence file references, user accounts, and review audit logs.
 - **Why:** Incident records have structured relations (Camera → Zone → Incident → Evidence → Review). ACID compliance ensures reliable audit trails.
 - **Alternatives:** MongoDB/NoSQL (joins and transactional integrity harder to model), Redis only (no durable long-term storage for academic audit).
-- **Strategy:** Start with zero-config SQLite in WAL mode. Switch to PostgreSQL via connection string change if needed during final integration.
+- **Strategy:** Start with zero-config SQLite in WAL mode (`create_all()` in demo). Switch to PostgreSQL `[DEFERRED]` via connection string change if needed during final integration.
 - **Impact:** M4 manages schemas and migrations; M3 queries via M4's API.
 
 ---
@@ -190,12 +193,12 @@ Every technology choice falls into one of two categories:
   - GPU: NVIDIA with CUDA (GTX 1650 / RTX 3050+) for accelerated inference; CPU fallback supported
   - RAM: 16 GB minimum recommended
 - **Strategy:**
-  - **Local execution** (primary) — Python venv + Vite dev server for active development, milestones, and viva.
-  - **Docker Compose** (secondary) — Multi-container package for reproducible archiving.
+  - **Local execution** (primary) — Python venv + Vite dev server for active development, milestones, and demo.
+  - **Docker Compose** (secondary) `[DEFERRED]` — Multi-container package for reproducible archiving.
 
 ---
 
-### 2.15 Optional / Future Technologies
+### 2.15 Optional / Future Technologies `[DEFERRED]`
 
 - **YOLO-Pose / PyTorch Pose** — Keypoint estimation for enhanced behavior analysis
 - **RTSP Ingestion (GStreamer/FFmpeg)** — Live CCTV IP camera streams

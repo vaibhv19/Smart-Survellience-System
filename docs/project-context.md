@@ -1,5 +1,8 @@
 # Project Context & Authoritative Baseline
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Level:** B.Tech Final-Year Major Project
 **Integration Lead:** Vaibhav — M4: Integration / Backend / System Engineer
@@ -59,20 +62,20 @@ flowchart LR
 ### 3.1 Target Object Classes
 The detection model looks for:
 - `person`
-- `helmet`
+- `helmet` `[DEFERRED / OPTIONAL — manual weights]`
 - `motorcycle`
 - `vehicle` (cars, vans, trucks)
-- `smoking_cue` / `cigarette`
+- `smoking_cue` / `cigarette` `[DEFERRED]`
 
 *Additional classes (backpacks, lab coats, etc.) are out-of-scope for the core baseline.*
 
 ### 3.2 Core Violations (4 Rules)
-1. **Smoking — HIGH** — Detects smoking behavior associated with a person in prohibited zones, confirmed over time.
-2. **Helmet Violation — HIGH** — Detects motorcycle riders without a helmet (person + motorcycle, no helmet).
+1. **Smoking — HIGH** `[DEFERRED]` — Detects smoking behavior associated with a person in prohibited zones, confirmed over time.
+2. **Helmet Violation — HIGH** `[DEFERRED / OPTIONAL]` — Detects motorcycle riders without a helmet (person + motorcycle, no helmet; requires manual helmet weights).
 3. **Restricted-Area Entry — MEDIUM** — Detects unauthorized people inside restricted zones (server rooms, staff areas, closed labs) who stay beyond a dwell time threshold.
 4. **No-Parking — LOW/MEDIUM** — Detects vehicles or motorcycles parked in restricted zones (fire lanes, no-parking areas) beyond a time threshold.
 
-*Stretch rules (line crossing, rapid movement) and future concepts (phone detection, overcrowding) are non-core and optional.*
+*Stretch rules (line crossing, rapid movement) and future concepts (phone detection, overcrowding) are non-core and optional `[DEFERRED]`.*
 
 ### 3.3 No Single-Frame Triggers
 > [!NOTE]
@@ -95,14 +98,14 @@ This validates that all module contracts, data formats, and integrations work be
 
 ### 4.2 Video Source Progression
 1. **Phase 1 (Baseline):** Pre-recorded campus video files (`.mp4`, `.avi`).
-2. **Phase 2 (Later):** Live RTSP/CCTV feeds — only after the recorded-video pipeline is stable.
+2. **Phase 2 (Later):** Live RTSP/CCTV feeds `[DEFERRED]` — only after the recorded-video pipeline is stable.
 
 ---
 
 ## 5. Privacy & Ethics
 
 1. **No Facial Recognition** — The system uses temporary anonymous track IDs (e.g., `Track #1042`). No face databases or biometric matching.
-2. **Visual Privacy** — Optional face-blurring for non-flagged individuals.
+2. **Visual Privacy** — Optional face-blurring for non-flagged individuals `[DEFERRED]`.
 3. **Access Control (RBAC)** — Only authorized personnel can view violation records and evidence.
 4. **Data Retention** — Configurable evidence retention limits with immutable audit logging for all review actions.
 
@@ -125,10 +128,10 @@ This validates that all module contracts, data formats, and integrations work be
 |---|---|---|
 | **Language (Backend/AI)** | Python 3.10+ | Finalized |
 | **Computer Vision** | OpenCV | Finalized |
-| **Object Detection** | YOLO family (YOLOv8/v9/v11) | Direction finalized (exact model size: TBD based on benchmarks) |
-| **Tracking** | ByteTrack or BoT-SORT | Direction finalized (final choice: TBD based on campus data benchmarks) |
+| **Object Detection** | YOLO family (YOLOv8 pretrained COCO for demo; custom fine-tuning `[DEFERRED]`) | Direction finalized |
+| **Tracking** | Ultralytics built-in ByteTrack (demo); BoT-SORT `[DEFERRED]` | Direction finalized |
 | **Backend** | FastAPI | Finalized |
-| **Database** | SQLite (WAL mode) for prototyping; PostgreSQL migration path | Direction finalized |
+| **Database** | SQLite (WAL mode) for demo; PostgreSQL migration path `[DEFERRED]` | Direction finalized |
 | **Frontend** | Web app (React/Vue/Vanilla) | Direction finalized (specific framework: TBD) |
 | **Inter-Process Transport** | In-process queue / message broker | TBD |
 | **Evidence Storage** | File-system directory + database URI indexing | TBD |

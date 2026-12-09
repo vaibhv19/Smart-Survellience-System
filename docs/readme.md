@@ -2,6 +2,9 @@
 
 > [!IMPORTANT]
 > **Start Here (Top-Level Authority):** [DEMO_SCOPE.md](DEMO_SCOPE.md) — Defines the frozen **Solo Demo Build** scope and supersedes multi-team/full-scope specifications wherever they conflict.
+>
+> Solo demo build, see [DEMO_SCOPE.md](DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+> Active Solo Roadmap: [solo-demo-plan.md](04_IMPLEMENTATION_PLAN/solo-demo-plan.md).
 
 **Project:** AI-Based Surveillance Rule Violation Detection System for Educational Institutions
 **Team:** Solo B.Tech final-year demo build (originally documented for a 4-member team M1–M4)
@@ -24,10 +27,14 @@ This documentation suite:
 
 ```
 docs/
+├── DEMO_SCOPE.md                             # Top-level authority — solo demo scope
 ├── readme.md                                 # This file — master index
 ├── project-context.md                        # Project baseline and source of truth
 ├── final-project-audit.md                    # System readiness audit
 ├── documentation-syntax-audit.md             # Syntax and formatting audit report
+│
+├── _audit/                                   # Documentation consistency audit reports
+├── _archive/team-plan/                       # [DEFERRED] Archived 4-person timeline & M1–M4 phases
 │
 ├── 01_PROJECT_PLANNING/                      # Vision, scope, and tech stack
 │   ├── synopsis-document-index.md            # Guide for project synopsis documents
@@ -37,27 +44,22 @@ docs/
 │
 ├── 02_TECHNICAL_SPECIFICATIONS/              # Engineering contracts and schemas
 │   ├── module-interface-contract.md          # Data structures and formats between modules
-│   ├── dataset-and-data-plan.md              # Video sources, annotation, preprocessing
-│   ├── database-schema.md                    # Data models, migrations, indexes
+│   ├── dataset-and-data-plan.md              # [DEFERRED] Custom training dataset & annotation plan
+│   ├── database-schema.md                    # Data models, indexes
 │   ├── ai-tracking-rules-spec.md             # Zone definitions, violation rule logic
 │   ├── backend-api-spec.md                   # REST/WebSocket endpoints, auth
 │   ├── frontend-spec.md                      # UI pages, state management, alert UX
 │   └── evidence-alerting-spec.md             # Incident packet generation and clip storage
 │
-├── 03_WORK_SPLIT/                            # Module breakdown and deliverables
+├── 03_WORK_SPLIT/                            # [DEFERRED] 4-person module split (reference only)
 │   ├── team-responsibility.md                # RACI matrix and cross-cutting duties
 │   ├── m1-ai-detection.md                    # Detection — datasets, model, inference
 │   ├── m2-tracking-rules.md                  # Tracking — spatial/temporal rules
 │   ├── m3-frontend.md                        # Frontend — dashboard, alerts, analytics
 │   └── m4-integration-backend.md             # Backend — APIs, database, system glue
 │
-├── 04_IMPLEMENTATION_PLAN/                   # Execution roadmap and sprints
-│   ├── 00-master-timeline.md                 # Milestones, critical path, check-ins
-│   ├── cross-track-reconciliation.md         # Cross-module dependency tracking
-│   ├── M1_AI_DETECTION/                      # M1 phase-by-phase tasks
-│   ├── M2_TRACKING_RULES/                    # M2 phase-by-phase tasks
-│   ├── M3_FRONTEND/                          # M3 phase-by-phase tasks
-│   └── M4_INTEGRATION_BACKEND/               # M4 phase-by-phase tasks
+├── 04_IMPLEMENTATION_PLAN/                   # Solo demo execution roadmap
+│   └── solo-demo-plan.md                     # Milestones D0–D6 for solo demo build
 │
 ├── 05_TESTING_EVALUATION/                    # QA, benchmarking, academic evaluation
 │   ├── testing-plan.md                       # Unit, integration, E2E, regression tests
@@ -114,11 +116,11 @@ flowchart TD
     end
 
     subgraph Phase_4["Phase 4: Implementation Roadmaps"]
-        P3_B --> P4_A["04_IMPLEMENTATION_PLAN/00-master-timeline.md"]
+        P3_B --> P4_A["04_IMPLEMENTATION_PLAN/solo-demo-plan.md"]
         P3_C --> P4_A
         P3_D --> P4_A
         P3_E --> P4_A
-        P4_A --> P4_B["04_IMPLEMENTATION_PLAN/Module Breakdown Plans"]
+        P4_A --> P4_B["_archive/team-plan/ (4-Person Plans)"]
     end
 
     subgraph Phase_5["Phase 5: Verification & Quality Assurance"]
@@ -148,7 +150,8 @@ When documents conflict, these hold final authority:
 
 | Domain | Authoritative Document | Rule |
 |---|---|---|
-| **Project Baseline** | `project-context.md` | Master baseline for all project assumptions, pipeline, classes, roles, and constraints. |
+| **Demo Scope (Top Authority)** | `DEMO_SCOPE.md` | Master authority for the solo demo build; overrides full-team specs where scoped down. |
+| **Project Baseline** | `project-context.md` | Baseline assumptions, pipeline, and constraints. |
 | **System Scope** | `prd.md` | Defines what is in-scope and out-of-scope. No unapproved features. |
 | **Module Communication** | `module-interface-contract.md` | Exact field names, data types, coordinate systems, and transport formats. No unilateral changes. |
 | **System Design** | `system-architecture.md` | Pipeline flow, storage mechanisms, and execution environments. |

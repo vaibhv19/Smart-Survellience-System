@@ -1,5 +1,8 @@
 # M2 — Tracking / Behavior / Rule Engine Engineer: Scope
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](../DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Role:** Module 2 Engineer (Tracking / Behavior / Rule Engine)
 **Parent:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [ai-tracking-rules-spec.md](../02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md), [team-responsibility.md](team-responsibility.md)
 
@@ -27,7 +30,7 @@ M2 owns end-to-end:
 ## 3. Core Responsibilities
 
 ### 3.1 Multi-Object Tracking
-- Integrate ByteTrack/BoT-SORT with Kalman filtering for cross-frame identity continuity.
+- Demo uses Ultralytics built-in ByteTrack (`model.track(..., tracker="bytetrack.yaml")`); custom ByteTrack/Kalman/BoT-SORT implementation from scratch is `[DEFERRED]`.
 - Lifecycle: `NEW` → `TRACKED` → `LOST` (up to 30 frames for occlusion recovery) → `REMOVED`.
 - Maintain consistent anonymous numeric `track_id` integers.
 
@@ -53,12 +56,12 @@ Greedy, deterministic association logic:
 
 ### 4 Core Rules
 
-#### Rule 1: Smoking — HIGH
+#### Rule 1: Smoking — HIGH `[DEFERRED]`
 - **Inputs:** `person` tracks, `smoking_cue` detections.
 - **Logic:** Associate smoking cue with upper 60% of person (IoU ≥ 0.30); verify temporal persistence (≥3.0s, e.g., 60/90 frames); trigger HIGH severity event.
 - **FP Mitigation:** Multi-frame persistence rejects eating, drinking, hand gestures.
 
-#### Rule 2: Helmet Violation — HIGH
+#### Rule 2: Helmet Violation — HIGH `[DEFERRED / OPTIONAL — manual weights]`
 - **Inputs:** `person`, `motorcycle`, `helmet` tracks.
 - **Logic:** Person-motorcycle IoU ≥ 0.35 across ≥10 frames; check head region (top 25%); trigger if no helmet in ≥80% of frames over ≥1.0s.
 - **FP Mitigation:** Multi-frame verification handles turbans, hoodies.
@@ -73,7 +76,7 @@ Greedy, deterministic association logic:
 - **Logic:** Centroid in polygon + stationary ($V_{\text{scaled}} < 0.05$) → trigger when $T_{\text{dwell}} \ge 5.0$s.
 - **FP Mitigation:** Motion velocity gating excludes passing traffic; dwell ≥5.0s filters drop-offs.
 
-### Extension Framework
+### Extension Framework `[DEFERRED]`
 The rule engine supports extensible plug-ins (line crossing, crowd density, loitering) via the `BaseRuleEvaluator` interface.
 
 ---
@@ -160,11 +163,11 @@ M2 authors and maintains:
 
 ## 11. Success Criteria
 
-1. ByteTrack maintains consistent track IDs with minimal identity switching.
-2. All 4 core rules (Smoking, Helmet, Restricted-Area, No-Parking) evaluate accurately and emit validated `PotentialViolationEvent` events.
-3. Multi-frame persistence eliminates >80% of single-frame false alarms.
-4. Output conforms to Contract 5 with zero validation errors.
-5. `generate_mock_violation()` delivered to M4 on Day 1.
+1. Ultralytics ByteTrack maintains consistent track IDs across demo `.mp4` sequences.
+2. Demo rules (`RESTRICTED_AREA`, `NO_PARKING`, and optional `HELMET_VIOLATION` if weights supplied) evaluate accurately and emit validated `PotentialViolationEvent` payloads (`SMOKING` `[DEFERRED]`).
+3. Multi-frame dwell persistence (`>= 2.0s` restricted area, `>= 5.0s` no-parking) prevents single-frame false alarms in end-to-end demo.
+4. Output conforms to Contract 5 with zero validation errors and reaches backend alert queue within `<= 3.0s` alert latency.
+5. `generate_mock_violation()` available for isolated backend testing.
 
 ---
 

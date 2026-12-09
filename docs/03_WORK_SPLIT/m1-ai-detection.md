@@ -1,5 +1,8 @@
 # M1 — AI / Detection Engineer: Scope
 
+> [!NOTE]
+> Solo demo build, see [DEMO_SCOPE.md](../DEMO_SCOPE.md). Sections below describe the full-scope design; deferred items are marked [DEFERRED].
+
 **Role:** Module 1 Engineer (AI / Detection)
 **Parent:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [dataset-and-data-plan.md](../02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md), [team-responsibility.md](team-responsibility.md)
 
@@ -25,23 +28,23 @@ M1 owns end-to-end:
 
 ## 3. Core Responsibilities
 
-### 3.1 Dataset Preparation
+### 3.1 Dataset Preparation `[DEFERRED]`
 - Design ethical data collection across campus corridors, exam halls, gates, and labs.
 - Curate public datasets (COCO subsets, Open Images, Roboflow) to augment custom footage.
 - Maintain splits (70% train / 15% val / 15% test) partitioned by video session to prevent frame leakage.
 - Run automated quality scans: remove duplicates, corrupt files, invalid coordinates.
 
-### 3.2 Annotation & Classes
-Target classes with tight bounding boxes:
+### 3.2 Annotation & Classes `[DEFERRED for custom classes]`
+Demo uses pretrained COCO YOLOv8 (`person`, `motorcycle`, and `car`/`bus`/`truck` mapped to `vehicle`). Custom annotation classes:
 1. `person` — standing, seated, walking, riding
-2. `helmet` — protective motorcycle helmets on head
+2. `helmet` `[DEFERRED / OPTIONAL]` — protective motorcycle helmets on head
 3. `motorcycle` — two-wheeled motorized vehicles
 4. `vehicle` — cars, vans in parking/emergency zones
-5. `smoking_cue` / `cigarette` — handheld cigarette, vape, or localized smoke cues
+5. `smoking_cue` / `cigarette` `[DEFERRED]` — handheld cigarette, vape, or localized smoke cues
 
 All annotations in normalized YOLO format: `[class_id, x_center, y_center, width, height]`.
 
-### 3.3 Training & Optimization
+### 3.3 Training & Optimization `[DEFERRED]`
 - Fine-tune YOLO (baseline: YOLOv8s / YOLOv11s) on target hardware.
 - Augmentations: horizontal flips, HSV jitter, mosaic augmentation.
 - Benchmark latency; apply FP16 for ≥15 FPS on GPU.
@@ -135,11 +138,11 @@ M1 authors and maintains:
 
 ## 10. Success Criteria
 
-1. Detector reliably identifies all 5 target classes (`person`, `helmet`, `motorcycle`, `vehicle`, `smoking_cue`) in representative campus footage.
-2. Fine-tuned model achieves **≥70% mAP@50** across test sets.
-3. Inference wrapper runs at **≥15 FPS** on target GPU with zero memory leaks.
-4. Output strictly conforms to Contract 1 schema with zero coordinate violations.
-5. Comprehensive `model_metadata.json` delivered with precision, recall, and limitations.
+1. Pretrained COCO YOLOv8 detector reliably emits `person`, `motorcycle`, and `vehicle` detections on recorded `.mp4` demo footage (`smoking_cue` `[DEFERRED]`, `helmet` `[DEFERRED / OPTIONAL]`).
+2. Fine-tuned model achieves **≥70% mAP@50** across test sets `[DEFERRED]`.
+3. Inference wrapper runs crash-free end-to-end on local demo video inputs.
+4. Output strictly conforms to Contract 1 schema with zero coordinate violations (`[0.0, 1.0]`).
+5. Comprehensive `model_metadata.json` delivered with precision, recall, and limitations `[DEFERRED]`.
 
 ---
 
