@@ -36,6 +36,8 @@ from contracts.models import (
     TrackHistory,
     TrackState,
     TrackedBatch,
+    TrackedFrame,
+    TrackedObject,
     TrajectoryPoint,
 )
 
@@ -66,6 +68,8 @@ __all__ = [
     "TrackHistory",
     "TrackState",
     "TrackedBatch",
+    "TrackedFrame",
+    "TrackedObject",
     "TrajectoryPoint",
     "generate_mock_violation",
     "mock_clip_ready_message",

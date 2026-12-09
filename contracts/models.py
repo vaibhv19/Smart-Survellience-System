@@ -175,6 +175,45 @@ class TrackedBatch(ContractBaseModel):
     active_tracks: list[ActiveTrack] = Field(default_factory=list)
 
 
+class TrackedObject(ContractBaseModel):
+    """Normalized tracked object with foot-point anchor emitted by the D1 vision pipeline."""
+
+    track_id: int = Field(ge=1)
+    class_name: str
+    confidence: float = Field(ge=0.0, le=1.0)
+    bbox_normalized: BBoxNormalized
+    foot_point_normalized: PointNormalized
+    track_state: TrackState = TrackState.TRACKED
+    velocity_norm_per_sec: float = Field(default=0.0, ge=0.0)
+
+    @field_validator("class_name")
+    @classmethod
+    def check_class_name(cls, value: str) -> str:
+        return _validate_allowed_class_name(value)
+
+    @field_validator("bbox_normalized")
+    @classmethod
+    def check_bbox(cls, value: BBoxNormalized) -> BBoxNormalized:
+        return _validate_bbox_normalized(value)
+
+    @field_validator("foot_point_normalized")
+    @classmethod
+    def check_foot_point(cls, value: PointNormalized) -> PointNormalized:
+        return _validate_point_normalized(value)
+
+
+class TrackedFrame(ContractBaseModel):
+    """D1 frame-level output combining normalized tracked objects with video PTS metadata."""
+
+    schema_version: str = "1.0.0"
+    camera_id: str = Field(min_length=1)
+    frame_index: int = Field(ge=0)
+    pts_timestamp_ms: float = Field(ge=0.0)
+    native_resolution: Resolution
+    inference_ran: bool = True
+    tracked_objects: list[TrackedObject] = Field(default_factory=list)
+
+
 class TrajectoryPoint(ContractBaseModel):
     """Single historical sample in a track's rolling trajectory."""
 
