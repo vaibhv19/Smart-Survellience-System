@@ -43,6 +43,8 @@ class Settings:
     clip_pre_roll_seconds: float = 3.0
     clip_post_roll_seconds: float = 5.0
     ingest_cooldown_seconds: float = 30.0
+    auto_start_pipeline: bool = False
+    pipeline_loop_video: bool = True
     cors_origins: list[str] = field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
@@ -72,5 +74,7 @@ def get_settings(env_file: pathlib.Path | None = pathlib.Path(".env")) -> Settin
         clip_pre_roll_seconds=float(os.getenv("CLIP_PRE_ROLL_SECONDS", "3.0")),
         clip_post_roll_seconds=float(os.getenv("CLIP_POST_ROLL_SECONDS", "5.0")),
         ingest_cooldown_seconds=float(os.getenv("INGEST_COOLDOWN_SECONDS", "30.0")),
+        auto_start_pipeline=os.getenv("AUTO_START_PIPELINE", "false").lower() in ("1", "true", "yes"),
+        pipeline_loop_video=os.getenv("PIPELINE_LOOP_VIDEO", "true").lower() in ("1", "true", "yes"),
         cors_origins=cors_origins,
     )

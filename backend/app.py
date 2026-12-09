@@ -42,6 +42,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         with session_factory() as db:
             seed_database(db, resolved_settings, hash_password)
         ingestor.start()
+        if resolved_settings.auto_start_pipeline:
+            pipeline_runner.start(loop_video=resolved_settings.pipeline_loop_video)
         try:
             yield
         finally:
