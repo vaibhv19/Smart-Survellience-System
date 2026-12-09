@@ -36,6 +36,9 @@ storage/keyframes/*
 storage/clips/*
 !storage/clips/.gitkeep
 
+outputs/*
+!outputs/.gitkeep
+
 models/*
 !models/.gitkeep
 *.pt
