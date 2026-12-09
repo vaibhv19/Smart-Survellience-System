@@ -52,7 +52,7 @@
   2. **Dashboard / Live Alert Feed** (`/dashboard`) — summary KPIs + live WebSocket alert feed/toasts
   3. **Violations List with Filters** (`/incidents`) — paginated list filterable by `rule_type`, `review_status`, `severity`, `camera_id`
   4. **Violation Detail & Evidence Viewer** (`/incidents/:id`) — annotated keyframe, HTML5 H.264 video player, metadata, and human review actions (`CONFIRMED`, `DISMISSED`, `UNDER_INVESTIGATION`) with mandatory review notes
-- **Zone Configuration:** Zones and rule parameters are defined statically in `config/rules.yaml` (not drawn in the UI).
+- **Zone Configuration:** Zones and rule parameters are defined statically in `config/rules.yaml` (not drawn in the UI). Use the CLI helper `python scripts/pick_zone.py --video data/videos/<clip>.mp4` to click polygon vertices on frame 0 in an OpenCV window and press `Enter` to print normalized YAML vertices ready to paste into `config/rules.yaml`.
 
 ### 1.8 Single-Process Runtime Architecture
 - **Single Python process:** The video ingestion, Ultralytics YOLO+ByteTrack, and rule evaluation pipeline runs in a background thread inside the FastAPI process and pushes `PotentialViolationEvent` objects to FastAPI via a thread-safe queue.
