@@ -115,6 +115,7 @@ M2 doesn't need M1's trained model. Use this mock generator:
 def mock_detection_generator(num_frames=300):
     for i in range(num_frames):
         yield DetectionBatch(
+            schema_version="1.0.0",
             camera_id="MOCK_CAM",
             frame_index=i,
             pts_timestamp_ms=(i / 30.0) * 1000,
@@ -321,17 +322,19 @@ import uuid
 
 def generate_mock_violation(rule_type="RESTRICTED_AREA"):
     return PotentialViolationEvent(
-        event_id=str(uuid.uuid4()),
+        schema_version="1.0.0",
+        violation_id=f"viol_{uuid.uuid4()}",
         camera_id="TEST_CAM_01",
         rule_id="TEST_RULE_01",
         rule_type=rule_type,
         severity="HIGH",
+        review_status="PENDING_REVIEW",
         trigger_frame_index=150,
         trigger_pts_ms=5000.0,
         primary_track_id=42,
         confidence_score=0.88,
         spatial_context={"zone_id": "Z1", "trigger_point_normalized": [0.5, 0.5], "bounding_box_normalized": [0.4, 0.2, 0.6, 0.8]},
-        behavior_metadata={"dwell_time_seconds": 3.0, "associated_class": "none", "notes": "Mock event"}
+        behavior_metadata={"dwell_time_seconds": 2.0, "associated_class": "none", "associated_track_ids": [], "notes": "Mock event"}
     )
 ```
 
@@ -484,7 +487,7 @@ Registers recorded video files and camera specs.
   "camera_id": "CAM_CORRIDOR_01",
   "display_name": "Academic Block A - Floor 2 Corridor",
   "source_type": "RECORDED_FILE",
-  "source_path": "data/videos/corridor_test_01.mp4",
+  "source_uri": "data/videos/corridor_test_01.mp4",
   "native_fps": 30.0,
   "resolution": {"width": 1920, "height": 1080},
   "is_active": true
@@ -509,11 +512,11 @@ Enforces secure access to evidence files and review actions.
   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "token_type": "bearer",
   "expires_in_seconds": 28800,
-  "user_profile": {
+  "user": {
     "user_id": "usr_001",
     "username": "chief_proctor",
     "full_name": "Prof. R. K. Sharma",
-    "role": "ADMINISTRATOR"
+    "role": "ADMIN"
   }
 }
 ```

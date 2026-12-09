@@ -214,7 +214,7 @@ On completion, the system delivers:
 
 1. **4 Core Rules** running concurrently (Smoking, Helmet Violation, Restricted-Area Entry, No-Parking).
 2. **Multi-Video Processing** — Analyze multiple recorded feeds from different campus zones.
-3. **Full Evidence Packets** — Annotated keyframes + auto-generated video clips (~5–10 seconds).
+3. **Full Evidence Packets** — Annotated keyframes + auto-generated video clips (8 seconds: 3s pre-roll + 5s post-roll).
 4. **Full Dashboard:**
    - Incident feed with multi-criteria filtering (rule type, severity, date, status).
    - Synchronized evidence viewer (video + metadata + keyframe).
@@ -338,7 +338,7 @@ The system achieves final acceptance when:
 
 ## 24. Baseline Product Decisions
 
-1. **Core Rule Scope:** 4 mandatory rules — `SMOKING` (HIGH), `HELMET_VIOLATION` (HIGH), `RESTRICTED_AREA_ENTRY` (MEDIUM), `NO_PARKING` (LOW/MEDIUM).
+1. **Core Rule Scope:** 4 mandatory rules — `SMOKING` (HIGH), `HELMET_VIOLATION` (HIGH), `RESTRICTED_AREA` (MEDIUM), `NO_PARKING` (LOW/MEDIUM).
 2. **Video Ingestion:** Dual approach — pre-staged `.mp4` files in server directories (primary, reproducible for viva) + HTTP upload portal (`POST /api/v1/videos/upload`) in dashboard.
 3. **Evidence Buffer Durations:** Pre-roll $T_{\text{pre}} = 3.0\text{s}$, post-roll $T_{\text{post}} = 5.0\text{s}$ (8.0s total, 240 frames at 30 FPS). Configurable via environment variables.
 4. **Notifications:** In-app WebSocket alerts with real-time card updates and audio notifications. External delivery (SMS, email) deferred to Phase 2.

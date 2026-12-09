@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Prove the complete M1→M2 pipeline on recorded video: frame decode → YOLO detection → ByteTrack tracking → restricted-zone rule → `PotentialViolationPayload` emission. This is the M2 contribution to Milestone 1.
+Prove the complete M1→M2 pipeline on recorded video: frame decode → YOLO detection → ByteTrack tracking → restricted-zone rule → `PotentialViolationEvent` emission. This is the M2 contribution to Milestone 1.
 
 ---
 

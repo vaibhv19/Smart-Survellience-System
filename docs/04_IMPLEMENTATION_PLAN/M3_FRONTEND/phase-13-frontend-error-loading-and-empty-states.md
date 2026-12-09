@@ -18,7 +18,7 @@ Implement robust error boundaries, loading skeletons, empty state placeholders, 
 - [ ] 13.3: Empty state illustrations for zero-result views.
 - [ ] 13.4: Network error toast with retry button.
 - [ ] 13.5: WebSocket auto-reconnect with exponential backoff.
-- [ ] 13.6: On reconnect, call `GET /violations?status=PENDING_REVIEW` to reconcile missed alerts.
+- [ ] 13.6: On reconnect, call `GET /api/v1/violations?review_status=PENDING_REVIEW` to reconcile missed alerts.
 
 ---
 

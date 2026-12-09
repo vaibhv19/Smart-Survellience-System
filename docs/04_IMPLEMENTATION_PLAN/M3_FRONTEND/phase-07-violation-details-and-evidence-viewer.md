@@ -16,7 +16,7 @@ Build the detailed incident evidence viewer with side-by-side keyframe and HTML5
 
 - [ ] 7.1: Incident detail page at `/incidents/:id`.
 - [ ] 7.2: Fetch from `GET /api/v1/violations/{id}`.
-- [ ] 7.3: Display annotated keyframe image with bounding box overlay.
+- [ ] 7.3: Display server-annotated keyframe image.
 - [ ] 7.4: HTML5 `<video>` player for H.264 clip with scrub bar.
 - [ ] 7.5: Frame-stepping controls (±1 frame).
 - [ ] 7.6: Buffer banner when `clip_status === "PENDING"` → auto-mount on `CLIP_READY`.

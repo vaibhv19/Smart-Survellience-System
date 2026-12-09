@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Implement the login page, JWT token management, `AuthContext`, and role-based element visibility (`ADMIN`, `OPERATOR`, `AUDITOR`).
+Implement the login page, JWT token management, `AuthContext`, and role-based element visibility (`ADMIN`, `OPERATOR`).
 
 ---
 
@@ -19,7 +19,7 @@ Implement the login page, JWT token management, `AuthContext`, and role-based el
 - [ ] 3.3: Store JWT in `localStorage`; attach to all API requests via Axios interceptor.
 - [ ] 3.4: Create `AuthContext` and `useAuth()` hook.
 - [ ] 3.5: Implement `ProtectedRoute` wrapper — redirect unauthenticated users to login.
-- [ ] 3.6: Role-based visibility: hide admin-only elements for OPERATOR/AUDITOR roles.
+- [ ] 3.6: Role-based visibility: hide admin-only elements for OPERATOR role.
 - [ ] 3.7: Implement logout with token cleanup.
 
 ---

@@ -55,7 +55,7 @@ M4 (Vaibhav) owns end-to-end:
 ┌─────────────────────────────────────────────────────────────┐
 │                       INPUTS TO M4                          │
 ├─────────────────────────────────────────────────────────────┤
-│ 1. PotentialViolationPayload events (Contract 5) from M2    │
+│ 1. PotentialViolationEvent events (Contract 5) from M2      │
 │ 2. Raw video frame buffer slices from pipeline runner       │
 │ 3. Client REST requests and WebSocket connections from M3   │
 │ 4. Trained YOLO model weights & metadata from M1            │

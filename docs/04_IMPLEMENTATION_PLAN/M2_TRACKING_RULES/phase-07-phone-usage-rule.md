@@ -124,16 +124,16 @@ class PhoneUsageRule(BaseRule):
         if not raw_detections:
             return events
         phone_dets = [d for d in raw_detections if d.class_name == "phone"]
-        person_tracks = [t for t in active_tracks if t.class_name == "person" and t.state == "TRACKED"]
+        person_tracks = [t for t in active_tracks if t.class_name == "person" and t.track_state == "TRACKED"]
         
         currently_associated_tracks = set()
         
         for person in person_tracks:
             # If a monitoring zone is configured, ensure student is within zone
-            if self.zone_polygon and not point_in_polygon(person.centroid_norm, self.zone_polygon):
+            if self.zone_polygon and not point_in_polygon(person.centroid_normalized, self.zone_polygon):
                 continue
                 
-            px1, py1, px2, py2 = person.bbox_norm
+            px1, py1, px2, py2 = person.bbox_normalized
             upper_y2 = py1 + 0.60 * (py2 - py1)
             
             matched_phone = None
@@ -169,7 +169,7 @@ class PhoneUsageRule(BaseRule):
                                 spatial_context=SpatialContext(
                                     zone_id="EXAM_HALL_ZONE",
                                     trigger_point_normalized=[round(matched_phone.centroid_norm[0], 4), round(matched_phone.centroid_norm[1], 4)],
-                                    bounding_box_normalized=[round(x, 4) for x in person.bbox_norm]
+                                    bounding_box_normalized=[round(x, 4) for x in person.bbox_normalized]
                                 ),
                                 behavior_metadata=BehaviorMetadata(
                                     dwell_time_seconds=round(duration_s, 2),

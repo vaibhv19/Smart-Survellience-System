@@ -15,9 +15,9 @@ The purpose of this phase is to construct the violation rule for **Campus Two-Wh
 
 ## 3. Objective
 1. Implement `HelmetViolationRule` associating motorcycle tracks with rider tracks.
-2. Require primary entity association: rider lower body must overlap the motorcycle frame ($\text{IoU} \ge 0.30$).
+2. Require primary entity association: rider lower body must overlap the motorcycle frame ($\text{IoU} \ge 0.35$).
 3. Inspect the rider's top $25\%$ head region for helmet detection presence.
-4. If helmet detection is absent continuously for $\ge \tau_{\text{helmet}}$ (default 1.0s / 30 frames) while moving through the gate zone, declare a potential violation.
+4. If helmet detection is absent in $\ge 80\%$ of frames for $\ge \tau_{\text{helmet}}$ (default 1.0s / 30 frames) while moving through the gate zone, declare a potential violation.
 5. Emit canonical `PotentialViolationEvent` (`rule_type: "HELMET_VIOLATION"`, `severity: "HIGH"`) with motorcycle track ID and rider bounding box.
 
 ---
@@ -122,23 +122,23 @@ class HelmetViolationRule(BaseRule):
         camera_id: str = "CAM_DEFAULT"
     ) -> List[PotentialViolationEvent]:
         events: List[PotentialViolationEvent] = []
-        bikes = [t for t in active_tracks if t.class_name == "motorcycle" and t.state == "TRACKED"]
-        persons = [t for t in active_tracks if t.class_name == "person" and t.state == "TRACKED"]
+        bikes = [t for t in active_tracks if t.class_name == "motorcycle" and t.track_state == "TRACKED"]
+        persons = [t for t in active_tracks if t.class_name == "person" and t.track_state == "TRACKED"]
         helmets = [d for d in (raw_detections or []) if d.class_name == "helmet"]
         
         active_pairs = set()
         
         for bike in bikes:
             # Check if vehicle is in the gate roadway zone
-            if self.gate_zone and not point_in_polygon(bike.centroid_norm, self.gate_zone):
+            if self.gate_zone and not point_in_polygon(bike.centroid_normalized, self.gate_zone):
                 continue
                 
-            bx1, by1, bx2, by2 = bike.bbox_norm
+            bx1, by1, bx2, by2 = bike.bbox_normalized
             best_rider: Optional[STrack] = None
             best_overlap = 0.0
             
             for person in persons:
-                px1, py1, px2, py2 = person.bbox_norm
+                px1, py1, px2, py2 = person.bbox_normalized
                 inter_x = max(0.0, min(px2, bx2) - max(px1, bx1))
                 inter_y = max(0.0, min(py2, by2) - max(py1, by1))
                 overlap = inter_x * inter_y
@@ -151,7 +151,7 @@ class HelmetViolationRule(BaseRule):
                 active_pairs.add(pair_key)
                 
                 # Check rider head zone (top 25%)
-                rx1, ry1, rx2, ry2 = best_rider.bbox_norm
+                rx1, ry1, rx2, ry2 = best_rider.bbox_normalized
                 head_y2 = ry1 + 0.25 * (ry2 - ry1)
                 
                 helmet_present = False
@@ -188,8 +188,8 @@ class HelmetViolationRule(BaseRule):
                                     confidence_score=round(min(bike.confidence, best_rider.confidence), 4),
                                     spatial_context=SpatialContext(
                                         zone_id="MAIN_GATE_ROADWAY",
-                                        trigger_point_normalized=[round(best_rider.centroid_norm[0], 4), round(best_rider.centroid_norm[1], 4)],
-                                        bounding_box_normalized=[round(x, 4) for x in best_rider.bbox_norm]
+                                        trigger_point_normalized=[round(best_rider.centroid_normalized[0], 4), round(best_rider.centroid_normalized[1], 4)],
+                                        bounding_box_normalized=[round(x, 4) for x in best_rider.bbox_normalized]
                                     ),
                                     behavior_metadata=BehaviorMetadata(
                                         dwell_time_seconds=round(duration_s, 2),
@@ -288,4 +288,4 @@ pytest services/tracking/tests/test_helmet_rule.py -v
 ---
 
 ## 23. Definition of Done
-Phase 08 is complete when `test_helmet_rule.py` passes all unit tests, confirming accurate discrimination between helmeted riders and unhelmeted violators.
+Phase 08 (alternative numbering, superseded by Phase 07) is complete when `test_helmet_rule.py` passes all unit tests, confirming accurate discrimination between helmeted riders and unhelmeted riders.

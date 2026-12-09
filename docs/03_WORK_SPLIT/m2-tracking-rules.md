@@ -19,7 +19,7 @@ M2 owns end-to-end:
 - Multi-class entity association (person↔smoking_cue, rider↔motorcycle↔helmet, vehicle↔parking zone).
 - Spatial analysis: Point-in-Polygon and tripwire line crossing.
 - Temporal persistence state machines ($T_{\text{dwell}}$ timers, $M$-of-$N$ filters) using Video PTS.
-- Campus Rule Engine and event formulation emitting validated `PotentialViolationPayload` events.
+- Campus Rule Engine and event formulation emitting validated `PotentialViolationEvent` events.
 - Mock violation generator for M4 parallel development.
 
 ---
@@ -38,7 +38,7 @@ M2 owns end-to-end:
 
 ### 3.3 Object Association
 Greedy, deterministic association logic:
-- **Person↔Smoking Cue:** `smoking_cue` centroid in upper 40% of person box, highest IoU wins.
+- **Person↔Smoking Cue:** `smoking_cue` centroid in upper 60% of person box, highest IoU wins.
 - **Rider↔Motorcycle↔Helmet:** Person-motorcycle IoU ≥ 0.35 across ≥10 frames; check top 25% of rider box for helmet absence.
 - **Vehicle↔Parking Zone:** Ground footprint centroids correlated with no-parking polygons.
 
@@ -55,12 +55,12 @@ Greedy, deterministic association logic:
 
 #### Rule 1: Smoking — HIGH
 - **Inputs:** `person` tracks, `smoking_cue` detections.
-- **Logic:** Associate smoking cue with upper 40% of person (IoU ≥ 0.30); verify $M$-of-$N$ persistence (≥12/20 frames ≈ 1.5s); trigger HIGH severity event.
+- **Logic:** Associate smoking cue with upper 60% of person (IoU ≥ 0.30); verify temporal persistence (≥3.0s, e.g., 60/90 frames); trigger HIGH severity event.
 - **FP Mitigation:** Multi-frame persistence rejects eating, drinking, hand gestures.
 
 #### Rule 2: Helmet Violation — HIGH
 - **Inputs:** `person`, `motorcycle`, `helmet` tracks.
-- **Logic:** Person-motorcycle IoU ≥ 0.35 across ≥20 frames; check head region (top 25%); trigger if no helmet in ≥80% of frames.
+- **Logic:** Person-motorcycle IoU ≥ 0.35 across ≥10 frames; check head region (top 25%); trigger if no helmet in ≥80% of frames over ≥1.0s.
 - **FP Mitigation:** Multi-frame verification handles turbans, hoodies.
 
 #### Rule 3: Restricted-Area Entry — MEDIUM
@@ -70,8 +70,8 @@ Greedy, deterministic association logic:
 
 #### Rule 4: No-Parking — LOW/MEDIUM
 - **Inputs:** `vehicle`/`motorcycle` tracks, parking polygon.
-- **Logic:** Centroid in polygon + stationary ($V_{\text{scaled}} < 0.05$) → trigger when $T_{\text{dwell}} \ge 10.0$s.
-- **FP Mitigation:** Motion velocity gating excludes passing traffic; dwell ≥10s filters drop-offs.
+- **Logic:** Centroid in polygon + stationary ($V_{\text{scaled}} < 0.05$) → trigger when $T_{\text{dwell}} \ge 5.0$s.
+- **FP Mitigation:** Motion velocity gating excludes passing traffic; dwell ≥5.0s filters drop-offs.
 
 ### Extension Framework
 The rule engine supports extensible plug-ins (line crossing, crowd density, loitering) via the `BaseRuleEvaluator` interface.
@@ -95,7 +95,7 @@ The rule engine supports extensible plug-ins (line crossing, crowd density, loit
 ┌─────────────────────────────────────────────────────────────┐
 │                      OUTPUTS FROM M2                        │
 ├─────────────────────────────────────────────────────────────┤
-│ 1. PotentialViolationPayload events (Contract 5) to M4      │
+│ 1. PotentialViolationEvent events (Contract 5) to M4          │
 │ 2. Active track telemetry & visualization coordinates       │
 │ 3. Mock violation generator (generate_mock_violation)       │
 └─────────────────────────────────────────────────────────────┘
@@ -134,7 +134,7 @@ The rule engine supports extensible plug-ins (line crossing, crowd density, loit
 - Handles detector drops via Kalman prediction.
 
 ### With M4 (Backend — Vaibhav)
-- **Produces:** Contract 5 (`PotentialViolationPayload` via Pydantic).
+- **Produces:** Contract 5 (`PotentialViolationEvent` via Pydantic).
 - M4 must not alter rule logic, severity, or confidence. M4 provides the ingestion queue, cooldown deduplication, DB persistence, and evidence compilation.
 - **Mock:** `generate_mock_violation()` for M4 parallel development.
 
@@ -161,7 +161,7 @@ M2 authors and maintains:
 ## 11. Success Criteria
 
 1. ByteTrack maintains consistent track IDs with minimal identity switching.
-2. All 4 core rules (Smoking, Helmet, Restricted-Area, No-Parking) evaluate accurately and emit validated `PotentialViolationPayload` events.
+2. All 4 core rules (Smoking, Helmet, Restricted-Area, No-Parking) evaluate accurately and emit validated `PotentialViolationEvent` events.
 3. Multi-frame persistence eliminates >80% of single-frame false alarms.
 4. Output conforms to Contract 5 with zero validation errors.
 5. `generate_mock_violation()` delivered to M4 on Day 1.
@@ -174,5 +174,5 @@ M2 authors and maintains:
 |---|---|---|
 | Identity switching | Students crossing paths in crowded corridor | Tune ByteTrack thresholds; Kalman velocity matching; zone-based fallback |
 | Alert flooding | Track lingering inside restricted room | Cooldown state machine latching track in `IN_COOLDOWN` until zone exit |
-| Smoking false positive | Eating or resting chin on hand | $M$-of-$N$ persistence (≥12/20 frames) + mandatory human review |
-| No-Parking false positive | Brief passenger drop-off | Dwell threshold ≥10s + motion velocity gating |
+| Smoking false positive | Eating or resting chin on hand | Multi-frame persistence (≥3.0s) + mandatory human review |
+| No-Parking false positive | Brief passenger drop-off | Dwell threshold ≥5.0s + motion velocity gating |

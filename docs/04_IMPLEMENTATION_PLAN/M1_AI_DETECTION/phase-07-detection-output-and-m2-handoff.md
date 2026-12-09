@@ -25,7 +25,7 @@ Establish the formal, frozen interface between M1's detector and M2's tracker. M
 ## Tasks
 
 - [ ] 7.1: Author `ai/src/adapter.py` — production `DetectionAdapter`.
-- [ ] 7.2: Implement PTS formula: $\text{pts\_ms} = (\text{frame\_index} / \text{fps}) \times 1000$.
+- [ ] 7.2: Implement PTS formula: $\text{pts\_timestamp\_ms} = (\text{frame\_index} / \text{fps}) \times 1000$.
 - [ ] 7.3: Implement `mock_detection_generator()` in `ai/src/utils/mock_generator.py`.
 - [ ] 7.4: Export 300 frames of real detections as `benchmark_detections.json`.
 - [ ] 7.5: Author `tests/integration/test_m1_m2_handoff.py`.
@@ -45,7 +45,7 @@ class DetectionAdapter:
                       pts_timestamp_ms: float) -> DetectionBatch:
         """Contract 1 compliant output. No PyTorch tensors cross this boundary."""
 
-def mock_detection_generator(num_frames=300, camera_id="CAM_TEST_01"):
+def mock_detection_generator(num_frames=300, camera_id="MOCK_CAM"):
     """Yields realistic synthetic DetectionBatch objects for M2 development."""
 ```
 

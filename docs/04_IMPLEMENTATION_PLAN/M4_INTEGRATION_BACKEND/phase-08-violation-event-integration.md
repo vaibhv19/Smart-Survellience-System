@@ -7,7 +7,7 @@
 ---
 
 ## Purpose
-Ingest `PotentialViolationPayload` events from M2, enforce 30s cooldown deduplication, persist to database, and broadcast WebSocket alerts.
+Ingest `PotentialViolationEvent` events from M2, enforce 30s cooldown deduplication, persist to database, and broadcast WebSocket alerts.
 
 ## Tasks
 - [ ] 8.1: Implement `ViolationIngestionService` consuming Contract 5 events.

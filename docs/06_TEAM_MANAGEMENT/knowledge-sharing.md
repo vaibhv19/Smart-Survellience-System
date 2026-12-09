@@ -22,7 +22,7 @@ Every team member must fluently explain:
 |---|---|
 | **7-Tier Pipeline** | Acquisition → Processing → Detection → Tracking → Rules → Persistence → UI |
 | **4 Core Violations** | Smoking, Helmet Violation, Restricted-Area Entry, No-Parking |
-| **Contract-Driven Design** | Pydantic schemas, normalized coords [0.0, 1.0], `DetectionBatch`, `PotentialViolationPayload` |
+| **Contract-Driven Design** | Pydantic schemas, normalized coords [0.0, 1.0], `DetectionBatch`, `PotentialViolationEvent` |
 | **Evidence Lifecycle** | Phase 1: WebSocket + JPEG keyframe; Phase 2: Async FFmpeg H.264 clip |
 | **Human Review** | All detections are PENDING_REVIEW → human confirms/dismisses → audit log |
 | **Technology Stack** | YOLOv8, ByteTrack, FastAPI, SQLite WAL, React 18, Vite |
@@ -39,7 +39,7 @@ Every team member must fluently explain:
 
 ### M2 (Tracking / Rules)
 - ByteTrack algorithm, Kalman filter 8-state vector
-- Track lifecycle (TENTATIVE → CONFIRMED → LOST → DELETED)
+- Track lifecycle (NEW → TRACKED → LOST → REMOVED)
 - Rule implementations: PIP, dwell timers, M-of-N, association strategies
 - `BaseRule` abstraction and `RuleEngine` orchestrator
 

@@ -10,9 +10,9 @@ Build the video file reader thread, frame generator, and FPS throttling for the 
 
 ## Tasks
 - [ ] 7.1: Implement `VideoReader` class using OpenCV `cv2.VideoCapture`.
-- [ ] 7.2: Frame generator yielding `(frame, frame_index, pts_ms)` tuples.
+- [ ] 7.2: Frame generator yielding `(frame, frame_index, pts_timestamp_ms)` tuples.
 - [ ] 7.3: FPS throttling to match target processing rate.
-- [ ] 7.4: Rolling frame buffer (circular buffer, ~300 frames) for evidence extraction.
+- [ ] 7.4: Rolling frame buffer (circular buffer, ~240 frames for 8s clip at 30 FPS) for evidence extraction.
 - [ ] 7.5: Graceful handling of video end, corrupt frames, resolution changes.
 
 ## Acceptance Criteria

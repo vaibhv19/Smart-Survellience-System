@@ -48,7 +48,7 @@ sequenceDiagram
 1. M2 detects persistence thresholds reached at frame $F$.
 2. Exact raw frame $F$ retrieved from pipeline buffer.
 3. Bounding boxes, track IDs, and polygon outlines rendered onto a copy using OpenCV.
-4. Saved to `storage/keyframes/KEY_<event_id>.jpg`.
+4. Saved to `storage/keyframes/KEY_<violation_id>.jpg`.
 5. DB record created with `clip_status = "PENDING"`.
 6. WebSocket broadcasts `NEW_INCIDENT` with keyframe URL.
 7. **Latency target:** Dashboard displays alert within ≤1.0 second of trigger.
@@ -63,7 +63,7 @@ sequenceDiagram
    - Codec: `H.264 (libx264)`
    - Pixel format: `yuv420p` (universal browser standard)
    - FastStart: `-movflags +faststart` (instant web streaming)
-4. Saved to `storage/clips/CLIP_<event_id>.mp4`.
+4. Saved to `storage/clips/CLIP_<violation_id>.mp4`.
 5. DB updated to `clip_status = "READY"`.
 6. WebSocket broadcasts `CLIP_READY` → dashboard enables video playback.
 

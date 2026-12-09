@@ -42,7 +42,7 @@ Every PR must satisfy ALL of the following before merging to `develop`:
 
 ### M2 (Tracking / Rules)
 - [ ] No YOLO/PyTorch imports in M2 codebase.
-- [ ] `PotentialViolationPayload` conforms to Contract 5.
+- [ ] `PotentialViolationEvent` conforms to Contract 5.
 - [ ] Track ID consistency verified across 300-frame test.
 - [ ] Cooldown deduplication unit tested.
 
@@ -55,7 +55,7 @@ Every PR must satisfy ALL of the following before merging to `develop`:
 ### M4 (Backend / Integration)
 - [ ] API endpoints return correct HTTP status codes.
 - [ ] DB operations use WAL mode — verified.
-- [ ] WebSocket messages conform to Contract 6 schema.
+- [ ] WebSocket messages conform to Contract 7 schema.
 - [ ] Evidence files are valid (JPEG renders, H.264 plays).
 
 ---

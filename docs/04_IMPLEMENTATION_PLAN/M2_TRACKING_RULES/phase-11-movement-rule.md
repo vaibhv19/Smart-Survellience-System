@@ -1,4 +1,7 @@
-# Phase 11: Rule 06 — Rapid Movement and Potential Running in Sensitive Zones
+# Phase 11: Optional Extension — Rapid Movement and Potential Running in Sensitive Zones
+
+> [!NOTE]
+> **Scope Notice:** High-Speed Movement (`HIGH_SPEED_MOVEMENT`) is a modular post-core extension (`ai-tracking-rules-spec.md` §4), not one of the 4 core violations.
 
 ## 1. Phase Title
 **Phase 11: Rule 06 Implementation — Image-Space Motion Kinematics, Trajectory Smoothing, and Potential Rapid Movement Detection**
@@ -101,10 +104,10 @@ class RapidMovementRule(BaseRule):
         events: List[PotentialViolationEvent] = []
         
         for track in active_tracks:
-            if track.class_name != "person" or track.state != "TRACKED":
+            if track.class_name != "person" or track.track_state != "TRACKED":
                 continue
                 
-            if self.polygon and not point_in_polygon(track.centroid_norm, self.polygon):
+            if self.polygon and not point_in_polygon(track.centroid_normalized, self.polygon):
                 self.active_speeders.pop(track.track_id, None)
                 continue
                 
@@ -146,7 +149,7 @@ class RapidMovementRule(BaseRule):
                                     spatial_context=SpatialContext(
                                         zone_id=self.zone_id,
                                         trigger_point_normalized=[round(p_curr[0], 4), round(p_curr[1], 4)],
-                                        bounding_box_normalized=[round(x, 4) for x in track.bbox_norm]
+                                        bounding_box_normalized=[round(x, 4) for x in track.bbox_normalized]
                                     ),
                                     behavior_metadata=BehaviorMetadata(
                                         dwell_time_seconds=round(dur_s, 2),
@@ -221,7 +224,7 @@ pytest services/tracking/tests/test_movement_rule.py -v
 ---
 
 ## 19. What This Phase Unblocks
-- **Completes Core Rule Set:** All six institutional surveillance rules are now fully implemented.
+- **Completes Optional Extension Rules:** Extends the 4 core surveillance rules with modular kinematics analysis.
 
 ---
 

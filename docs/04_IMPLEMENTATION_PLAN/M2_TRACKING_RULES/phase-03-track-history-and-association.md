@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Maintain rolling trajectory histories per track and implement multi-class entity association logic. Rules need historical context (was the person inside the zone for 3 seconds?) and entity relationships (is this person riding that motorcycle?).
+Maintain rolling trajectory histories per track and implement multi-class entity association logic. Rules need historical context (was the person inside the zone for 2.0 seconds?) and entity relationships (is this person riding that motorcycle?).
 
 ---
 
@@ -18,7 +18,7 @@ Maintain rolling trajectory histories per track and implement multi-class entity
 2. Store `(x_norm, y_norm, pts_timestamp_ms)` tuples.
 3. Compute smoothed velocity over 15-frame rolling window.
 4. Implement greedy association strategies:
-   - **Person↔Smoking Cue:** Cue centroid in upper 40% of person box, IoU ≥ 0.30.
+   - **Person↔Smoking Cue:** Cue centroid in upper 60% of person box, IoU ≥ 0.30.
    - **Rider↔Motorcycle↔Helmet:** Person-motorcycle IoU ≥ 0.35 over ≥10 frames; check top 25% for helmet.
    - **Vehicle↔Parking Zone:** Ground footprint centroid vs. polygon.
 

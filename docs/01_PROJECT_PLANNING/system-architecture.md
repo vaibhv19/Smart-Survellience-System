@@ -94,7 +94,7 @@ flowchart TD
         UI_STORE --> DASH["Operator Alert Dashboard: Live Alert Cards & Table"]
         DASH --> EV_VIEW["Evidence Inspection View: Keyframe & HTML5 Video Player"]
         EV_VIEW --> REVIEW_ACT["Human Triage Action Bar: Approve / Dismiss / Notes"]
-        REVIEW_ACT -->|"PATCH /api/v1/incidents/review"| API
+        REVIEW_ACT -->|"PATCH /api/v1/violations/{id}/review"| API
         DASH --> ZONE_UI["Zone / Polygon Drawing Tool: Canvas Polygon Editor"]
         ZONE_UI -->|"POST /api/v1/rules/zones"| API
     end
@@ -127,14 +127,14 @@ flowchart TD
 ### 5.4 Multi-Object Tracking Layer
 - **Job:** Associate detections across frames to maintain consistent identities. Assign persistent `track_id` values. Manage states (New, Tracked, Lost, Removed). Handle occlusions.
 - **Input:** `DetectionBatch` from M1 + frame metadata.
-- **Output:** `TrackedBatch`: `[track_id, class_id, [x1, y1, x2, y2], velocity_vector, track_state]`.
+- **Output:** `TrackedBatch`: `[track_id, class_name, track_state, confidence, bbox_normalized, centroid_normalized, velocity_norm_per_sec]`.
 - **Deps:** ByteTrack/BoT-SORT, NumPy, SciPy (Kalman Filter).
 - **Owner:** M2 (internal).
 
 ### 5.5 Track History Buffer
 - **Job:** Maintain a rolling temporal window (last $K = 90$ frames ≈ 3 seconds at 30 FPS) of trajectory coordinates, centroid history, and bounding box scale per active track. Auto-purges terminated tracks.
 - **Input:** `TrackedBatch` each frame.
-- **Output:** `TrajectoryHistory(track_id, points=[(x, y, t_ms), ...], smoothed_velocity)`.
+- **Output:** `TrackHistory(track_id, class_name, first_seen_ms, last_seen_ms, total_frames_active, trajectory)`.
 - **Owner:** M2 (internal). Exposes queries to Spatial/Temporal/Association modules.
 
 ### 5.6 Object Association Module
@@ -187,7 +187,7 @@ flowchart TD
 ### 5.11 Potential Violation Event Generation
 - **Job:** Assemble the complete incident metadata packet — unique UUID, camera ID, rule category, track IDs, bounding boxes, spatial coordinates, confidence, and trigger timestamp.
 - **Input:** `RuleMatchSignal` + contextual data from M2.
-- **Output:** Validated `PotentialViolationPayload` (Pydantic schema).
+- **Output:** Validated `PotentialViolationEvent` (Pydantic schema).
 - **Owner:** M2. **Primary contract boundary (M2 → M4):** Dispatched via thread-safe `asyncio.Queue`.
 
 ### 5.12 Evidence Generation Subsystem
@@ -195,7 +195,7 @@ flowchart TD
   - **Keyframe:** Extract trigger frame, render bounding boxes and zone overlays, save as `.jpg`.
   - **Video Clip:** Extract rolling frame buffer (default: 3s pre + 5s post = 8s clip).
   - **Encoding:** Transcode via FFmpeg with H.264 for native HTML5 `<video>` playback.
-- **Input:** `PotentialViolationPayload` + raw frame buffer.
+- **Input:** `PotentialViolationEvent` + raw frame buffer.
 - **Output:** `storage/keyframes/KEY_<id>.jpg` and `storage/clips/CLIP_<id>.mp4` + URI paths.
 - **Deps:** OpenCV (`cv2.imwrite`), FFmpeg.
 - **Owner:** M4 (with M2 coordination on frame buffer access).
@@ -227,7 +227,7 @@ flowchart TD
   - Side-by-side keyframe + embedded HTML5 video player.
   - Incident details: camera, timestamp, rule type, confidence, track ID.
   - Review actions: update status (Confirmed / Dismissed / Under Investigation) + review notes.
-- **Output:** `PATCH /api/v1/incidents/{id}/review`.
+- **Output:** `PATCH /api/v1/violations/{id}/review`.
 - **Owner:** M3.
 
 ---
@@ -257,14 +257,14 @@ flowchart TD
 {
   "rule_config_id": "RC_RESTRICTED_SERVER_01",
   "camera_id": "CAM_CORRIDOR_01",
-  "rule_type": "RESTRICTED_AREA_ENTRY",
+  "rule_type": "RESTRICTED_AREA",
   "target_class": "person",
   "geometry": {
-    "type": "POLYGON",
-    "coordinates": [[320, 240], [580, 240], [580, 720], [320, 720]]
+    "geometry_type": "POLYGON",
+    "vertices_normalized": [[0.25, 0.30], [0.45, 0.30], [0.45, 0.75], [0.25, 0.75]]
   },
   "parameters": {
-    "dwell_time_threshold_seconds": 2.5,
+    "dwell_time_seconds": 2.0,
     "cooldown_seconds": 30.0
   },
   "is_enabled": true
@@ -293,21 +293,21 @@ sequenceDiagram
     YOLO->>Track: DetectionBatch([bboxes, class_ids, confs])
     Track->>Rules: TrackedBatch([track_ids, trajectories, associations])
     Note over Rules: Evaluates Spatial Containment & Temporal Persistence
-    Rules->>Evid: PotentialViolationPayload(event_id, rule_type, track_id)
+    Rules->>Evid: PotentialViolationEvent(violation_id, rule_type, track_id)
     Evid->>Evid: Render Keyframe (.jpg) & Transcode Buffer Clip (.mp4 via FFmpeg)
-    Evid->>DB: Store Incident Record(event_id, metadata, media_uris)
-    DB->>UI: WebSocket Broadcast: NEW_VIOLATION(payload)
+    Evid->>DB: Store Incident Record(violation_id, metadata, media_uris)
+    DB->>UI: WebSocket Broadcast: NEW_INCIDENT(payload)
     UI->>UI: Increment Alert Badge & Render Alert Card
     Admin->>UI: Clicks Alert Card, Opens Evidence Viewer
-    UI->>DB: GET /api/v1/incidents/{id} & Stream Video Clip
+    UI->>DB: GET /api/v1/violations/{id} & Stream Video Clip
     Admin->>UI: Submits Triage Decision (Status: Confirmed, Note: "Verified")
-    UI->>DB: PATCH /api/v1/incidents/{id}/review
+    UI->>DB: PATCH /api/v1/violations/{id}/review
     DB-->>UI: 200 OK (Audit Log Saved)
 ```
 
 ### 7.2 Configuration Flow
 1. Admin draws a polygon over a camera reference frame in the M3 frontend.
-2. M3 sends `POST /api/v1/cameras/{id}/zones` with polygon vertices.
+2. M3 sends `POST /api/v1/rules/zones` with polygon vertices.
 3. M4 validates vertex bounds, saves to DB, and publishes a config reload event.
 4. M2 reloads the zone registry into its Spatial Analysis module without restarting.
 
@@ -345,7 +345,7 @@ sequenceDiagram
 │  - Entity Association (Person-Smoking, Rider-Helmet)     │
 │  - Rule Engine & Potential Violation Event Generation    │
 └────────────────────────────┬─────────────────────────────┘
-                             │ PotentialViolationPayload
+                             │ PotentialViolationEvent
                              ▼
 ┌──────────────────────────────────────────────────────────┐
 │            Module 4: Integration & Backend (Vaibhav)      │
@@ -381,7 +381,7 @@ sequenceDiagram
 ## 11. Scalability (Academic Scope)
 
 - **Frame Processing Stride:** Configurable frame skipping (e.g., every 2nd or 3rd frame for YOLO while interpolating tracker state) for real-time speed on consumer GPUs.
-- **In-Memory Frame Buffer:** Fixed-size circular buffer (`collections.deque(maxlen=300)`) holds recent frames for instant evidence clip extraction without disk thrashing.
+- **In-Memory Frame Buffer:** Fixed-size circular buffer (`collections.deque(maxlen=240)`) holds recent frames (8s at 30 FPS) for instant evidence clip extraction without disk thrashing.
 - **Zero-Broker Concurrency:** Python's native `asyncio` + `threading` provides sufficient throughput for recorded multi-video feeds without external broker (RabbitMQ/Redis) overhead.
 
 ---
@@ -423,6 +423,6 @@ This validates all three contract boundaries (M1→M2, M2→M4, M4→M3) in the 
    - *Why:* Eliminates FFmpeg install failures across Windows dev laptops while ensuring H.264 MP4 for HTML5 playback.
 
 3. **Coordinate Normalization:**
-   - *Decision:* Hybrid normalization architecture.
-   - *How:* M1 outputs raw pixel coordinates (simplifies detector metrics and bounding box drawing). M2's Input Adapter converts to normalized $[0.0, 1.0]$ space ($x_{\text{norm}} = x / W$). All zone polygons, tripwires, and downstream metadata operate in normalized space.
+   - *Decision:* Normalized $[0.0, 1.0]$ contract boundary.
+   - *How:* M1 converts detections to normalized $[0.0, 1.0]$ space ($x_{\text{norm}} = x / W$) in its Contract 1 output adapter, and M2 validates bounds. All zone polygons, tripwires, and downstream metadata operate in normalized space.
    - *Why:* Decouples zone geometry and UI drawing from camera resolution changes and display scaling.

@@ -36,7 +36,7 @@ docs/
 │   ├── ai-tracking-rules-spec.md                           [4 Core Rule Heuristics]
 │   ├── backend-api-spec.md                                 [13 REST & WS Endpoints]
 │   ├── frontend-spec.md                                    [8 Screen Layouts]
-│   └── evidence-alerting-spec.md                           [Keyframe & 10s Clip Specs]
+│   └── evidence-alerting-spec.md                           [Keyframe & 8s Clip Specs]
 ├── 03_WORK_SPLIT/
 │   ├── team-responsibility.md                              [RACI Matrix]
 │   ├── m1-ai-detection.md — m4-integration-backend.md      [Per-Module Scope]
@@ -83,8 +83,8 @@ Every engineer knows:
 | **H** | Backend | **READY** | FastAPI with router-service-repository pattern, event queues, and background clipping workers. |
 | **I** | Database | **READY** | SQLAlchemy 2.0 + SQLite WAL with indexes, constraints, and audit logging. |
 | **J** | Frontend | **READY** | React 18 SPA with typed mock server, 8 views, non-punitive UI cues, and HTML5 canvas zone editor. |
-| **K** | Evidence | **READY** | Two-phase delivery: JPEG keyframe in ≤200ms + async 10s MP4 H.264 clip via FFmpeg. |
-| **L** | Authentication | **READY** | JWT Bearer tokens with bcrypt hashing; server-side RBAC (`ADMIN`, `OPERATOR`, `AUDITOR`). |
+| **K** | Evidence | **READY** | Two-phase delivery: JPEG keyframe in ≤200ms + async 8s MP4 H.264 clip via FFmpeg. |
+| **L** | Authentication | **READY** | JWT Bearer tokens with bcrypt hashing; server-side RBAC (`ADMIN`, `OPERATOR`). |
 | **M** | Privacy | **READY** | Anonymous track IDs only. No facial recognition. Configurable evidence retention. |
 | **N** | Testing | **READY** | 4-level test strategy: unit, contract integration, E2E, and failure injection. |
 | **O** | Evaluation | **READY** | AI metrics separated from system engineering and operational KPIs. |
@@ -131,8 +131,8 @@ Every engineer knows:
 
 Contracts 1–8 from `module-interface-contract.md` were cross-checked across all tracks:
 
-- **Contract 1 (DetectionBatch):** Normalized box coordinates $[y_{min}, x_{min}, y_{max}, x_{max}] \in [0.0, 1.0]$, presentation timestamps (`pts_ms`), and monotonic frame indexing. No PyTorch tensor leakage into M2.
-- **Contract 5 (PotentialViolationPayload):** Exact fields match (`violation_id`, `camera_id`, `rule_type`, `severity`, `review_status="PENDING_REVIEW"`, etc.). M4 applies 30-second cooldown per entity.
+- **Contract 1 (DetectionBatch):** Normalized box coordinates $[x_1, y_1, x_2, y_2] \in [0.0, 1.0]$, presentation timestamps (`pts_timestamp_ms`), and monotonic frame indexing. No PyTorch tensor leakage into M2.
+- **Contract 5 (PotentialViolationEvent):** Exact fields match (`violation_id`, `camera_id`, `rule_type`, `severity`, `review_status="PENDING_REVIEW"`, etc.). M4 applies 30-second cooldown per entity.
 - **Contracts 6 & 7 (REST & WebSocket):** 13 endpoints match M3 service calls. HTTP 206 Partial Content enables frame-accurate video scrubbing.
 - **Contract 8 (Human Review):** `PATCH /api/v1/violations/{id}/review` transitions status and creates an immutable audit log row.
 
@@ -153,7 +153,7 @@ Contracts 1–8 from `module-interface-contract.md` were cross-checked across al
 - **14 phases** covering ByteTrack, trajectory management ($K=90$), spatial math, all 4 core rules, rule orchestrator, and stress testing.
 - **Tracking:** ByteTrack with 8-state Kalman filtering and motion-based Hungarian association (no GPU Re-ID network).
 - **Geometry:** Ray-Casting PIP for arbitrary polygons. Bounding box correlation links smoking cues to person upper body and helmets to riders.
-- **Dwell Timers:** No single-frame triggers — ≥2.0s for restricted zone, ≥12/20 frames for smoking, ≥1.0s for helmet, ≥10.0s for no-parking.
+- **Dwell Timers:** No single-frame triggers — ≥2.0s for restricted zone, ≥3.0s for smoking, ≥1.0s for helmet, ≥5.0s for no-parking.
 - **No-Parking Realism:** Uses ground-contact anchor point $[(x_1+x_2)/2, y_2]$ and smoothed pixel velocity ($V < 0.05$) inside the parking polygon.
 
 ---
@@ -181,7 +181,7 @@ Cross-check of `database-schema.md`, `backend-api-spec.md`, and frontend mocks c
 
 - **Canonical Term:** `rule_type` used everywhere (never `violation_type`).
 - **Statuses:** `"PENDING_REVIEW"`, `"CONFIRMED"`, `"DISMISSED"`.
-- **Severities:** `"LOW"`, `"MEDIUM"`, `"HIGH"`, `"CRITICAL"`.
+- **Severities:** `"LOW"`, `"MEDIUM"`, `"HIGH"`.
 - **Confidence:** `confidence_score` = violation event certainty; `confidence` = bounding box certainty.
 - **Media Paths:** DB stores relative paths; API returns full URL endpoints.
 
@@ -198,12 +198,12 @@ Cross-check of `database-schema.md`, `backend-api-spec.md`, and frontend mocks c
 | Track | Persistent multi-frame trajectory | `track_id` / `primary_track_id` (Integer) |
 | Potential Violation | AI-flagged rule breach needing review | `review_status = "PENDING_REVIEW"` |
 | Violation | Formally recorded incident | `violation_id` (UUIDv4 String) |
-| Evidence | JPEG keyframe + 10s MP4 clip | `keyframe_url`, `clip_url` (HTTP 206) |
+| Evidence | JPEG keyframe + 8s MP4 clip | `keyframe_url`, `clip_url` (HTTP 206) |
 | Rule | Campus policy constraint | `rule_id` (String), `rule_type` (Enum) |
-| Severity | Priority indicator | `severity` (`LOW`/`MEDIUM`/`HIGH`/`CRITICAL`) |
+| Severity | Priority indicator | `severity` (`LOW`/`MEDIUM`/`HIGH`) |
 | Status | Human review outcome | `review_status` (`PENDING_REVIEW`/`CONFIRMED`/`DISMISSED`) |
 | User | Authorized operator | `user_id` (Integer), `username` (String) |
-| Role | Access control tier | `role` (`ADMIN`/`OPERATOR`/`AUDITOR`) |
+| Role | Access control tier | `role` (`ADMIN`/`OPERATOR`) |
 | Timestamp | Time reference | Video: `trigger_pts_ms`; DB: `created_at` (UTC ISO-8601) |
 
 ---
@@ -213,7 +213,7 @@ Cross-check of `database-schema.md`, `backend-api-spec.md`, and frontend mocks c
 - **Zero facial recognition** or biometric profiling.
 - **Anonymous tracking** — temporary integer IDs that reset per video session.
 - **Retention policy** — configurable 30–90 days with automated cleanup.
-- **Evidence integrity** — JPEG keyframe captures the exact trigger moment; 10s MP4 clip provides context (−3s pre to +7s post).
+- **Evidence integrity** — JPEG keyframe captures the exact trigger moment; 8s MP4 clip provides context (−3s pre to +5s post).
 
 ---
 
@@ -222,9 +222,8 @@ Cross-check of `database-schema.md`, `backend-api-spec.md`, and frontend mocks c
 - **Security:** Cryptographically signed JWT tokens with bcrypt password hashing.
 - **Server-Side Enforcement:** RBAC enforced at FastAPI dependency level (`Depends(require_role)`). Frontend role checks are presentational only.
 - **Roles:**
-  - `Admin` — Full permissions (user management, camera registration, rule config, review).
-  - `Operator` — Monitoring, alert triage, incident review.
-  - `Auditor` — Read-only access to history, audit logs, analytics.
+  - `ADMIN` — Full permissions (user management, camera registration, rule config, review).
+  - `OPERATOR` — Monitoring, alert triage, incident review.
 
 ---
 

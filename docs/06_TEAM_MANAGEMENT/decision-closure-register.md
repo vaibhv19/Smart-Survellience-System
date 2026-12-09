@@ -77,10 +77,10 @@ This register is the authoritative inventory of all technical, architectural, an
 | **DEC-08** | Component Styling | Cat C | **TailwindCSS + Lucide Icons** | Lightweight, utility-first styling; clean custom color tokens. | M3 (`frontend-spec.md`) |
 | **DEC-09** | Frontend Unit Testing | Cat B | **Vitest + React Testing Library** | Shares Vite config directly without Babel complexity. | M3 (`tech-stack.md`) |
 | **DEC-10** | Concurrency & Execution Model | Cat C | **Single-Process + Worker Thread** | OpenCV, M1, and M2 run in worker thread; thread-safe `asyncio.Queue` to FastAPI. No Redis needed. | M4 (`system-architecture.md`) |
-| **DEC-11** | Coordinate System Standard | Cat B | **Normalized $[0.0, 1.0]$** | Resolution independence across UI and backend; M2 adapter converts M1 pixel boxes. | All (`module-interface-contract.md`) |
+| **DEC-11** | Coordinate System Standard | Cat B | **Normalized $[0.0, 1.0]$** | Resolution independence across UI and backend; M1 emits normalized boxes and M2 validates bounds. | All (`module-interface-contract.md`) |
 | **DEC-12** | Bounding Box Format | Cat C | **`[x1, y1, x2, y2]`** (corners) | Directly matches OpenCV and ByteTrack; avoids redundant center-to-corner math. | M1, M2, M4 (`module-interface-contract.md`) |
 | **DEC-13** | Video Clip Transcoding | Cat C | **System FFmpeg with `imageio-ffmpeg` Fallback** | Runs system FFmpeg if on PATH; falls back to bundled Python binary if missing. | M4 (`system-architecture.md`) |
-| **DEC-14** | Violation Default Thresholds | Cat C | **Frozen Baseline Defaults** (DB Configurable) | Smoking: $\ge 12/20$ frames; Helmet: $\ge 1.0$s; Zone: $\ge 2.0$s; Parking: $\ge 10.0$s. | M2, M4 (`ai-tracking-rules-spec.md`) |
+| **DEC-14** | Violation Default Thresholds | Cat C | **Frozen Baseline Defaults** (DB Configurable) | Smoking: $\ge 3.0$s (60/90 frames); Helmet: $\ge 1.0$s; Zone: $\ge 2.0$s; Parking: $\ge 5.0$s. | M2, M4 (`ai-tracking-rules-spec.md`) |
 | **DEC-15** | Evidence Buffer Duration | Cat C | **3s Pre-Roll + 5s Post-Roll** (8s total) | Fits within 240 frames (~250MB downscaled in RAM); prevents laptop memory exhaustion. | M4 (`evidence-alerting-spec.md`) |
 | **DEC-16** | Alert Channels Scope | Cat C | **WebSocket + Audio Chime + Navbar Badge** | Offline-safe in examination room; eliminates external SMS/SMTP failure risks. | M3, M4 (`prd.md`) |
 | **DEC-17** | Video Ingestion Delivery | Cat C | **Pre-Staged Server MP4 + UI Web Upload** | Guarantees deterministic, reproducible runs during viva without physical CCTV. | M4, M3 (`prd.md`) |
@@ -88,7 +88,7 @@ This register is the authoritative inventory of all technical, architectural, an
 | **DEC-19** | Dense Track Association | Cat C | **Greedy Nearest-Centroid (IoU $\ge 0.25$)** | Fast ($\le 1$ms), deterministic, avoids complex multi-hypothesis graphs. | M2 (`ai-tracking-rules-spec.md`) |
 | **DEC-20** | Database Migrations | Cat C | **Alembic + `seed.py` Fallback** | Standard schema migrations; fallback initializes fresh databases cleanly. | M4 (`database-schema.md`) |
 | **DEC-21** | Video Dataset Scope | Cat C | **30–45 Mins Total (200–300 Keyframes)** | Feasible annotation workload for 4-person team across 4 core scenarios. | M1 (`dataset-and-data-plan.md`) |
-| **DEC-22** | Smoking Detection Threshold | Cat C | **Conf $\ge 0.35$ + Upper 40% Body + $\ge 12/20$ Frames** | Balances recall for small cigarette cues while filtering single-frame false positives. | M1, M2 (`ai-tracking-rules-spec.md`) |
+| **DEC-22** | Smoking Detection Threshold | Cat C | **Conf $\ge 0.35$ + Upper 60% Body + $\ge 3.0$s (60/90 Frames)** | Balances recall for small cigarette cues while filtering single-frame false positives. | M1, M2 (`ai-tracking-rules-spec.md`) |
 | **DEC-23** | Deployment Environment | Cat C | **Local Virtualenv + Vite Dev Server** | Simple local setup; optional Docker Compose provided for packaging. | All (`tech-stack.md`) |
 | **DEC-24** | Automated Face Blurring | Cat D | **Deferred to Phase 2 (Non-Blocking)** | Heavy per-frame overhead; documented as future privacy roadmap item. | M4 (`prd.md`, `evidence-alerting-spec.md`) |
 | **DEC-25** | Pillion Helmet Tracking | Cat D | **Deferred to Phase 2 (Non-Blocking)** | Focus on primary driver; 3D multi-rider occlusion is non-core. | M2 (`ai-tracking-rules-spec.md`) |
@@ -104,7 +104,7 @@ This register is the authoritative inventory of all technical, architectural, an
 |---|---|---|---|---|
 | **CONTR-01** | Rule count discrepancy (4 vs 6 core rules) | `prd.md` vs `project-context.md` vs M2 Phases | Exactly **4 rules** are core evaluation deliverables. Rules 5 & 6 are modular extensions. | `ai-tracking-rules-spec.md`, `cross-track-reconciliation.md` |
 | **CONTR-02** | Technology status ("Provisional" vs "Confirmed") | `technical-decision-log.md` vs `tech-stack.md` | Marked all accepted ADRs (YOLOv8, ByteTrack, SQLite, React 18) as **Confirmed Decisions**. | `technical-decision-log.md` |
-| **CONTR-03** | Pixel vs Normalized coordinate standard | `system-architecture.md` vs `module-interface-contract.md` | **Hybrid Standard:** M1 outputs pixel boxes; M2 adapter converts to normalized $[0.0, 1.0]$ for zones, contracts, and UI. | `module-interface-contract.md` (ADR-008) |
+| **CONTR-03** | Pixel vs Normalized coordinate standard | `system-architecture.md` vs `module-interface-contract.md` | **Normalized Contract:** M1 emits normalized $[0.0, 1.0]$ boxes per Contract 1; M2 adapter validates bounds for zones, contracts, and UI. | `module-interface-contract.md` (ADR-008) |
 | **CONTR-04** | Evidence clip buffer duration disparity | `prd.md` (5s+5s) vs `evidence-alerting-spec.md` (3s+5s) | Standardized on **3.0s pre-roll + 5.0s post-roll** (8.0s total) for RAM efficiency. | `evidence-alerting-spec.md` (ADR-004) |
 | **CONTR-05** | Video stream authentication in browser | `backend-api-spec.md` vs `frontend-spec.md` | Authorized via **query token** (`?token=...`) so native HTML5 `<video>` tags can play clips. | `backend-api-spec.md` |
 

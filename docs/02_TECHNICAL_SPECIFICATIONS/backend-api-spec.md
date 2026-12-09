@@ -123,7 +123,7 @@ Get full details and evidence links for a single violation.
     "trigger_pts_ms": 7000.0,
     "spatial_context": {
       "zone_id": "ZONE_SERVER_ROOM",
-      "bounding_box": [0.38, 0.31, 0.44, 0.67]
+      "bounding_box_normalized": [0.38, 0.31, 0.44, 0.67]
     },
     "behavior_metadata": {
       "dwell_time_seconds": 2.5,
@@ -187,7 +187,7 @@ Create or update a virtual polygon zone or tripwire.
     "rule_type": "RESTRICTED_AREA",
     "target_class": "person",
     "geometry": {
-      "type": "POLYGON",
+      "geometry_type": "POLYGON",
       "vertices_normalized": [[0.30, 0.20], [0.55, 0.20], [0.55, 0.80], [0.30, 0.80]]
     },
     "parameters": {
@@ -231,13 +231,13 @@ Aggregated KPIs for the dashboard header cards.
 
 Two options for connecting M2's rule engine output to M4's backend:
 
-1. **In-Memory Queue (Recommended Default):** M2 pushes `PotentialViolationPayload` to an `asyncio.Queue` consumed by M4's background worker inside the unified process.
+1. **In-Memory Queue (Recommended Default):** M2 pushes `PotentialViolationEvent` to an `asyncio.Queue` consumed by M4's background worker inside the unified process.
 
 2. **Local HTTP Endpoint (Decoupled Mode):**
    - **Endpoint:** `POST /api/v1/internal/events`
    - **Auth:** `X-Internal-Token: <SECRET_KEY>` header
    - **Body:** Conforms to Contract 5 from [module-interface-contract.md](file:///d:/Work/Projects----Academic/Smart%20Survellience%20System/docs/02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md)
-   - **Response (202):** `{"status": "QUEUED", "event_id": "evt_b8c73d9e"}`
+   - **Response (202):** `{"status": "QUEUED", "violation_id": "viol_b8c73d9e"}`
 
 ---
 

@@ -45,7 +45,7 @@ To ensure defects are isolated to their originating subsystem before polluting t
 
 ### 2.3 Level 3: Integration Test
 - **Definition:** Tests the live data exchange and communication protocol between two adjacent modules across a defined contract boundary.
-- **Examples:** M1 `DetectionAdapter` passing `DetectionBatch` in-memory to M2 `DetectionInputAdapter` (Contract 1); M2 dispatching `PotentialViolationPayload` to M4 event ingestion queue (Contract 5); M3 Axios client fetching incidents from M4 FastAPI REST API (Contract 6).
+- **Examples:** M1 `DetectionAdapter` passing `DetectionBatch` in-memory to M2 `DetectionInputAdapter` (Contract 1); M2 dispatching `PotentialViolationEvent` to M4 event ingestion queue (Contract 5); M3 Axios client fetching incidents from M4 FastAPI REST API (Contract 7).
 
 ### 2.4 Level 4: End-to-End (E2E) Test
 - **Definition:** Tests the unbroken multi-threaded pipeline from raw video input decoding through perception, tracking, rule evaluation, event generation, video evidence clipping, database persistence, real-time WebSocket alert dispatch, and UI rendering.
@@ -53,7 +53,7 @@ To ensure defects are isolated to their originating subsystem before polluting t
 
 ### 2.5 Level 5: Acceptance Test
 - **Definition:** Validates that the fully assembled system satisfies the operational requirements, human review workflows, and ethical non-punitive safeguards defined in the project PRD.
-- **Examples:** An authorized proctor logs into the dashboard, inspects flagged potential violations, reviews the 10-second video evidence clip, inputs mandatory review notes, and marks the incident `CONFIRMED` or `DISMISSED`.
+- **Examples:** An authorized proctor logs into the dashboard, inspects flagged potential violations, reviews the 8-second video evidence clip, inputs mandatory review notes, and marks the incident `CONFIRMED` or `DISMISSED`.
 
 ---
 
@@ -104,18 +104,18 @@ The team creates and maintains a local library of standard benchmark video clips
 | Clip Identifier | Scenario Description | Primary Target Evaluation | Duration |
 |---|---|---|---|
 | `normal_walking_01.mp4` | Students walking down corridor during passing period; normal speed, no restricted zones entered. | Negative control; validates zero false positive alerts. | 30s |
-| `smoking_area_01.mp4` | Individual holding cigarette / smoking cue in hand-to-mouth gesture in restricted perimeter. | Validates Rule 01 (Smoking) upper-body spatial association and temporal persistence ($\ge 12/20$ frames). | 25s |
+| `smoking_area_01.mp4` | Individual holding cigarette / smoking cue in hand-to-mouth gesture in restricted perimeter. | Validates Rule 01 (Smoking) upper-body spatial association and temporal persistence ($\ge 3.0\text{s}$, 60/90 frames). | 25s |
 | `helmet_gate_pos_01.mp4` | Two-wheeler enters campus gate; rider is wearing standard safety helmet. | Validates helmet detection and negative violation outcome (compliant). | 15s |
 | `helmet_gate_neg_01.mp4` | Two-wheeler enters campus gate; rider is bareheaded (no helmet). | Validates Rule 02 (Helmet Violation) rider-motorcycle-helmet association at $\ge 1.0\text{s}$. | 15s |
 | `corridor_test_01.mp4` | Single student walks down hallway, enters marked server room polygon, and stays stationary. | Validates Rule 03 (Restricted-Area Entry) polygon containment trigger at $\ge 2.0\text{s}$. | 20s |
-| `driveway_parking_01.mp4` | Vehicle enters designated red-curb drop-off zone and remains stationary ($V < 0.05$). | Validates Rule 04 (No-Parking) bottom-center zone anchor and dwell timer ($\ge 10.0\text{s}$). | 30s |
+| `driveway_parking_01.mp4` | Vehicle enters designated red-curb drop-off zone and remains stationary ($V < 0.05$). | Validates Rule 04 (No-Parking) bottom-center zone anchor and dwell timer ($\ge 5.0\text{s}$). | 30s |
 | `occlusion_stress_01.mp4` | Two students cross paths; one completely occludes the other for 15 frames. | Validates ByteTrack Kalman coasting and track ID preservation. | 20s |
 | `lighting_stress_01.mp4` | Corridor with sudden overhead lighting switch or strong evening backlighting. | Validates detector robustness and confidence calibration under glare/shadows. | 30s |
 
 ### 5.2 Synthetic Unit Fixtures
 To test downstream modules without video decoding overhead, the following mock fixtures are committed to the codebase under `tests/fixtures/`:
 1. `mock_detections_corridor.json`: Monotonically timestamped bounding boxes conforming to Contract 1 (`DetectionBatch`).
-2. `mock_potential_violation.json`: Validated incident event payload conforming to Contract 5 (`PotentialViolationPayload`).
+2. `mock_potential_violation.json`: Validated incident event payload conforming to Contract 5 (`PotentialViolationEvent`).
 3. `mock_zones_config.json`: Standard normalized polygon vertices for test cameras (`CAM_01` server room, `CAM_DRIVEWAY_01` parking zone).
 
 ### 5.3 Privacy & Data Governance During Testing
@@ -141,9 +141,9 @@ Unit tests run in seconds and provide the first line of defense against logic bu
 - `test_point_in_polygon_exterior()`: Tests points clearly outside the polygon bounds; asserts result is `False`.
 - `test_point_in_polygon_edge_and_vertex()`: Tests boundary conditions (coordinates precisely on polygon edges or vertices); verifies deterministic ray-crossing handling.
 - `test_dwell_time_accumulation()`: Simulates 60 frames at 30 FPS inside a zone; verifies dwell timer registers exactly $2.0\text{s}$.
-- `test_spatial_association_smoking_cue()`: Tests bounding box spatial containment between person upper-body bounding box $[x_1, y_1, x_2, y_1 + 0.4(y_2 - y_1)]$ and detected smoking cue (`cigarette`/`smoking_cue`); validates correlation and persistence accumulation ($\ge 12/20$ frames).
+- `test_spatial_association_smoking_cue()`: Tests bounding box spatial containment between person upper-body bounding box $[x_1, y_1, x_2, y_1 + 0.6(y_2 - y_1)]$ and detected smoking cue (`cigarette`/`smoking_cue`); validates correlation and persistence accumulation ($\ge 3.0\text{s}$, 60/90 frames).
 - `test_spatial_association_helmet_rider()`: Tests bounding box overlap calculation between motorcycle, rider person track, and head helmet bounding box; validates compliant vs. non-compliant state classification.
-- `test_no_parking_ground_contact_anchor()`: Tests vehicle ground-contact anchor point $[(x_1+x_2)/2, y_2]$ containment within parking restriction polygon and velocity thresholding ($V_{\text{scaled}} < 0.05$) across a 10.0s dwell window.
+- `test_no_parking_ground_contact_anchor()`: Tests vehicle ground-contact anchor point $[(x_1+x_2)/2, y_2]$ containment within parking restriction polygon and velocity thresholding ($V_{\text{scaled}} < 0.05$) across a 5.0s dwell window.
 
 ### 6.3 M3: Frontend Component Unit Tests (`frontend/tests/unit/`)
 - `test_badge_color_mapping()`: Asserts `StatusBadge` renders yellow for `PENDING_REVIEW`, red for `CONFIRMED`, and green for `DISMISSED`.
@@ -173,7 +173,7 @@ python scripts/test_m1_perception_standalone.py --weights models/yolov8n.pt --so
 ```bash
 python scripts/test_m2_rules_standalone.py --detections tests/fixtures/mock_detections_corridor.json --rules-config config/rules.json
 ```
-- **Assertions:** Ingests serialized detection batch, initializes ByteTrack tracker, assigns persistent track IDs, accumulates zone dwell times, and outputs a valid `PotentialViolationPayload` when dwell threshold is exceeded.
+- **Assertions:** Ingests serialized detection batch, initializes ByteTrack tracker, assigns persistent track IDs, accumulates zone dwell times, and outputs a valid `PotentialViolationEvent` when dwell threshold is exceeded.
 
 ### 7.3 M3 Frontend Mock Dashboard Test
 ```bash
@@ -194,23 +194,23 @@ pytest backend/tests/test_backend_standalone.py -v
 Integration tests verify that data passed between modules adheres strictly to [Module Interface Contract (`module-interface-contract.md`)](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md):
 
 ```
-[M1: DetectionBatch] ────▶ [M2: Tracking & Rules] ────▶ [M4: PotentialViolationPayload]
+[M1: DetectionBatch] ────▶ [M2: Tracking & Rules] ────▶ [M4: PotentialViolationEvent]
     (Contract 1)                                            (Contract 5)
                                                                  │
                                                                  ▼
 [M3: Review Action] ◀──── [M3: REST & WebSockets] ◀─── [M4: Backend Ingestion]
-    (Contract 8)             (Contracts 6 & 7)
+    (Contract 7)                (Contract 7)
 ```
 
 ### 8.1 Integration Test Matrix
 
 | Test ID | Contract Interface | Sender | Receiver | Test Methodology & Verification Criteria |
 |---|---|---|---|---|
-| **INT-01** | Contract 1: `DetectionBatch` | M1 `DetectionAdapter` | M2 `DetectionInputAdapter` | In-memory stream of 300 frames. Asserts zero NumPy tensor leakage, bounding boxes correctly clamped to $[0.0, 1.0]$, and valid presentation timestamps (`pts_ms`). |
-| **INT-02** | Contract 5: `PotentialViolationPayload` | M2 `RuleEngine` | M4 `EventIngestionService` | M2 fires violation event; M4 validates Pydantic schema, applies cooldown check, commits violation record, and triggers evidence capture within $\le 50\text{ms}$. |
-| **INT-03** | Contract 6: REST API Schemas | M4 FastAPI Endpoints | M3 Axios Client | Automated schema validation testing all 13 REST endpoints. Verifies response JSON models match TypeScript DTO interfaces in `frontend/src/types/api.ts`. |
+| **INT-01** | Contract 1: `DetectionBatch` | M1 `DetectionAdapter` | M2 `DetectionInputAdapter` | In-memory stream of 300 frames. Asserts zero NumPy tensor leakage, bounding boxes correctly clamped to $[0.0, 1.0]$, and valid presentation timestamps (`pts_timestamp_ms`). |
+| **INT-02** | Contract 5: `PotentialViolationEvent` | M2 `RuleEngine` | M4 `EventIngestionService` | M2 fires violation event; M4 validates Pydantic schema, applies cooldown check, commits violation record, and triggers evidence capture within $\le 50\text{ms}$. |
+| **INT-03** | Contract 7: REST API Schemas | M4 FastAPI Endpoints | M3 Axios Client | Automated schema validation testing all REST endpoints. Verifies response JSON models match TypeScript DTO interfaces in `frontend/src/types/api.ts`. |
 | **INT-04** | Contract 7: WebSocket Alert Stream | M4 WebSocket Broadcast | M3 `useAlertWebSocket` Hook | M4 publishes `NEW_INCIDENT` packet to `/ws/alerts`; M3 receives payload and triggers visual alert toast within $\le 500\text{ms}$ without page refresh. |
-| **INT-05** | Contract 8: Human Review Audit | M3 Adjudication Modal | M4 Review Endpoint | M3 sends `PATCH /api/v1/violations/{id}/review` with status `CONFIRMED` and mandatory notes; M4 updates record, appends audit log, and increments analytics counter. |
+| **INT-05** | Contract 7: Human Review Audit | M3 Adjudication Modal | M4 Review Endpoint | M3 sends `PATCH /api/v1/violations/{id}/review` with status `CONFIRMED` and mandatory notes; M4 updates record, appends audit log, and increments analytics counter. |
 
 ---
 
@@ -234,10 +234,10 @@ EntityTrack (persistent track_id = 1, trajectory history buffer)
 Zone Containment Verified -> Dwell Time >= 2.0s Threshold Reached
          │
          ▼ (M2 Serialization)
-PotentialViolationPayload (status = PENDING_REVIEW, rule_id = "RULE_RESTRICTED_ZONE")
+PotentialViolationEvent (review_status = PENDING_REVIEW, rule_type = "RESTRICTED_AREA")
          │
          ▼ (M4 System Ingestion & Asynchronous Worker)
-Database Record Created (id = 1) -> Keyframe Captured -> FFmpeg Extracts 10s MP4 Clip
+Database Record Created (violation_id = UUID) -> Keyframe Captured -> FFmpeg Extracts 8s MP4 Clip
          │
          ▼ (M4 WebSocket Service)
 Broadcast 'NEW_INCIDENT' over /ws/alerts
@@ -246,7 +246,7 @@ Broadcast 'NEW_INCIDENT' over /ws/alerts
 Real-time Alert Banner Pops Up -> Operator Clicks 'Inspect'
          │
          ▼ (M3 Evidence Viewer)
-Synchronized Keyframe & 10s MP4 Video Scrubbing Player
+Synchronized Keyframe & 8s MP4 Video Scrubbing Player
          │
          ▼ (M3 Human Review Action)
 Proctor selects 'CONFIRMED', enters "Unauthorized access to server room", clicks Submit
@@ -259,7 +259,7 @@ Violation status updated to 'CONFIRMED' -> Review audit log persisted -> Analyti
 1. Continuous pipeline execution completes without unhandled exceptions, memory crashes, or thread deadlocks.
 2. System produces exactly one violation event when the student dwells inside the restricted polygon for $\ge 2.0\text{s}$.
 3. Evidence JPEG keyframe is successfully captured and served via `/api/v1/evidence/keyframes/{filename}`.
-4. 10-second H.264 MP4 evidence clip ($-3\text{s}$ to $+7\text{s}$) is generated, stored, and streams smoothly with byte-range headers.
+4. 8-second H.264 MP4 evidence clip ($-3\text{s}$ to $+5\text{s}$) is generated, stored, and streams smoothly with byte-range headers.
 5. Real-time WebSocket notification displays on the frontend within $\le 3.0\text{s}$ of physical dwell condition satisfaction.
 6. The human proctor successfully reviews the incident and transitions status to `CONFIRMED`.
 
@@ -277,11 +277,11 @@ For each of the four core surveillance rules, four concrete operational cases mu
 ```
 
 ### 10.1 Rule 01: Smoking (`SMOKING` — HIGH Severity)
-- **Target Policy:** Detects cigarette or active smoking cue associated with a person's upper body / head region with $M$-of-$N$ persistence ($\ge 12/20$ frames) for campus fire safety and smoke-free policy enforcement.
+- **Target Policy:** Detects cigarette or active smoking cue associated with a person's upper body / head region with temporal persistence ($\ge 3.0\text{s}$, e.g., 60/90 frames) for campus fire safety and smoke-free policy enforcement.
 - **Test Scenarios:**
   - *Normal Case:* Individual walking or standing with hands at their side or in pockets. (Expected: Zero events).
-  - *Violation Case:* Individual brings cigarette/smoking cue to mouth region and maintains posture for $\ge 12/20$ frames. (Expected: Spatial association links cue to person upper 40% bounding box; HIGH severity violation emitted with keyframe and 10s video clip).
-  - *Borderline Case:* Brief flicker of small object in hand for 3 frames ($<12/20$ frames threshold). (Expected: Temporal persistence filter suppresses alert; zero events emitted).
+  - *Violation Case:* Individual brings cigarette/smoking cue to mouth region and maintains posture for $\ge 3.0\text{s}$ (60/90 frames). (Expected: Spatial association links cue to person upper 60% bounding box; HIGH severity violation emitted with keyframe and 8s video clip).
+  - *Borderline Case:* Brief flicker of small object in hand for 3 frames ($<3.0\text{s}$ threshold). (Expected: Temporal persistence filter suppresses alert; zero events emitted).
   - *False-Positive Test:* Person holding a pen, eating a snack, or holding a water bottle near mouth. (Expected: Negative detector suppression and mandatory human review workflow prevent false disciplinary action).
 
 ### 10.2 Rule 02: Helmet Violation (`HELMET_VIOLATION` — HIGH Severity)
@@ -301,11 +301,11 @@ For each of the four core surveillance rules, four concrete operational cases mu
   - *False-Positive Test:* Student walks past the outside edge of the polygon glass wall; shadow projects into the polygon. (Expected: Bottom-center centroid $(x_{mid}, y_{max})$ is outside polygon; zero events emitted).
 
 ### 10.4 Rule 04: No-Parking (`NO_PARKING` — LOW/MEDIUM Severity)
-- **Target Policy:** Detects stationary vehicles inside designated no-parking zones, emergency access corridors, or drop-off curb areas for $\ge 10.0\text{s}$.
+- **Target Policy:** Detects stationary vehicles inside designated no-parking zones, emergency access corridors, or drop-off curb areas for $\ge 5.0\text{s}$.
 - **Test Scenarios:**
   - *Normal Case:* Vehicle drives through no-parking lane without stopping ($V > 0.05$). (Expected: Moving track resets dwell timer; zero events).
-  - *Violation Case:* Vehicle stops in red-curb drop-off zone and remains stationary ($V_{\text{scaled}} < 0.05$) for $12.0\text{s}$. (Expected: Ground-contact anchor $[(x_1+x_2)/2, y_2]$ verified inside polygon; violation emitted at $t = 10.0\text{s}$).
-  - *Borderline Case:* Vehicle slows down momentarily for 4 seconds to yield to pedestrians, then continues moving. (Expected: Dwell time $<10.0\text{s}$; timer resets upon motion; zero events emitted).
+  - *Violation Case:* Vehicle stops in red-curb drop-off zone and remains stationary ($V_{\text{scaled}} < 0.05$) for $7.0\text{s}$. (Expected: Ground-contact anchor $[(x_1+x_2)/2, y_2]$ verified inside polygon; violation emitted at $t = 5.0\text{s}$).
+  - *Borderline Case:* Vehicle slows down momentarily for 3 seconds to yield to pedestrians, then continues moving. (Expected: Dwell time $<5.0\text{s}$; timer resets upon motion; zero events emitted).
   - *False-Positive Test:* Pedestrian walking across no-parking zone. (Expected: Class filtering restricts rule strictly to `vehicle`/`car`/`truck`/`motorcycle`; zero events emitted).
 
 ---
@@ -314,7 +314,7 @@ For each of the four core surveillance rules, four concrete operational cases mu
 
 ### 11.1 REST API & WebSocket Testing (`backend/tests/api/`)
 - **HTTP Status Code Verification:** Verifies correct response codes across all endpoints: `200 OK`, `201 Created`, `206 Partial Content`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, and `422 Unprocessable Entity`.
-- **Pagination & Query Filters:** Tests `/api/v1/violations` with query parameters `?camera_id=CAM_01&rule_type=RESTRICTED_ZONE&status=PENDING_REVIEW&page=1&limit=20`. Asserts paginated envelope matches schema.
+- **Pagination & Query Filters:** Tests `/api/v1/violations` with query parameters `?camera_id=CAM_01&rule_type=RESTRICTED_AREA&review_status=PENDING_REVIEW&page=1&limit=20`. Asserts paginated envelope matches schema.
 - **WebSocket Reconnection & Heartbeat:** Simulates abrupt network drop during alert broadcast; verifies server handles disconnected socket cleanly without thread leaks.
 
 ### 11.2 Database & Persistence Testing
@@ -323,9 +323,8 @@ For each of the four core surveillance rules, four concrete operational cases mu
 
 ### 11.3 Authentication & RBAC Endpoint Security
 - **Role Enforcement:**
-  - `Admin` role can create/update camera configurations and rule polygons.
-  - `Operator` role can inspect incidents and submit reviews, but receives `403 Forbidden` on camera creation.
-  - `Auditor` role has strictly read-only access.
+  - `ADMIN` role can create/update camera configurations and rule polygons, and review incidents.
+  - `OPERATOR` role can inspect incidents and submit reviews, but receives `403 Forbidden` on admin-only rule/camera endpoints.
 - **Token Tampering:** Modifying token payload signature; asserts immediate `401 Unauthorized` rejection.
 
 ---
@@ -340,7 +339,7 @@ Frontend test suites verify responsiveness, accessibility, and robust handling o
 - Verifies that self-intersecting polygons or polygons with $< 3$ vertices display clear validation warnings and disable the "Save" button.
 
 ### 12.2 Dual-Media Evidence Viewer Testing
-- Verifies that navigating to `/incidents/:id` loads both the annotated high-resolution JPEG keyframe and the 10-second MP4 evidence player.
+- Verifies that navigating to `/incidents/:id` loads both the annotated high-resolution JPEG keyframe and the 8-second MP4 evidence player.
 - Tests keyboard frame-stepping controls ($\pm 1$ frame via arrow keys).
 - Verifies video scrubber smoothly seeks across byte-range chunks without player freeze.
 
@@ -358,10 +357,10 @@ Surveillance systems operate continuously; unhandled exceptions must not termina
 | Failure Mode | Injection Technique | Expected System Recovery Behavior | Verification Metric |
 |---|---|---|---|
 | **Corrupted Video Frame** | Injected non-decodable byte sequence into test MP4. | Pipeline catches OpenCV decode error, logs warning, skips frame, and resumes processing. | Master pipeline runner does not crash; frame drop counter increments. |
-| **Tracker Loss (Occlusion)** | Injected 10 consecutive frames where person detector emits no bounding boxes. | ByteTrack maintains track state in `Lost` mode using Kalman prediction; re-identifies track upon reappearance. | Track ID preserved after occlusion without spawning new entity ID. |
+| **Tracker Loss (Occlusion)** | Injected 10 consecutive frames where person detector emits no bounding boxes. | ByteTrack maintains track state in `LOST` mode using Kalman prediction; re-identifies track upon reappearance. | Track ID preserved after occlusion without spawning new entity ID. |
 | **Camera RTSP Disconnect** | Terminated RTSP simulation process abruptly. | Ingestion thread enters reconnection loop with exponential backoff (1s, 2s, 4s... up to 30s); UI displays offline status. | Reconnects automatically when feed resumes without restarting application. |
 | **Malformed Ingestion Payload** | Injected Contract 5 JSON payload with negative coordinates and missing `rule_id`. | Backend Pydantic validation rejects payload with HTTP 422; writes payload to `dead_letter_events.log`. | Database remains clean; valid pipeline events continue processing unaffected. |
-| **FFmpeg Clipping Failure** | Temporarily simulated full disk or missing H.264 encoder. | Keyframe JPEG is preserved; database records incident with `video_clip_url = null`; logs detailed alert. | Incident remains reviewable via high-resolution keyframe; UI handles missing video gracefully. |
+| **FFmpeg Clipping Failure** | Temporarily simulated full disk or missing H.264 encoder. | Keyframe JPEG is preserved; database records incident with `clip_url = null` (`clip_status = "FAILED"`); logs detailed alert. | Incident remains reviewable via high-resolution keyframe; UI handles missing video gracefully. |
 | **Database Lock Contention** | Simulated prolonged transaction lock on SQLite file. | Event worker buffers violation payload in memory queue; retries write up to 5 times before failing over. | Zero dropped violation incidents during brief database contention. |
 
 ---
@@ -381,7 +380,7 @@ Performance tests evaluate latency, throughput, and hardware resource utilizatio
 | **Tracking Latency (ByteTrack)** | $\le 10\text{ms}$ per frame | $\le 20\text{ms}$ per frame | Measured in M2 tracking engine for 10 active tracks. |
 | **Rule Engine Evaluation Latency** | $\le 5\text{ms}$ per frame | $\le 15\text{ms}$ per frame | Evaluation time for 4 core rules across all tracks. |
 | **Keyframe Capture Latency** | $\le 150\text{ms}$ | $\le 400\text{ms}$ | Delta from rule trigger to JPEG written to disk. |
-| **10s Clip Transcoding Time** | $\le 4.0\text{s}$ | $\le 8.0\text{s}$ | Time for FFmpeg subprocess to extract, encode, and flush MP4 clip. |
+| **8s Clip Transcoding Time** | $\le 4.0\text{s}$ | $\le 8.0\text{s}$ | Time for FFmpeg subprocess to extract, encode, and flush MP4 clip. |
 | **End-to-End Notification Latency** | $\le 2.0\text{s}$ | $\le 3.5\text{s}$ | Physical dwell satisfaction to M3 UI alert banner pop-up. |
 | **REST API Response Time (p95)** | $\le 50\text{ms}$ | $\le 150\text{ms}$ | Measured over 500 requests to `/api/v1/violations`. |
 | **System Memory Footprint** | $\le 4\text{ GB}$ System RAM / $\le 3\text{ GB}$ VRAM | $\le 6\text{ GB}$ System RAM | Measured during 60-minute continuous processing run. |
@@ -416,7 +415,7 @@ pytest services/detection/tests/ -v
 cd frontend && npm run test:unit
 
 # 5. Execute Walking Skeleton end-to-end integration test
-python scripts/run_e2e_pipeline_test.py --video data/benchmark_videos/corridor_test_01.mp4 --rule RESTRICTED_ZONE
+python scripts/run_e2e_pipeline_test.py --video data/benchmark_videos/corridor_test_01.mp4 --rule RESTRICTED_AREA
 
 # 6. Execute Negative Control regression test (assert 0 false alarms)
 python scripts/run_e2e_pipeline_test.py --video data/benchmark_videos/normal_walking_01.mp4 --expect-zero-violations

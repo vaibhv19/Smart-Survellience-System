@@ -10,7 +10,7 @@
 Implement SQLAlchemy 2.0 ORM models, SQLite WAL mode configuration, and database initialization for all 6 core entities.
 
 ## Entities
-1. `users` — admin accounts with bcrypt hashed passwords
+1. `users` — admin and operator accounts with bcrypt hashed passwords
 2. `cameras` — registered video sources with status
 3. `rule_configurations` — zone polygons, thresholds, enabled flags
 4. `violations` — detected potential violations with review status
@@ -19,7 +19,7 @@ Implement SQLAlchemy 2.0 ORM models, SQLite WAL mode configuration, and database
 
 ## Tasks
 - [ ] 3.1: Define ORM models in `app/models/`.
-- [ ] 3.2: Configure SQLite pragmas: `journal_mode=WAL`, `busy_timeout=15000`.
+- [ ] 3.2: Configure SQLite pragmas: `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=15000`.
 - [ ] 3.3: Create database initialization script with table creation.
 - [ ] 3.4: Seed initial admin user and test camera records.
 - [ ] 3.5: Add composite indexes for common query patterns.

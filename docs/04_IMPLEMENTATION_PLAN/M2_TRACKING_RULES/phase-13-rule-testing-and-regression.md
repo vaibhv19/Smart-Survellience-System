@@ -1,7 +1,7 @@
 # Phase 13: Rule Testing and Regression Suite
 
 **Track:** M2 — Tracking / Rules
-**Depends on:** Phase 10 (configurable engine)
+**Depends on:** Phase 12 (configurable engine)
 **Unblocks:** Phase 14 (final handoff)
 
 ---

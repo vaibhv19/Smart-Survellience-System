@@ -12,15 +12,15 @@ The core violation scope has been officially frozen to **exactly four** high-imp
 
 | # | Violation | Enum | Severity | Target Classes | Spatial Heuristic | Persistence |
 |---|---|---|---|---|---|---|
-| 1 | **Smoking** | `SMOKING` | HIGH | `person`, `smoking_cue` | Cue in upper 40% of person box | M-of-N: ≥12/20 frames |
+| 1 | **Smoking** | `SMOKING` | HIGH | `person`, `smoking_cue` | Cue in upper 60% of person box | ≥3.0s (60/90 frames) |
 | 2 | **Helmet Violation** | `HELMET_VIOLATION` | HIGH | `person`, `helmet`, `motorcycle` | Rider↔motorcycle IoU, helmet absence in top 25% | ≥1.0s (30 frames) |
 | 3 | **Restricted-Area Entry** | `RESTRICTED_AREA` | MEDIUM | `person` | Foot-point $[(x_1+x_2)/2, y_2]$ in polygon | Dwell ≥2.0s |
-| 4 | **No-Parking** | `NO_PARKING` | LOW/MEDIUM | `vehicle`, `motorcycle` | Ground footprint in zone polygon, velocity <0.05 | Dwell ≥10.0s |
+| 4 | **No-Parking** | `NO_PARKING` | LOW/MEDIUM | `vehicle`, `motorcycle` | Ground footprint in zone polygon, velocity <0.05 | Dwell ≥5.0s |
 
 ### Decommissioned from Core Scope
 
 - **Phone Usage** (`PHONE_USAGE`) — Optional future extension only.
-- **Crowd Gathering** (`CROWD_GATHERING`) — Optional future extension only.
+- **Crowd Gathering** (`CROWD_DENSITY`) — Optional future extension only.
 
 ---
 
@@ -36,7 +36,7 @@ All of the following are aligned to the 4-rule scope:
 | M3 UI severity badges and rule type filters | ✅ Aligned |
 | M4 database `rule_type` enum values | ✅ Aligned |
 | M4 backend API `rule_type` filter options | ✅ Aligned |
-| Module Interface Contract (Contracts 1–8) | ✅ Aligned |
+| Module Interface Contract (Contracts 1–10) | ✅ Aligned |
 | Master Timeline milestones | ✅ Aligned |
 
 ---

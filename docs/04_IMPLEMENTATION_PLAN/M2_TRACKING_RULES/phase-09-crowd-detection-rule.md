@@ -123,8 +123,8 @@ class CrowdDetectionRule(BaseRule):
         # Count confirmed persons inside polygon
         occupants: List[STrack] = []
         for track in active_tracks:
-            if track.class_name == "person" and track.state == "TRACKED":
-                if point_in_polygon(track.centroid_norm, self.polygon):
+            if track.class_name == "person" and track.track_state == "TRACKED":
+                if point_in_polygon(track.centroid_normalized, self.polygon):
                     occupants.append(track)
                     
         count = len(occupants)
@@ -151,8 +151,8 @@ class CrowdDetectionRule(BaseRule):
                             confidence_score=0.90,
                             spatial_context=SpatialContext(
                                 zone_id=self.zone_id,
-                                trigger_point_normalized=[round(occupants[0].centroid_norm[0], 4), round(occupants[0].centroid_norm[1], 4)],
-                                bounding_box_normalized=[round(x, 4) for x in occupants[0].bbox_norm]
+                                trigger_point_normalized=[round(occupants[0].centroid_normalized[0], 4), round(occupants[0].centroid_normalized[1], 4)],
+                                bounding_box_normalized=[round(x, 4) for x in occupants[0].bbox_normalized]
                             ),
                             behavior_metadata=BehaviorMetadata(
                                 dwell_time_seconds=round(duration_s, 2),

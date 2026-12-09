@@ -59,7 +59,7 @@ Transform single-frame detections into continuous spatial-temporal tracks, analy
 ### Responsibilities
 - **Tracking:** ByteTrack/BoT-SORT with consistent `track_id` across occlusions and dropouts.
 - **Track History:** Rolling trajectory queues ($K \approx 90$ frames) with centroid history and smoothed velocities.
-- **Association:** Person↔Smoking Cue (upper 40%, IoU ≥ 0.30), Rider↔Motorcycle↔Helmet (IoU ≥ 0.35, head region top 25%), Vehicle↔Parking Zone.
+- **Association:** Person↔Smoking Cue (upper 60%, IoU ≥ 0.30), Rider↔Motorcycle↔Helmet (IoU ≥ 0.35, head region top 25%), Vehicle↔Parking Zone.
 - **Spatial Analysis:** Point-in-Polygon containment and tripwire crossing in normalized [0.0, 1.0] space.
 - **Temporal Persistence:** Dwell timers and $M$-of-$N$ sliding window filters using Video PTS.
 - **4 Core Rules:**
@@ -67,7 +67,7 @@ Transform single-frame detections into continuous spatial-temporal tracks, analy
   2. `HELMET_VIOLATION` — HIGH
   3. `RESTRICTED_AREA` — MEDIUM
   4. `NO_PARKING` — LOW/MEDIUM
-- **Violation Formulation:** Emit validated `PotentialViolationPayload` (Contract 5).
+- **Violation Formulation:** Emit validated `PotentialViolationEvent` (Contract 5).
 - **Mock Provider:** Maintain `generate_mock_violation()` for M4 parallel development.
 
 ### Does NOT Own
@@ -79,7 +79,7 @@ Transform single-frame detections into continuous spatial-temporal tracks, analy
 - Does **NOT** declare student guilt — outputs are strictly *potential violations*.
 
 ### Handoff (M2 → M4)
-Validated `PotentialViolationPayload` containing: `violation_id`, `camera_id`, `rule_id`, `rule_type`, `severity`, `review_status`, `primary_track_id`, `trigger_frame_index`, `trigger_pts_ms`, `confidence_score`, `spatial_context`, and `behavior_metadata`.
+Validated `PotentialViolationEvent` containing: `violation_id`, `camera_id`, `rule_id`, `rule_type`, `severity`, `review_status`, `primary_track_id`, `trigger_frame_index`, `trigger_pts_ms`, `confidence_score`, `spatial_context`, and `behavior_metadata`.
 
 ---
 
@@ -182,7 +182,7 @@ Architect the central backend, database persistence, evidence compilation, inter
 ┌─────────────────────────────────────────────────────────────┐
 │ M2: ByteTrack ──▶ Spatial/Temporal Logic ──▶ Rule Engine    │
 └──────────────────────────────┬──────────────────────────────┘
-                               │ PotentialViolationPayload (Contract 5)
+                               │ PotentialViolationEvent (Contract 5)
                                ▼
 ┌─────────────────────────────────────────────────────────────┐
 │ M4: Frame Buffer Slicing ──▶ FFmpeg ──▶ DB ──▶ WebSockets   │

@@ -14,7 +14,7 @@ Implement the proctor review workflow: Confirm/Dismiss buttons with mandatory re
 
 ## Tasks
 
-- [ ] 8.1: Review action buttons: `Confirm Violation`, `Dismiss as False Alarm`, `Under Investigation`.
+- [ ] 8.1: Review action buttons: `Confirm as Potential Violation`, `Dismiss as False Alarm`, `Under Investigation`.
 - [ ] 8.2: Mandatory review notes textarea (required for Confirm/Dismiss).
 - [ ] 8.3: `PATCH /api/v1/violations/{id}/review` API call.
 - [ ] 8.4: Optimistic UI update with error rollback on failure.

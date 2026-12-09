@@ -48,8 +48,8 @@ class YOLODetector:
                      pts_timestamp_ms: float, camera_id: str) -> DetectionBatch:
         """
         Returns DetectionBatch with:
-        - camera_id, frame_index, pts_timestamp_ms
-        - detections: list of Detection(class_name, confidence, bbox_normalized)
+        - schema_version, camera_id, frame_index, pts_timestamp_ms, native_resolution
+        - detections: list of Detection(detection_id, class_name, confidence, bbox_normalized)
         - All coordinates in [0.0, 1.0]
         - Empty DetectionBatch (N=0) when no objects found, never None
         """

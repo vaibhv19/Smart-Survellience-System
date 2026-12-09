@@ -87,20 +87,19 @@ git branch -a                                    # Verify branches
 - **Tested:** Never commit breaking code.
 - **Frequent:** 2–5 commits per feature branch.
 
-### Message Format (Imperative Verb)
+### Message Format (Conventional Commits)
 
 | Prefix | Use |
 |---|---|
-| `Add` | New functionality |
-| `Fix` | Bug resolved |
-| `Update` | Logic modified |
-| `Refactor` | Restructured, no behavior change |
-| `Test` | Tests added |
-| `Docs` | Documentation updated |
+| `feat:` | New functionality |
+| `fix:` | Bug resolved |
+| `refactor:` | Restructured, no behavior change |
+| `test:` | Tests added |
+| `docs:` | Documentation updated |
 
 ```
-✔ "Add normalized coordinate validator for detection adapter"
-✔ "Implement PIP ray-casting for restricted zone rule"
+✔ "feat: add normalized coordinate validator for detection adapter"
+✔ "feat: implement PIP ray-casting for restricted area rule"
 ✖ "fixed bug"          ← Which bug?
 ✖ "changes"            ← Vague
 ✖ "WIP"                ← Never push WIP

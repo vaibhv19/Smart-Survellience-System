@@ -14,7 +14,7 @@ Implement the two-phase evidence lifecycle: instant JPEG keyframe extraction and
 
 ## Tasks
 - [ ] 9.1: Keyframe extraction from frame buffer with OpenCV bounding box overlay.
-- [ ] 9.2: Save annotated JPEG to `evidence/keyframes/`.
+- [ ] 9.2: Save annotated JPEG to `storage/keyframes/`.
 - [ ] 9.3: Async FFmpeg worker with `-movflags +faststart` and `ultrafast` preset.
 - [ ] 9.4: `GET /api/v1/evidence/keyframes/{file}` — JPEG serving.
 - [ ] 9.5: `GET /api/v1/evidence/clips/{file}` — H.264 with HTTP 206 Partial Content.

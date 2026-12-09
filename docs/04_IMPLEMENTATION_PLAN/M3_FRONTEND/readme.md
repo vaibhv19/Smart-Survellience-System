@@ -34,7 +34,7 @@ M3 does **not** own ML models, tracking algorithms, database schemas, backend bu
 ## Key Integration Points
 
 ### From M4 (Backend)
-- REST APIs: `/api/v1/violations`, `/cameras`, `/statistics`, `/evidence/*`
+- REST APIs: `/api/v1/violations`, `/api/v1/cameras`, `/api/v1/statistics/overview`, `/api/v1/evidence/*`
 - WebSocket: `/ws/alerts` (`NEW_INCIDENT`, `CLIP_READY`)
 - Media: JPEG keyframes + H.264 clips with HTTP 206 byte-range
 

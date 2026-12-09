@@ -2,7 +2,7 @@
 
 **Track:** M2 — Tracking / Rules
 **Depends on:** Phase 03 (association), Phase 04 (spatial/temporal)
-**Unblocks:** Phase 10 (configurable engine)
+**Unblocks:** Phase 12 (configurable engine)
 
 ---
 

@@ -39,7 +39,7 @@ It ensures:
 | **M1** | Frame decoding, letterbox ($640\times640$), YOLO inference, baseline & custom training (`person`, `helmet`, `motorcycle`, `vehicle`, `smoking_cue`), Contract 1 output | Tracking, spatial geometry, dwell timing, rules, backend, frontend |
 | **M2** | Detection ingestion, ByteTrack (Kalman + bipartite matching), trajectory buffer ($K=90$), spatial association (IoU), PIP math, line crossing, dwell time, Contract 5 generation for 4 core rules | Model training, camera loops, DB writes, video transcoding, WebSockets, UI |
 | **M3** | React 18 SPA, design system, role-aware nav, dashboard KPIs, camera grid, violation history, evidence viewer with scrubbing, review workflow, canvas zone editor | Rule computation, JWT issuance, raw video writes, bypassing M4 APIs |
-| **M4** | FastAPI, SQLAlchemy ORM + SQLite/PostgreSQL, REST/WS endpoints, JWT/RBAC, pipeline runner, Contract 5 validation + 30s cooldown, evidence clipping (JPEG + 10s H.264 clip via FFmpeg), HTTP 206 streaming, integration tests, Docker | ML algorithms, tracking/rule logic, React components. Coordinates ≠ replaces |
+| **M4** | FastAPI, SQLAlchemy ORM + SQLite/PostgreSQL, REST/WS endpoints, JWT/RBAC, pipeline runner, Contract 5 validation + 30s cooldown, evidence clipping (JPEG + 8s H.264 clip via FFmpeg), HTTP 206 streaming, integration tests, Docker | ML algorithms, tracking/rule logic, React components. Coordinates ≠ replaces |
 
 ---
 
@@ -74,7 +74,7 @@ flowchart TD
     M1 -->|"Contract 1: DetectionBatch"| M2_Adapter
     M2_Adapter --> M2_Tracker
     M2_Tracker --> M2_Engine
-    M2_Engine -->|"Contract 5: ViolationPayload"| M4_Ingestion
+    M2_Engine -->|"Contract 5: ViolationEvent"| M4_Ingestion
     M4_Ingestion --> M4_Evidence
     M4_Ingestion --> M4_API
     M4_Evidence --> M4_API
@@ -103,12 +103,12 @@ flowchart TD
 ## 5. Contract Verification Summaries
 
 ### Contract 1: M1 → M2 (`DetectionBatch`)
-- Contains: `frame_index` (int), `pts_ms` (float), `boxes` (float32 $[N,4]$ normalized), `confidences` (float32 $[N]$), `class_ids` (int32 $[N]$), `class_names` (list of approved strings).
+- Contains: `schema_version` (str), `camera_id` (str), `frame_index` (int), `pts_timestamp_ms` (float), `native_resolution` (`{width, height}`), `detections` list of `{detection_id, class_name, confidence, bbox_normalized}` (`[x1, y1, x2, y2]` normalized to $[0.0, 1.0]$).
 - **Purity:** No PyTorch tensors or CUDA buffers cross the boundary — NumPy arrays and Pydantic primitives only.
 - **Empty frames:** Emit empty `DetectionBatch` ($N=0$), never `None`.
 
-### Contract 5: M2 → M4 (`PotentialViolationPayload`)
-- Contains: `violation_id` (UUIDv4), `camera_id`, `rule_id`, `rule_type` (enum: `SMOKING`, `HELMET_VIOLATION`, `RESTRICTED_AREA`, `NO_PARKING`), `severity` (LOW/MEDIUM/HIGH/CRITICAL), `review_status` (always `"PENDING_REVIEW"`), `primary_track_id`, `trigger_frame_index`, `trigger_pts_ms`, `confidence_score`, `spatial_context`, `behavior_metadata`.
+### Contract 5: M2 → M4 (`PotentialViolationEvent`)
+- Contains: `violation_id` (UUIDv4), `camera_id`, `rule_id`, `rule_type` (enum: `SMOKING`, `HELMET_VIOLATION`, `RESTRICTED_AREA`, `NO_PARKING`), `severity` (LOW/MEDIUM/HIGH), `review_status` (always `"PENDING_REVIEW"`), `primary_track_id`, `trigger_frame_index`, `trigger_pts_ms`, `confidence_score`, `spatial_context`, `behavior_metadata`.
 - **Deduplication:** M4 enforces 30s cooldown per `(camera_id, rule_type, primary_track_id)` tuple.
 
 ### Contract 7: M4 → M3 (REST, WS, Media)
@@ -140,11 +140,11 @@ Decodes frame, YOLOv8 person detection, normalized DetectionBatch
        │
        ▼ [M2: Phase 01/02/05/06]
 ByteTrack tracks person; PIP checks polygon; dwell reaches 2.0s;
-emits PotentialViolationPayload (PENDING_REVIEW)
+emits PotentialViolationEvent (PENDING_REVIEW)
        │
        ▼ [M4: Phase 03/08/09/12/13]
 Validates Contract 5; 30s cooldown; commits to SQLite; extracts keyframe;
-FFmpeg 10s clip; WebSocket alert
+FFmpeg 8s clip; WebSocket alert
        │
        ▼ [M3: Phase 04/06/07/08]
 Dashboard alert appears; proctor opens incident; video scrubs smoothly;
@@ -166,7 +166,7 @@ Step 05: Rule Condition Evaluation (M2 RuleEngine: PIP & Dwell)
 Step 06: Potential Violation Generation (M2 → Contract 5, PENDING_REVIEW)
 Step 07: Event Ingestion & Cooldown (M4: 30s Window Check)
 Step 08: DB Persistence (M4: Commit to 'violations' table)
-Step 09: Evidence Generation (M4: JPEG Keyframe + 10s MP4 Clip)
+Step 09: Evidence Generation (M4: JPEG Keyframe + 8s MP4 Clip)
 Step 10: Real-Time Alert (M4 WebSocket → M3 Banner)
 Step 11: Proctor Adjudication (M3: CONFIRMED / DISMISSED)
 Step 12: Audit & Analytics Update (M4 DB + M3 Charts)
@@ -182,10 +182,10 @@ Step 12: Audit & Analytics Update (M4 DB + M3 Charts)
 |---|---|---|---|---|
 | Rule Type | `VARCHAR(50)` | `str` | `RuleType` | `rule_type` (never `violation_type`) |
 | Review Status | `VARCHAR(20)` | `str` | `Status` | `PENDING_REVIEW`, `CONFIRMED`, `DISMISSED` |
-| Severity | `VARCHAR(10)` | `str` | `Severity` | `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` |
+| Severity | `VARCHAR(10)` | `str` | `Severity` | `LOW`, `MEDIUM`, `HIGH` |
 | Confidence | `REAL` | `float` | `number` | `confidence_score` (violations), `confidence` (detections) |
 | Evidence Paths | `keyframe_path`, `clip_path` | `keyframe_url`, `clip_url` | `keyframe_url`, `clip_url` | DB stores relative paths; API returns resolvable URLs |
-| Roles | `VARCHAR(20)` | `str` | `Role` | `ADMIN`, `OPERATOR`, `AUDITOR` |
+| Roles | `VARCHAR(20)` | `str` | `Role` | `ADMIN`, `OPERATOR` |
 | Zone Coords | `TEXT` (JSON) | `list` | `[x,y][]` | Normalized floats in [0.0, 1.0] |
 
 ---

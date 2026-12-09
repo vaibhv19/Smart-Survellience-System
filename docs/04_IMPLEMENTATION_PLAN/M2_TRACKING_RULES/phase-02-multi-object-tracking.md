@@ -15,7 +15,7 @@ Integrate ByteTrack multi-object tracking to maintain consistent anonymous track
 ## Objectives
 
 1. Integrate ByteTrack/BoT-SORT with 8-state Kalman filter: $[x, y, a, h, \dot{x}, \dot{y}, \dot{a}, \dot{h}]$.
-2. Implement track lifecycle: `TENTATIVE` → `CONFIRMED` → `LOST` (up to 30 frames) → `DELETED`.
+2. Implement track lifecycle: `NEW` → `TRACKED` → `LOST` (up to 30 frames) → `REMOVED`.
 3. Produce consistent, anonymous integer `track_id` values.
 4. Handle detection gaps via Kalman prediction.
 5. Benchmark identity consistency (MOTA, IDF1) on synthetic sequences.

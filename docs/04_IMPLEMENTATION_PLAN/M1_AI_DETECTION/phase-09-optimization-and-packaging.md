@@ -54,7 +54,7 @@ ai/models/exported/
   "mAP_50": 0.74,
   "mAP_50_95": 0.48,
   "training_commit": "a1b2c3d",
-  "recommended_thresholds": {"person": 0.35, "helmet": 0.50, "smoking_cue": 0.40}
+  "recommended_thresholds": {"person": 0.50, "helmet": 0.40, "motorcycle": 0.50, "vehicle": 0.50, "smoking_cue": 0.35}
 }
 ```
 

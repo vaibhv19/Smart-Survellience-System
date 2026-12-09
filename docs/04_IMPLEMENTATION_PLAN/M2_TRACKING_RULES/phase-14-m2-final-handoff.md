@@ -1,7 +1,7 @@
 # Phase 14: M2 Final Integration Handoff
 
 **Track:** M2 — Tracking / Rules
-**Depends on:** Phase 10 (engine), Phase 13 (testing)
+**Depends on:** Phase 12 (engine), Phase 13 (testing)
 **Unblocks:** M4 pipeline runner integration
 
 ---

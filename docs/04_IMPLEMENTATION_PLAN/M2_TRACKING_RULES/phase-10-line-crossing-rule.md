@@ -1,4 +1,7 @@
-# Phase 10: Rule 05 — Boundary Intrusion and Directional Line Crossing
+# Phase 10: Optional Extension — Boundary Intrusion and Directional Line Crossing
+
+> [!NOTE]
+> **Scope Notice:** Directional Line Crossing (`LINE_CROSSING`) is a modular post-core extension (`ai-tracking-rules-spec.md` §4), not one of the 4 core violations.
 
 ## 1. Phase Title
 **Phase 10: Rule 05 Implementation — Virtual Tripwire Line Crossing, Directional Vector Analysis, and Boundary Intrusion**
@@ -102,7 +105,7 @@ class LineCrossingRule(BaseRule):
         events: List[PotentialViolationEvent] = []
         
         for track in active_tracks:
-            if track.class_name != "person" or track.state != "TRACKED":
+            if track.class_name != "person" or track.track_state != "TRACKED":
                 continue
                 
             traj = self.history.get_trajectory(track.track_id)
@@ -142,7 +145,7 @@ class LineCrossingRule(BaseRule):
                             spatial_context=SpatialContext(
                                 zone_id=self.line_id,
                                 trigger_point_normalized=[round(p2[0], 4), round(p2[1], 4)],
-                                bounding_box_normalized=[round(x, 4) for x in track.bbox_norm]
+                                bounding_box_normalized=[round(x, 4) for x in track.bbox_normalized]
                             ),
                             behavior_metadata=BehaviorMetadata(
                                 dwell_time_seconds=0.0,

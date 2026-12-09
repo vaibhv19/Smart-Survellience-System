@@ -94,7 +94,7 @@
   - **Dual Media Tabs:** Toggle between annotated JPEG keyframe and playable H.264 video clip.
   - **Video Controls:** Play/Pause, scrubbing seek bar, time display, ±1 frame stepping.
   - **Clip Buffering:** If `clip_status === "PENDING"`, shows banner: *"Video clip transcoding... Displaying keyframe."* Auto-mounts player when WebSocket broadcasts `CLIP_READY`.
-  - **Triage Bar:** `Confirm Violation` button, `Dismiss as False Alarm` button, `Review Notes` textarea.
+  - **Triage Bar:** `Confirm as Potential Violation` button, `Dismiss as False Alarm` button, `Review Notes` textarea.
 - **API:** `GET /api/v1/violations/{id}`, `PATCH /api/v1/violations/{id}/review`.
 - **Review Flow:**
   $$\text{Inspect Keyframe / Play Clip} \longrightarrow \text{Select Status} \longrightarrow \text{Enter Notes} \longrightarrow \text{Submit} \longrightarrow \text{Audit Log Updated}$$

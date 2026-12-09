@@ -112,7 +112,7 @@ All annotations in normalized YOLO format: `[class_id, x_center, y_center, width
 
 ### With M4 (Backend — Vaibhav)
 - **Weights:** `models/checkpoints/best.pt` + `model_metadata.json`.
-- **Pipeline:** `detect_frame(frame, frame_idx, pts_ms)` called by M4's `pipeline_runner.py`.
+- **Pipeline:** `detect_frame(frame, frame_index, pts_timestamp_ms)` called by M4's `pipeline_runner.py`.
 
 ---
 

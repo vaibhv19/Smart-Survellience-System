@@ -35,7 +35,7 @@ M4 does **not** own ML training, tracking heuristics, rule logic, or React UI co
 ## Key Integration Points
 
 ### From M2 (Tracking/Rules)
-- Consumes `PotentialViolationPayload` (Contract 5) via thread-safe queue.
+- Consumes `PotentialViolationEvent` (Contract 5) via thread-safe queue.
 - Provides `RuleEngineConfig` for dynamic zone loading.
 
 ### From M1 (Detection)

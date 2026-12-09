@@ -133,12 +133,12 @@ System evaluation measures the physical performance of the integrated software s
 | **End-to-End Pipeline FPS (GPU)** | $\ge 20\text{ FPS}$ | NVIDIA RTX GPU | *[Record FPS]* | *[Evaluated / Pending]* |
 | **End-to-End Pipeline FPS (CPU)** | $\ge 10\text{ FPS}$ (strided) | 8-core CPU | *[Record FPS]* | *[Evaluated / Pending]* |
 | **Keyframe Capture Latency** | $\le 150\text{ms}$ | NVMe SSD | *[Record ms]* | *[Evaluated / Pending]* |
-| **10s Clip Transcoding Time (FFmpeg)**| $\le 4.0\text{s}$ | CPU H.264 Encoder | *[Record s]* | *[Evaluated / Pending]* |
+| **8s Clip Transcoding Time (FFmpeg)**| $\le 4.0\text{s}$ | CPU H.264 Encoder | *[Record s]* | *[Evaluated / Pending]* |
 | **WebSocket Alert Dispatch Latency** | $\le 500\text{ms}$ | Localhost / LAN | *[Record ms]* | *[Evaluated / Pending]* |
 | **Total Physical Latency to Alert** | $\le 2.5\text{s}$ | Camera to UI Alert | *[Record s]* | *[Evaluated / Pending]* |
 
 ### 5.2 60-Minute Continuous System Soak Test
-To evaluate system stability under sustained operational load, `pipeline_runner.py` executes a continuous 60-minute recorded video loop (processing approximately 90,000 frames at 25 FPS):
+To evaluate system stability under sustained operational load, `pipeline_runner.py` executes a continuous 60-minute recorded video loop (processing approximately 108,000 frames at 30 FPS):
 - **Memory Leak Assessment:** Monitored via `psutil`. Total process RAM consumption must not grow by more than $10\%$ between minute 5 and minute 60.
 - **Thread Health:** Zero unhandled Python thread crashes or FFmpeg zombie subprocesses.
 - **Database Connection Pool:** SQLite WAL log flushes cleanly without locking the main thread.
@@ -163,8 +163,8 @@ Evaluated using automated test scripts (`pytest-benchmark` / `locust`) executing
 
 ### 6.2 Database Indexing & Query Latency
 - Tested against an SQLite database pre-seeded with **10,000 historical violation records**.
-- Aggregated query: `SELECT count(*) FROM violations WHERE status = 'PENDING_REVIEW' AND camera_id = 'CAM_01';`
-- *Evaluation Criterion:* Query execution time must remain $\le 25\text{ms}$ utilizing composite B-Tree indexes on `(camera_id, status)`.
+- Aggregated query: `SELECT count(*) FROM violations WHERE review_status = 'PENDING_REVIEW' AND camera_id = 'CAM_01';`
+- *Evaluation Criterion:* Query execution time must remain $\le 25\text{ms}$ utilizing indexes on `camera_id` and `review_status`.
 
 ---
 
@@ -251,7 +251,7 @@ Educational environments require strict data privacy protections to prevent surv
 To maintain absolute academic credibility, the team explicitly acknowledges the following engineering and physical boundaries of this undergraduate prototype:
 
 1. **Absence of 3D Sensor Depth (Monocular Camera Constraints):** The system operates on standard 2D RGB video streams. Spatial rules (point-in-polygon) rely on image-space coordinate projections. Without multi-camera stereo calibration or LiDAR, severe perspective foreshortening can affect distant zone boundaries.
-2. **2D Image-Space Ground-Contact Estimation:** No-Parking detection relies on vehicle bottom-center bounding box foot coordinates $[(x_1+x_2)/2, y_2]$ and smoothed pixel velocity ($V < 0.05$), which represents a stationary indicator in 2D image coordinates rather than an active physical speedometer.
+2. **2D Image-Space Ground-Contact Estimation:** No-Parking detection relies on vehicle bottom-center bounding box foot coordinates $[(x_1+x_2)/2, y_2]$ and smoothed normalized velocity ($V < 0.05$), which represents a stationary indicator in 2D image coordinates rather than an active physical speedometer.
 3. **Small-Object Detection Limits at Long Range:** Detecting small object cues like cigarettes or distant safety helmets in wide-angle surveillance cameras remains challenging. Smoking cue detection requires the subject to be within reasonable camera resolution, and human review is required to confirm ambiguous cues.
 4. **Lighting & Occlusion Degradation:** Extreme shadows, backlight glare, or complete occlusions lasting $> 30$ frames will cause tracker identity resets.
 5. **Hardware Constraints:** High-throughput multi-camera real-time processing ($\ge 4$ concurrent streams at 25 FPS) requires dedicated server-grade GPUs. On standard developer laptops, real-time performance is demonstrated on 1 to 2 concurrent streams or using recorded file ingestion.
@@ -264,11 +264,11 @@ In accordance with the project PRD and institutional assessment standards, final
 
 - [ ] **End-to-End Perception Pipeline Operational:** YOLO detector and ByteTrack tracker process recorded campus video streams continuously at $\ge 15\text{ FPS}$ on GPU (or $\ge 6\text{ FPS}$ on CPU).
 - [ ] **Four Core Operational Safety Rules Verified:** All 4 core institutional rules (Smoking, Helmet Violation, Restricted-Area Entry, No-Parking) demonstrate functional trigger capability on target video clips.
-- [ ] **Automated Two-Phase Evidence Capture:** Incidents automatically capture a high-resolution JPEG keyframe and an asynchronous 10-second MP4 video clip.
+- [ ] **Automated Two-Phase Evidence Capture:** Incidents automatically capture a high-resolution JPEG keyframe and an asynchronous 8-second MP4 video clip.
 - [ ] **Relational Persistence & Cooldown Enforcement:** Events are stored in SQLite/PostgreSQL with 30-second cooldown deduplication preventing alert spam.
 - [ ] **Real-Time Interactive Dashboard:** React web application receives instant WebSocket alerts, provides interactive canvas zone editing, and renders dual-media evidence.
 - [ ] **Human-in-the-Loop Review Workflow Complete:** Authorized proctors can inspect evidence, log mandatory review notes, and transition incidents to `CONFIRMED` or `DISMISSED`.
-- [ ] **Security & RBAC Implemented:** JWT authentication separates `Admin`, `Operator`, and `Auditor` access privileges.
+- [ ] **Security & RBAC Implemented:** JWT authentication separates `ADMIN` and `OPERATOR` access privileges.
 - [ ] **Zero Fabricated Results:** All reported evaluation metrics represent actual physical runs conducted on recorded campus benchmark clips.
 - [ ] **Documentation Complete:** Project planning, architecture, technical specifications, track plans, timeline, and testing/evaluation guides fully synchronized.
 

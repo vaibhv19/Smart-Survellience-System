@@ -25,7 +25,7 @@ Campus Recorded Video (.mp4)
 DetectionBatch [Contract 1]
        │
        ▼ (M2: ByteTrack Tracker & Restricted-Zone Rule)
-PotentialViolationPayload [Contract 5]
+PotentialViolationEvent [Contract 5]
        │
        ▼ (M4: Cooldown, SQLite Persistence & Evidence Clipping)
 REST APIs & WebSockets (/ws/alerts) [Contract 6 & 7]
@@ -49,7 +49,7 @@ AI events are always **"Potential Violations"** (`review_status = "PENDING_REVIE
 | **M3** | 3 | AI → Tracking Integration | M1, M2 | Live DetectionAdapter → M2 in-memory; zero tensor leakage; ≥15 FPS |
 | **M4** | 3 | Restricted-Zone Rule | M2 | PIP + dwell accumulator flags entity in polygon after 2.0s |
 | **M5** | 4 | Backend Event Integration | M2, M4 | M4 receives Contract 5 event, validates, enforces 30s cooldown, writes to DB |
-| **M6** | 4 | Evidence & Persistence | M4 | JPEG keyframe + 10s MP4 clip with byte-range streaming |
+| **M6** | 4 | Evidence & Persistence | M4 | JPEG keyframe + 8s MP4 clip with byte-range streaming |
 | **M7** | 4 | Dashboard WebSocket | M3, M4 | `NEW_INCIDENT` alert renders in M3 without browser refresh |
 | **M8** | **5** | **First Complete Vertical Slice** | **All** | **corridor_test_01.mp4 → M1 → M2 → M4 → M3; proctor reviews & confirms** |
 | **M9** | 6–8 | Core Rule Expansion (4 Rules) | All | Custom YOLO fine-tuned; all 4 core rules integrated |
@@ -100,7 +100,7 @@ Contracts    AI-Tracker    SLICE 1 (M8)    EXPANSION (M9)   Stress Testing    & 
 - **M4:** [Phase 12](M4_INTEGRATION_BACKEND/phase-12-m1-m2-backend-integration.md), [Phase 13](M4_INTEGRATION_BACKEND/phase-13-m3-frontend-integration.md) (M1/M2/M3 backend integration).
 - **M3:** [Phase 06](M3_FRONTEND/phase-06-violation-history.md) (violation table), [Phase 07](M3_FRONTEND/phase-07-violation-details-and-evidence-viewer.md) (evidence viewer), [Phase 08](M3_FRONTEND/phase-08-human-review-workflow.md) (review workflow).
 - **Milestone:** **M8 — First Complete Vertical Slice.**
-  Gate: `corridor_test_01.mp4` processes M1→M2→M4→M3; incident appears within 3.0s; 10s clip plays; proctor submits `CONFIRMED` with audit log.
+  Gate: `corridor_test_01.mp4` processes M1→M2→M4→M3; incident appears within 3.0s; 8s clip plays; proctor submits `CONFIRMED` with audit log.
 
 ---
 
@@ -149,7 +149,7 @@ Contracts    AI-Tracker    SLICE 1 (M8)    EXPANSION (M9)   Stress Testing    & 
 | Upstream | Downstream | Contract | Artifact | When Available | Decoupled Fallback |
 |---|---|---|---|---|---|
 | M1 Phase 07 | M2 Phase 01 | Contract 1: `DetectionBatch` | `DetectionAdapter` | W2 (pretrained) / W6 (custom) | `mock_detection_generator()` |
-| M2 Phase 05–06 | M4 Phase 08 | Contract 5: `PotentialViolationPayload` | Event queue | W3 (standalone) / W5 (slice 1) | `generate_mock_violation()` |
+| M2 Phase 05–06 | M4 Phase 08 | Contract 5: `PotentialViolationEvent` | Event queue | W3 (standalone) / W5 (slice 1) | `generate_mock_violation()` |
 | M4 Phase 04, 08, 09 | M3 Phase 06–07 | Contract 6 & 7: REST, WS, HTTP 206 | FastAPI server | W4 (core) / W8 (complete) | `mockApi.ts` |
 | M3 Phase 08 | M4 Phase 04 | Contract 8: Review Request | `PATCH /review` | W4 | Swagger UI / Postman |
 | M3 Phase 10 | M4 Phase 10 | Zone Config | `POST /rules/zones` | W7 | Direct DB SQL seeding |

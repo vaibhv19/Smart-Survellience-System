@@ -60,7 +60,7 @@ Execute rigorous evaluation of the fine-tuned model on the held-out test split a
 - mAP@0.5 target: ≥70%
 - mAP@0.5:0.95 target: ≥45%
 - Per-class recall minimum: ≥60% for each class
-- Recommended thresholds: e.g., person=0.35, helmet=0.50, smoking_cue=0.40
+- Recommended thresholds: e.g., person=0.50, helmet=0.40, smoking_cue=0.35
 
 ---
 

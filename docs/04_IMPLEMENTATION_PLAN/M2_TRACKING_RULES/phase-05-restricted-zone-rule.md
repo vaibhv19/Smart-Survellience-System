@@ -17,7 +17,7 @@ Build the first complete rule: **Restricted-Area Entry (`RESTRICTED_AREA`)**. Vi
 1. Implement `RestrictedZoneRule` inheriting from `BaseRule`.
 2. Evaluate person tracks against polygonal zones using bottom-center foot-point.
 3. Trigger only when dwell ≥ $\tau_{\text{dwell}}$ (default 2.0s).
-4. Emit `PotentialViolationPayload` with UUIDv4, PTS, zone ID, `PENDING_REVIEW`.
+4. Emit `PotentialViolationEvent` with UUIDv4, PTS, zone ID, `PENDING_REVIEW`.
 5. 30s cooldown per `(track_id, zone_id)`.
 
 ---
@@ -28,7 +28,7 @@ Build the first complete rule: **Restricted-Area Entry (`RESTRICTED_AREA`)**. Vi
 - [ ] 5.2: Implement `RestrictedZoneRule` in `src/rules/restricted_zone.py`.
 - [ ] 5.3: Foot-point extraction: $\text{foot} = [(x_1+x_2)/2, y_2]$.
 - [ ] 5.4: Dwell-time evaluation against threshold.
-- [ ] 5.5: Contract 5 `PotentialViolationPayload` construction.
+- [ ] 5.5: Contract 5 `PotentialViolationEvent` construction.
 - [ ] 5.6: Unit tests: brief transit (no trigger), persistent stay (trigger), zone exit (reset), cooldown suppression.
 
 ---
@@ -44,7 +44,7 @@ Build the first complete rule: **Restricted-Area Entry (`RESTRICTED_AREA`)**. Vi
         │
         ├── dwell < 2.0s AND still inside → continue accumulating
         ├── track exits zone → reset to OUTSIDE
-        └── dwell ≥ 2.0s → EMIT PotentialViolationPayload
+        └── dwell ≥ 2.0s → EMIT PotentialViolationEvent
                                     │
                                     ▼
                               [IN_COOLDOWN]

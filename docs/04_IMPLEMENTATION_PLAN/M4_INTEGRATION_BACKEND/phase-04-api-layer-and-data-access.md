@@ -12,10 +12,10 @@ Implement CRUD repository patterns, Pydantic v2 response schemas, and paginated 
 ## Tasks
 - [ ] 4.1: Create repository classes in `app/repositories/` (violations, cameras, rules).
 - [ ] 4.2: Define Pydantic v2 request/response schemas in `app/schemas/`.
-- [ ] 4.3: Implement `GET /api/v1/violations` with pagination, filtering (camera, rule_type, status, severity).
+- [ ] 4.3: Implement `GET /api/v1/violations` with pagination, filtering (`camera_id`, `rule_type`, `review_status`, `severity`).
 - [ ] 4.4: Implement `GET /api/v1/violations/{id}` with evidence URLs.
-- [ ] 4.5: Implement `PATCH /api/v1/violations/{id}/review` (Contract 8).
-- [ ] 4.6: Implement cursor-based or offset pagination.
+- [ ] 4.5: Implement `PATCH /api/v1/violations/{id}/review` (Contract 7).
+- [ ] 4.6: Implement offset pagination (`page`, `limit`).
 
 ## Acceptance Criteria
 - [ ] All CRUD endpoints return correct Pydantic-validated responses.

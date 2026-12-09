@@ -70,13 +70,13 @@ An automated verification was conducted post-rewrite to guarantee zero regressio
 
 | Item Verified | Verification Method | Status |
 |---|---|---|
-| **Core 4 Violations Preserved** | Checked presence of Smoking, Helmet, Restricted-Zone, and No-Parking across all specs | **PASS** — 100% consistent |
-| **Severity Classifications** | Checked `HIGH` (Smoking, Helmet), `MEDIUM` (Restricted-Zone), `LOW/MEDIUM` (No-Parking) | **PASS** — Intact |
+| **Core 4 Violations Preserved** | Checked presence of Smoking, Helmet, Restricted-Area, and No-Parking across all specs | **PASS** — 100% consistent |
+| **Severity Classifications** | Checked `HIGH` (Smoking, Helmet), `MEDIUM` (Restricted-Area), `LOW/MEDIUM` (No-Parking) | **PASS** — Intact |
 | **All 28 Project Decisions** | Verified DEC-01 through DEC-28 in `decision-closure-register.md` | **PASS** — All 28 accounted for |
 | **All 5 Contradictions** | Verified CONTR-01 through CONTR-05 resolution summaries | **PASS** — Fully documented |
 | **Module Interface Contracts** | Verified Pydantic models in `module-interface-contract.md` | **PASS** — Schemas untouched |
 | **Database Schemas & Tables** | Verified table names and column definitions in `database-schema.md` | **PASS** — Schema intact |
-| **Mathematical Thresholds** | Checked IoU thresholds, dwell timers ($2.0$s, $10.0$s), buffer times ($3.0$s+$5.0$s) | **PASS** — Exact values preserved |
+| **Mathematical Thresholds** | Checked IoU thresholds, dwell timers ($2.0$s, $5.0$s), buffer times ($3.0$s+$5.0$s) | **PASS** — Exact values preserved |
 | **Vaibhav Governance Boundary** | Confirmed Vaibhav is strictly defined as M4 (Integration/Backend Lead, not unilateral PM) | **PASS** — Verified across all docs |
 
 ---
