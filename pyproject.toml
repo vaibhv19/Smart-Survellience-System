@@ -39,3 +39,6 @@ include = ["contracts*", "vision*", "rules*", "backend*"]
 pythonpath = ["."]
 testpaths = ["contracts/tests", "vision/tests", "rules/tests", "backend/tests"]
 addopts = "-v"
+
+[tool.pyrefly]
+search-path = ["."]

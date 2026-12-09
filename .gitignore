@@ -48,5 +48,6 @@ models/*
 # IDE & OS
 .vscode/
 .idea/
+pyrefly.toml
 .DS_Store
 Thumbs.db
