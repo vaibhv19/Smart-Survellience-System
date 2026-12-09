@@ -86,7 +86,7 @@ Brief technical description of the deliverable.
 ---
 
 ## References
-- [Master Timeline](../04_IMPLEMENTATION_PLAN/00-master-timeline.md)
+- [Master Timeline](../_archive/team-plan/00-master-timeline.md)
 - [Team Responsibilities](../03_WORK_SPLIT/team-responsibility.md)
 - [Definition of Done](definition-of-done.md)
 - [Git Workflow](git-workflow.md)

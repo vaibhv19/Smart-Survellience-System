@@ -24,11 +24,11 @@ It ensures:
 
 ## 2. Authoritative Source Documents
 
-**Core Context:** [project-context.md](../project-context.md), [prd.md](../01_PROJECT_PLANNING/prd.md), [tech-stack.md](../01_PROJECT_PLANNING/tech-stack.md), [system-architecture.md](../01_PROJECT_PLANNING/system-architecture.md)
+**Core Context:** [project-context.md](../../project-context.md), [prd.md](../../01_PROJECT_PLANNING/prd.md), [tech-stack.md](../../01_PROJECT_PLANNING/tech-stack.md), [system-architecture.md](../../01_PROJECT_PLANNING/system-architecture.md)
 
-**Technical Specs:** [module-interface-contract.md](../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [database-schema.md](../02_TECHNICAL_SPECIFICATIONS/database-schema.md), [backend-api-spec.md](../02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md), [ai-tracking-rules-spec.md](../02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md), [frontend-spec.md](../02_TECHNICAL_SPECIFICATIONS/frontend-spec.md), [evidence-alerting-spec.md](../02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md), [dataset-and-data-plan.md](../02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md)
+**Technical Specs:** [module-interface-contract.md](../../02_TECHNICAL_SPECIFICATIONS/module-interface-contract.md), [database-schema.md](../../02_TECHNICAL_SPECIFICATIONS/database-schema.md), [backend-api-spec.md](../../02_TECHNICAL_SPECIFICATIONS/backend-api-spec.md), [ai-tracking-rules-spec.md](../../02_TECHNICAL_SPECIFICATIONS/ai-tracking-rules-spec.md), [frontend-spec.md](../../02_TECHNICAL_SPECIFICATIONS/frontend-spec.md), [evidence-alerting-spec.md](../../02_TECHNICAL_SPECIFICATIONS/evidence-alerting-spec.md), [dataset-and-data-plan.md](../../02_TECHNICAL_SPECIFICATIONS/dataset-and-data-plan.md)
 
-**Work Split:** [team-responsibility.md](../03_WORK_SPLIT/team-responsibility.md) + individual M1–M4 documents.
+**Work Split:** [team-responsibility.md](../../03_WORK_SPLIT/team-responsibility.md) + individual M1–M4 documents.
 
 ---
 

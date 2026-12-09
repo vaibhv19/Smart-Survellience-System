@@ -69,6 +69,6 @@ When your work depends on another module:
 
 ## References
 - [Team Responsibilities](../03_WORK_SPLIT/team-responsibility.md)
-- [Master Timeline](../04_IMPLEMENTATION_PLAN/00-master-timeline.md)
+- [Master Timeline](../_archive/team-plan/00-master-timeline.md)
 - [Git Workflow](git-workflow.md)
 - [Task Tracking](task-tracking.md)
